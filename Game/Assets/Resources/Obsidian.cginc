@@ -1,0 +1,154 @@
+#include "UnityCG.cginc"
+sampler2D _Dither;
+#include "Interior.cginc"
+float _RailBed;
+float _Arrival;
+float3 _Focus;
+float _Roof;
+float random2(float2 p){
+ float3 p3=frac(float3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33); return frac((p3.x+p3.y)*p3.z);
+}
+float noiseG(float2 p){return tex2Dlod(_Dither,float4((p+.5)/256.,0,0)).r;}
+float fbmG(float2 p){
+ return .52*noiseG(p)+.26*noiseG(p*2.13)+.135*noiseG(p*4.31)+.06*noiseG(p*9.1)+.025*noiseG(p*18.7);
+}
+float3 mint(){return float3(.14,1.,.59);}
+sampler3D _Stratus;
+sampler2D _CloudLights;
+sampler2D _StormSky,_SteelNormal,_Basalt,_Steel,_BasaltGloss,_SteelGloss,_BasaltNormal;
+float4x4 _ToCity;
+float _Downpour,_Altitude;
+float4 _Air; // horizontal advection x/z, crosswind, squall
+float3 _FlashDir;
+float3 townPoint(float3 p){return mul(_ToCity,float4(p,1.)).xyz;}
+float3 townDirection(float3 d){return mul((float3x3)_ToCity,d);}
+float3 cloudLight(float3 v){
+ float flash=pow(saturate(dot(v,_FlashDir)),23.);
+ return float3(.0026,.0051,.0094)+float3(.0016,.0023,.0043)*_Downpour+_Lightning*(.044+.33*flash)*float3(.45,.67,1.);
+}
+// Integrate to the first solid surface. The density field is continuous
+// between solid pixels, sky and the second, reflected, camera.
+float3 gulf(float3 light,float3 origin,float3 ray,float limit){
+ float3 o=townPoint(origin),d=townDirection(ray);
+ float reach=min(limit,840.);
+ float toward=dot(-normalize(o.xz+.001),d.xz);
+ float haze=1.-exp(-.0011*max(0.,reach-34.));
+ float3 scatter=cloudLight(d);
+ float3 atten=lerp(light,scatter*.38,haze*.83);
+ if(min(o.y,o.y+d.y*reach)>58.||reach<.1)return atten;
+ float start=0.;
+ if(o.y>58.)start=(58.-o.y)/min(-.0001,d.y);
+ if(d.y<-.0001)reach=min(reach,(-9.-o.y)/d.y);
+ if(d.y>.0001)reach=min(reach,(58.-o.y)/d.y);
+ if(start>=reach)return atten;
+ float3 wind=float3(-_Air.x,0.,-_Air.y);
+ float3 rgb=0.;float transmission=1.;
+
+ float3 offset=(o+wind+float3(0.,14.,0.))/float3(384.,72.,384.);
+ float3 dv=d/float3(384.,72.,384.);
+ float u=start;
+ // A fixed stratification tied to the slab, without a screen-space noise mask.
+ [loop] for(int j=0;j<38;j++){
+  float stepL=min(reach-u,min(2.25+.087*(u-start),18.));
+  if(stepL<.001||transmission<.006)break;
+  float t=u+stepL*.5;
+  float3 st=offset+dv*t;
+  float2 mass=tex3Dlod(_Stratus,float4(st,0)).rg;
+  float3 shape=float3(st.z*1.73,st.y,st.x*1.73)+float3(-.0021*_Air.x,.069,.28+.0013*_Air.y);
+  float2 detail=tex3Dlod(_Stratus,float4(shape,0)).rg;
+  float depth=.82*mass.r+.18*detail.r;
+  float optical=(.239+.049*_Downpour)*depth+.0027*smoothstep(53.,32.,o.y+d.y*t);
+  float absorb=1.-exp(-stepL*optical);
+  float diffuse=mass.g*.79+detail.g*.21;
+  float3 pos=o+t*d;
+  float beam=exp(-length(pos.xz)*.013);
+  float facing=pow(saturate(.54+.44*toward),4.);
+  float backLight=pow(saturate(dot(d,normalize(float3(.88,.08,-.39)))),6.);
+  float gleam=.21+.79*smoothstep(.23,.93,diffuse);
+  float3 source=scatter*(.12+1.17*gleam*gleam+facing*.15+backLight*.36)
+    +float3(.01,.021,.026)*beam*diffuse;
+  float2 lamp=tex2Dlod(_CloudLights,float4(pos.xz/1024.+.5,0,0)).rg;
+  float uplight=exp(-abs(pos.y-32.)*.028);
+  float lining=.25+1.16*gleam*gleam+.56*detail.g;
+  float3 shaft=float3(.165,.212,.27)*lamp.x+float3(.006,.168,.107)*lamp.y;
+  source+=shaft*lining*(.43+.79*uplight)*(.93+.13*_Air.w);
+  source+=float3(.15,.25,.24)*pow(saturate(lamp.y),4.)*gleam;
+  // In cloud, the twin forward lamps and the side sill wash are themselves visible.
+  float3 local=origin+t*ray;
+  float2 lo=abs(local.xz);
+  float beyond=max(0.,lo.y-49.);
+  float lateral=abs(lo.x-4.46);
+  float cone=rcp(1.+.016*beyond*beyond);
+  float width=1.42+.17*beyond;
+  float spot=exp(-dot(float2(lateral,local.y+.7),float2(lateral,local.y+.7))/(width*width));
+  float lampEdge=exp(-abs(lo.x-8.1)*.18-abs(local.y-4.12)*.49-.17*max(0.,lo.y-46.));
+  source+=float3(.31,.42,.55)*smoothstep(47.,54.,local.z)*cone*spot;
+  source+=float3(.004,.052,.033)*lampEdge*(.52+gleam);
+  float trace=exp(-abs(length(pos.xz)-249.)*.071);
+  source+=float3(.003,.013,.011)*trace*mass.g;
+  rgb+=source*(absorb*transmission);
+  transmission*=1.-absorb;
+  u+=stepL;
+ }
+ return rgb+atten*transmission;
+}
+float3 stormSky(float3 d,float mip){
+ float2 uv=float2(atan2(d.z,d.x)*.159155+.5+_Air.x*.00044,asin(clamp(abs(d.y)*.95+.047,.0,.9999))*.31831+.5);
+ float3 source=tex2Dlod(_StormSky,float4(uv,0,mip)).rgb;
+ float v=dot(source,float3(.23,.7,.07));
+ float grey=pow(saturate((v-.24)/(1.26+v)),3.61);
+ float piles=fbmG(d.xz*3.5/(abs(d.y)+.29)-_Air.xy*.015);
+ float nearFlash=pow(saturate(dot(d,_FlashDir)),37.);
+ float corona=pow(saturate(dot(d,_FlashDir)),72.);
+ float mist=exp(-abs(d.y)*5.);
+ float density=lerp(.97,.65,saturate(_Downpour));
+ float3 sky=(.00012+(.019+.072*piles)*grey*density)*float3(.285,.509,1.);
+ float2 layer=d.xz*6.1/(abs(d.y)+.21)-_Air.xy*.023;
+ float shelf=fbmG(layer+.82*piles);
+ float depth=smoothstep(.3,.73,piles*.63+.37*shelf);
+ float rim=pow(saturate(1.-2.4*abs(shelf-.54)),4.)*depth;
+ sky+=float3(.0013,.0024,.005)*mist+float3(.0041,.0086,.0127)*(.29*depth+rim)*(.63+.37*_Downpour);
+ // Wind-blown banks above the train. Sample along the world-space ray so
+ // turning, descending and both reflection passes see the same formations.
+ if(d.y>.008){
+  float3 origin=townPoint(_WorldSpaceCameraPos);
+  float2 upper=origin.xz+d.xz*(213.-origin.y)/max(.065,d.y);
+  float2 slow=(upper-_Air.xy*1.55)/122.;
+  float2 soft=float2(fbmG(slow+2.8),fbmG(slow.yx+70.31));
+  float billow=fbmG(slow*2.57+soft*2.28);
+  float2 low=origin.xz+d.xz*(152.-origin.y)/max(.065,d.y);
+  float ragged=fbmG((low-_Air.xy*2.65)/32.+soft);
+  float field=.37*soft.x+.48*billow+.15*ragged;
+  float mask=smoothstep(.411,.63,field+.041*(_Downpour-1.));
+  float edge=pow(saturate(1.-abs(field-.514)*6.2),2.);
+  float glimmer=pow(saturate(dot(d,normalize(float3(-.68,.55,.39)))),6.);
+  float3 light=lerp(float3(.018,.027,.048),float3(.037,.069,.075),glimmer);
+  float3 bank=light*(.24+.48*billow+.96*edge+.32*ragged)+float3(.18,.31,.42)*_Lightning*(.46+ragged);
+  sky=lerp(sky,bank,mask*smoothstep(.01,.168,d.y)*.89);
+ }
+ sky+=float3(.6,.81,1.)*_Lightning*(.013+.43*nearFlash+1.08*corona)*(.24+grey+piles*.49);
+ return sky;
+}
+float3 sky(float3 ray){
+ float3 d=townDirection(ray);
+ return gulf(stormSky(d,0),_WorldSpaceCameraPos,ray,880.);
+}
+float3 aerial(float3 color,float3 pos,float3 V,float dist){
+ return gulf(color,_WorldSpaceCameraPos,-V,dist);
+}
+struct app {float4 vertex:POSITION;float3 normal:NORMAL;float3 data:TEXCOORD0;};
+struct interp {float4 pos:SV_POSITION;float3 world:TEXCOORD0;float3 normal:TEXCOORD1;float3 data:TEXCOORD2;};
+interp vert(app v){
+ interp o;o.world=mul(unity_ObjectToWorld,v.vertex).xyz;
+ if(_RailBed>.5){
+  // The near rail follows the bogie tangent beneath the rigid carriage.
+  float align=(1.-smoothstep(53.,86.,abs(o.world.z)))*(1.-smoothstep(10.,24.,abs(o.world.x)));
+  o.world.y=lerp(o.world.y,min(o.world.y,-1.57),align);
+ }
+ o.normal=UnityObjectToWorldNormal(v.normal);o.data=v.data;
+ if(v.data.y==6.)o.world.x+=sin(_Time.y*2.+o.world.z*2.2+o.world.x)*.016;
+ o.pos=mul(UNITY_MATRIX_VP,float4(o.world,1.));return o;
+}
+float pool(float3 p,float3 centre,float radius){
+ float3 d=(p-centre)/radius;return rcp(1.+dot(d,d)*2.);
+}

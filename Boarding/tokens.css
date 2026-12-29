@@ -1,0 +1,17 @@
+:root{
+ --black:#000;--ink:#0a0a0a;--coal:#141414;--softblack:#1f1f1f;--lead:#2b2b2b;--graphite:#3d3d3d;--iron:#575757;--pewter:#7a7a7a;--ash:#a3a3a3;--silver:#c9c9c9;--cloud:#e5e5e5;--snow:#f5f5f5;--white:#fff;
+ --bg-app:var(--black);--bg-card:rgba(255,255,255,.034);--bg-inset:rgba(255,255,255,.045);--bg-raised:rgba(255,255,255,.07);--bg-hover:rgba(255,255,255,.065);--bg-field:rgba(0,0,0,.34);--bg-float:rgba(0,0,0,.74);--bg-solid:var(--ink);
+ --text-primary:var(--white);--text-secondary:var(--ash);--text-tertiary:var(--pewter);--text-dim:var(--silver);--line:rgba(255,255,255,.085);--line-strong:rgba(255,255,255,.17);--button-ink:var(--black);
+ --glass-sheen:linear-gradient(180deg,rgba(255,255,255,.05),transparent 46%);--glass-rim:inset 0 1px 0 rgba(255,255,255,.09);
+ --veil:radial-gradient(ellipse at 43% 46%,transparent 10%,rgba(0,0,0,.54) 95%),rgba(0,0,0,.22);
+ --shadow:0 28px 56px -30px rgba(0,0,0,.9);--glow:0 0 12px rgba(255,255,255,.6);--halo:0 0 24px rgba(255,255,255,.18);--focus:0 0 0 2px rgba(255,255,255,.26);
+ --arc:rgba(255,255,255,.23);--beam:rgba(255,255,255,.66);--canvas:var(--white);--inv:0;
+ color-scheme:dark
+}
+:root[data-theme=light]{
+ --bg-app:var(--snow);--bg-card:rgba(255,255,255,.6);--bg-inset:rgba(0,0,0,.045);--bg-raised:rgba(0,0,0,.07);--bg-hover:rgba(0,0,0,.065);--bg-field:rgba(255,255,255,.74);--bg-float:rgba(255,255,255,.84);--bg-solid:var(--white);
+ --text-primary:var(--black);--text-secondary:var(--iron);--text-tertiary:var(--pewter);--text-dim:var(--graphite);--line:rgba(0,0,0,.10);--line-strong:rgba(0,0,0,.22);--button-ink:var(--white);
+ --veil:radial-gradient(ellipse at 43% 46%,transparent 10%,rgba(255,255,255,.46) 96%);--shadow:0 28px 56px -30px rgba(0,0,0,.22);--glow:0 1px 4px rgba(0,0,0,.18);--halo:0 4px 18px rgba(0,0,0,.19);--focus:0 0 0 2px rgba(0,0,0,.4);
+ --arc:rgba(0,0,0,.24);--beam:rgba(0,0,0,.67);--inv:1;color-scheme:light
+}
+:root[data-fx=low]{--bg-float:var(--bg-solid)}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: qrc:; style-src 'self' file:; img-src 'self' file:; font-src 'self' file:; frame-src 'none'; object-src 'none'; base-uri 'none'; connect-src 'none'; form-action 'none'">
+<title>Genoryn World</title>
+<script src="init.js"></script>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="gateway.css">
+<script defer src="gateway.js"></script></head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="coin" viewBox="0 0 64 64"><path d="M48 19 A21 21 0 1 0 53 32 H32" fill="none" stroke="currentColor" stroke-width="10"/><path d="M26 0V11 M38 0V11 M26 53V64 M38 53V64" stroke="currentColor" stroke-width="5"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.6 21a7.5 7.5 0 0 1 14.8 0"/></symbol>
+ <symbol id="padlock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v2.5"/></symbol>
+ <symbol id="iris" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M11 3a9 9 0 1 0 10 10A8 8 0 0 1 11 3Z"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+</svg>
+<div id="sky" aria-hidden="true"><img alt=""><img alt=""><div></div></div>
+<header><div class="wordmark"><span class="logo"><svg><use href="#coin"/></svg></span>Genoryn <span>World</span></div>
+<nav><button id="fx" type="button" aria-label="Motion effects"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7h10m4 0h4M3 17h4m4 0h10"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg><span>Effects</span></button><button type="button" id="theme" aria-label="Switch theme"><svg class="icon"><use href="#sun"/></svg></button></nav>
+</header>
+<main>
+<section class="art" aria-label="Meridian orbital line">
+ <div class="orbit"><canvas width="1240" height="1080" aria-hidden="true"></canvas>
+ <div class="seal"><svg><use href="#coin"/></svg></div></div>
+ <div class="location"><div class="caps"><i></i> ORBITAL LINE &nbsp; / &nbsp; 01 <i></i></div><h2>Meridian</h2></div>
+</section>
+<section class="gate">
+<div class="modes"><button id="login" aria-pressed="true">Sign in</button><button id="register" aria-pressed="false">Register</button></div>
+<form id="auth" autocomplete="off">
+<div class="heading"><h1>Welcome back</h1><p id="subtitle">Sign in to board the train.</p></div>
+<div id="player"><label for="user">Username</label>
+<div class="well"><svg class="icon"><use href="#person"/></svg><input id="user" type="text" maxlength="16" autocomplete="off" placeholder="Enter your username" required spellcheck="false" autocapitalize="none"></div></div>
+<div class="pass"><div class="row"><label id="keyLabel" for="password">Password</label><button id="generate" type="button" hidden>Generate</button></div>
+<div class="well"><svg class="icon"><use href="#padlock"/></svg><input id="password" type="password" maxlength="128" placeholder="Enter your password" required autocomplete="off" spellcheck="false"><button id="show" type="button" aria-label="Show password"><svg class="icon"><use href="#iris"/></svg></button></div></div>
+<label class="remember"><input id="keep" type="checkbox"><span>Remember me on this device</span></label>
+<p id="hostNote" hidden>Your code expires after one use.</p>
+<div id="error" role="alert"></div>
+<button id="go" type="submit" disabled><span>Enter world</span><svg class="icon"><use href="#arrow"/></svg></button>
+</form></section>
+</main>
+<footer><span><i class="dot"></i><b id="access">PLAYER ACCESS</b></span><span>GENORYN WORLD &nbsp; / &nbsp; V.0.4.0</span></footer>
+</body></html>

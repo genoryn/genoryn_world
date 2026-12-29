@@ -1,0 +1,173 @@
+using System;
+using System.Collections;
+using System.IO;
+using UnityEngine;
+using static UnityEngine.Mathf;
+using static Workshop;
+
+public partial class Genoryn:MonoBehaviour {
+ [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+ static void Begin()=>Object<Genoryn>("GENORYN WORLD");
+ readonly District city=new();
+ Camera eye;Weather storm;
+ Vector3 player=District.spawn;
+ public const float WalkingSpeed=3.15f;
+ float yaw,pitch=2,walk,stride;
+ Vector3 walking;
+ bool menu,review,exploring;
+ string reviewDir;
+ Font title,mono;
+ float startup;
+ static string Env(string key)=>Environment.GetEnvironmentVariable("GNRWORLD_"+key)??"";
+ partial void NetworkStart();
+ partial void NetworkUpdate();
+ partial void NetworkStop();
+ partial void SocialHUD(float w,float h);
+ partial void PauseMic();
+ void Start(){
+  Application.targetFrameRate=90;QualitySettings.vSyncCount=0;QualitySettings.antiAliasing=4;
+  reviewDir=Env("CAPTURE");review=reviewDir.Length>0;
+  eye=Object<Camera>("First person");eye.tag="MainCamera";eye.fieldOfView=65;
+  eye.gameObject.AddComponent<AudioListener>();storm=eye.gameObject.AddComponent<Weather>();
+  title=Resources.Load<Font>("Grotesk");mono=Resources.Load<Font>("Plex");
+  coachPhoto=Resources.Load<Texture2D>("Meridian");
+  city.Build();city.Apply(JsonUtility.FromJson<Snapshot>(Resources.Load<TextAsset>("Archive").text));
+  startup=Time.time;city.Animate();
+  if(review)StartCoroutine(Env("OUTLOOK")=="2"?WindowReview():Env("OUTLOOK")=="1"?Outlook():Env("CAST")=="1"?Portraits():Env("LOAD")=="1"?LoadTrial():Env("FILM").Length!=0?Film():Survey());
+  else{
+   NetworkStart();Lock(true);
+   if(Env("WALKTEST")=="1")StartCoroutine(Walktest());
+   if(Env("TRANSITTEST")=="1")StartCoroutine(TrainTest());
+   if(Env("TRANSITTEST")=="3")StartCoroutine(WindowTest());
+   if(Env("TRANSITTEST")=="2")StartCoroutine(StopTest());
+  }
+ }
+ void Lock(bool active){
+  if(review)return;
+  Cursor.lockState=active?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!active;
+ }
+ void OnApplicationFocus(bool focused){if(!focused){PauseMic();CloseChat();}else if(eye&&!menu&&!writing)Lock(true);}
+ void OnDestroy(){NetworkStop();Lock(false);}
+ float Near(Vector3 q)=>Vector3.Distance(q,player);
+ bool AtTable=>player.y<1&&Near(District.console)<5.77f;
+ void Update(){
+  if(review||removal!=null)return;
+  Service();city.Animate();storm.servicePhase=city.phase;storm.speed=0;
+  bool composing=ChatKeys();
+  if(!composing&&(Input.GetKeyDown(KeyCode.Space)||Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.Tab))){
+   if(exploring){exploring=false;city.selected=0;city.Map();}
+   else{menu=!menu;PauseMic();Lock(!menu);if(menu){deckOpened=Time.unscaledTime;voicePage=0;}}
+   PauseMic();
+  }
+  if(!composing&&!menu&&Application.isFocused&&!returning){
+   if(Input.GetMouseButtonDown(0))Lock(true);
+   TransitKeys();
+   yaw+=Input.GetAxisRaw("Mouse X")*1.61f;
+   pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*1.54f,-81,84);
+   if(exploring){
+    int idx=city.selected;
+    if(Input.GetKeyDown(KeyCode.LeftArrow)||Input.mouseScrollDelta.y<0)idx++;
+    if(Input.GetKeyDown(KeyCode.RightArrow)||Input.mouseScrollDelta.y>0)idx--;
+    if(Input.GetKeyDown(KeyCode.Home))idx=city.current.history.Length-1;
+    if(Input.GetKeyDown(KeyCode.End))idx=0;
+    idx=Clamp(idx,0,city.current.history.Length-1);
+    if(city.selected!=idx){city.selected=idx;city.Map();}
+   }
+   Vector3 axis=new((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),0,(Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
+   float speed=WalkingSpeed;
+   if(exploring||chair>0||returning)axis=Vector3.zero;
+   float dt=Min(.05f,Time.deltaTime);
+   walking=Vector3.MoveTowards(walking,Quaternion.Euler(0,yaw,0)*axis.normalized*speed,(axis.sqrMagnitude>0?13f:21f)*dt);
+   if(exploring||chair>0||returning)walking=Vector3.zero;
+   Vector3 v=walking*dt;
+   Vector3 prior=player;Move(v);
+   float step=Vector3.Distance(prior,player);
+   int heel=FloorToInt(walk/PI);
+   walk+=step*(Abs(prior.y-player.y)>.001f?4.17f:3.52f);storm.speed=step/Max(.001f,Time.deltaTime);
+   if(FloorToInt(walk/PI)!=heel)storm.Step(heel,player.x>8,player.y>.01f&&player.y<4.39f);
+  }else walking=Vector3.zero;
+  stride=Lerp(stride,Clamp01(storm.speed/WalkingSpeed),1-Exp(-Time.deltaTime*13));
+  blend=MoveTowards(blend,chair>0?1:0,Time.deltaTime*4);
+  eye.fieldOfView=MoveTowards(eye.fieldOfView,District.IsPanorama(chair)?74:65,Time.deltaTime*34);
+  if(chair>0)seatView=District.Chair(chair)+Vector3.up*(chair==101?1.79f:chair>101?1.33f:1.23f);
+  Vector3 position=Vector3.Lerp(player+Vector3.up*(1.646f+.018f*stride*Sin(walk*2)+.004f*Sin(Time.time*1.47f)),seatView,SmoothStep(0,1,blend));
+  float settling=city.phase<508?0:Exp(-Abs(city.phase-510)*2)*Sin((city.phase-510)*6);
+  position+=Vector3.up*(.004f*city.velocity*Sin(Time.time*4))+Vector3.forward*(.024f*settling);
+  position+=Quaternion.Euler(0,yaw,0)*Vector3.right*(.015f*stride*Sin(walk));
+  eye.transform.SetPositionAndRotation(position,Quaternion.Euler(pitch,yaw,.16f*city.velocity*Sin(Time.time*1.17f)));
+  NetworkUpdate();
+ }
+ Vector3 seatView;
+ void Move(Vector3 v){
+  Vector3 q=player+Vector3.right*v.x;if(city.Walk(ref q,player))player=q;
+  q=player+Vector3.forward*v.z;if(city.Walk(ref q,player))player=q;
+ }
+ public static void Plate(Rect rect,Color color){
+  GUI.color=color;GUI.DrawTexture(rect,Texture2D.whiteTexture);GUI.color=Color.white;
+ }
+ public void Label(string text,Rect rect,int size,bool heading=false,bool right=false,Color? color=null){
+  var style=new GUIStyle(GUI.skin.label){font=heading?title:mono,fontSize=size,alignment=right?TextAnchor.MiddleRight:TextAnchor.MiddleLeft};
+  style.normal.textColor=color??Color.white;GUI.Label(rect,text,style);
+ }
+ static readonly Color dark=new(.024f,.024f,.024f,.89f),green=new(.975f,.975f,.975f),silver=new(.73f,.73f,.73f);
+ void OnGUI(){
+  if(review||city.current==null)return;
+  float s=Min(Screen.width/1440f,Screen.height/810f);
+  if(!menu&&removal==null)s=Min(s,Max(.86f,s*.81f));GUI.matrix=Matrix4x4.Scale(new(s,s,1));
+  float w=Screen.width/s,h=Screen.height/s;var live=city.current.live;
+  if(removal!=null){
+   Plate(new(0,0,w,h),new Color(.01f,.015f,.019f,1));
+   Label("GENORYN    /    SESSION ENDED",new(w*.5f-191,h*.5f-113,405,33),17,true,false,green);
+   Label(removal,new(w*.5f-191,h*.5f-66,444,45),25,true);
+   if(GUI.Button(new(w*.5f-191,h*.5f+14,210,44),"Leave world"))Application.Quit();
+   return;
+  }
+  string status=live?(city.current.best>city.current.height+2?"SYNCING":"LIVE CHAIN"):"ARCHIVE";
+  if(!menu){
+   if(Abs(player.x)>4.6f||Abs(player.z)>37){
+    var inspect=city.Inspect(eye);
+    if(inspect!=null){Plate(new(29,103,351,37),dark);Label(inspect,new(43,107,330,28),14,false,false,green);}
+   }
+   Plate(new(23,23,308,43),dark);
+   Plate(new(23,23,2,43),live?activeMint:silver);
+   Label(status+"  #"+city.current.height,new(37,29,185,30),14,false,false,live?green:silver);
+   Label(self==0?"OFFLINE":(1+guests.Count)+" ONLINE",new(210,29,107,30),14,false,true);
+   Plate(new(w*.5f-1,h*.5f-1,3,3),new Color(1,1,1,.64f));
+   string prompt=Hint();
+
+   if(exploring){
+    Block b=city.current.history[city.selected];
+    Plate(new(w*.5f-235,h-131,470,104),dark);
+    Label("Block "+b.height,new(w*.5f-211,h-121,185,37),24,true);
+    Label(b.units+" shares  /  "+b.ids.Length+" miner IDs",new(w*.5f-60,h-118,266,32),15,false,true,green);
+    Label("Producer   "+b.producer.Substring(0,16).ToUpperInvariant(),new(w*.5f-211,h-86,346,21),13);
+    Label("Arrow keys  Browse     End  Latest     E  Exit",new(w*.5f-211,h-58,439,20),13,false,false,silver);
+   }else if(prompt!=""){
+    Plate(new(w*.5f-203,h-84,406,46),dark);Label(prompt,new(w*.5f-183,h-77,368,30),16);
+   }else if(Time.time-startup<9){
+    Plate(new(w*.5f-212,h-84,424,46),dark);Label("WASD  Walk   Y Chat   F Talk   SPACE Menu",new(w*.5f-194,h-76,404,30),14);
+   }
+  }else{
+   PassengerDeck(w,h,status);return;
+  }
+  TransitHUD(w,h);SocialHUD(w,h);ChatHUD(w,h);
+  if(storm.Announcing&&!menu){
+   float f=storm.Ceremony;
+   Plate(new(w*.5f-216,83,432,50),new Color(.049f,.018f,.024f,.91f*f));
+   Plate(new(w*.5f-216,83,3,50),new Color(1,.1f,.074f,f));
+   Label("Zarazi Sokani has entered the assembly hall.",new(w*.5f-197,93,410,30),17,true,false,new Color(1,.88f,.85f,f));
+  }
+ }
+ IEnumerator View(string name,Vector3 from,Vector3 to,float fov=60){
+  eye.fieldOfView=fov;eye.transform.position=from;eye.transform.LookAt(to);
+  for(int j=0;j<12;j++)yield return new WaitForEndOfFrame();
+  int width=Env("QUALITY")=="2"?3200:1920;int height=width*9/16;
+  if(name=="Launcher"){width=456;height=378;}
+  var buffer=RenderTexture.GetTemporary(width,height,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,1);
+  var old=RenderTexture.active;eye.targetTexture=buffer;eye.Render();RenderTexture.active=buffer;
+  var tex=new Texture2D(width,height,TextureFormat.RGB24,false);tex.ReadPixels(new Rect(0,0,width,height),0,0);tex.Apply();
+  eye.targetTexture=null;RenderTexture.active=old;RenderTexture.ReleaseTemporary(buffer);
+  File.WriteAllBytes(Path.Combine(reviewDir,name+".png"),tex.EncodeToPNG());Destroy(tex);
+  Debug.Log("Captured "+name);
+ }
+}

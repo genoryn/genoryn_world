@@ -1,0 +1,38 @@
+[Unit]
+Description=Genoryn World TLS room
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=genoryn-world
+Group=genoryn-world
+WorkingDirectory=/opt/genoryn-world
+ExecStart=/opt/genoryn-world/venv/bin/python -I -B -c "import sys,runpy; sys.path.insert(0,'/opt/genoryn-world'); runpy.run_module('gateway',run_name='__main__')"
+Restart=on-failure
+RestartSec=5
+StateDirectory=genoryn-world
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectKernelLogs=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LimitNOFILE=1024
+TasksMax=64
+MemoryMax=768M
+
+[Install]
+WantedBy=multi-user.target

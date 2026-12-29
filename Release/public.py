@@ -1,0 +1,1 @@
+PUBLIC = bytes.fromhex("cd2ad8cb03e107ad0274452e9ff7aaa379b9277489a80f8ff2dff2dfc69d3671")

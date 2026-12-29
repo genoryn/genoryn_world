@@ -1,0 +1,118 @@
+using UnityEngine;
+using System.Collections.Generic;
+using static UnityEngine.Mathf;
+public partial class Genoryn{
+ int chair;string alias="",notice="";
+ float noticeEnd,clockError,blend; bool sync,route,returning;
+ Vector3 Physical=>chair>0?District.Chair(chair):player;
+ readonly HashSet<int> occupied=new();
+ void Tell(string text){notice=text;noticeEnd=Time.time+2.5f;}
+ void ReceiveClock(float phase){
+  clockError=Repeat(phase-city.phase+300,600)-300;
+  if(!sync||Abs(clockError)>1.5f){city.phase=phase;clockError=0;}
+  sync=true;
+ }
+ void Service(){
+  float dt=Time.deltaTime,fix=clockError*(1-Exp(-dt*4));
+  city.phase=Repeat(city.phase+dt*(city.phase<510?city.pace:1)+fix,600);clockError-=fix;
+  if(District.IsTerrace(chair)&&(city.phase>=584||!city.Docked)){SendAction("leave");chair=0;}
+  if(city.phase>=584&&city.phase<596&&player.x>7.12f)returning=true;
+  if(returning){
+   var target=new Vector3(Abs(player.z+15)>.21f?player.x:6.68f,4.4f,-15);
+   player=Vector3.MoveTowards(player,target,dt*WalkingSpeed);
+   if(player.x<=6.75f)returning=false;
+  }
+  if(!city.Docked&&player.x>7.12f){returning=false;player=new(6.68f,4.4f,-15);}
+  city.sign.text=city.Docked?"SKY TERRACE    /    OPEN":"SKY TERRACE    /    "+Countdown();
+  storm.sheltered=player.x<7.7f;storm.train=city.velocity;storm.pace=city.pace;
+  storm.talking=recording;
+  foreach(var g in guests.Values)if(g.heard>0&&Time.time-g.heard<.31f)storm.talking=true;
+  Shader.SetGlobalFloat("_Resolve",Clamp01(1-(Time.time-startup)/1.44f));
+ }
+ void SendAction(string action,int seat=0){
+  if(room==null){
+   if(action=="leave")chair=0;
+   else if(action=="sit"&&seat!=101){chair=seat;yaw=District.Facing(chair);pitch=0;}
+   return;
+  }
+  if(self==0){Tell("Room unavailable");return;}
+  if(action=="sit")room.Send(new Envelope("pose"){x=player.x,y=player.y,z=player.z,yaw=yaw});
+  room.Send(new Envelope(action){seat=seat});
+ }
+ void Acknowledge(Envelope e){
+  if(e.hall>0&&e.hall<=District.Seats&&chair!=e.hall){yaw=District.Facing(e.hall);pitch=0;}
+  chair=e.hall;Tell(e.detail);
+ }
+ int Nearby(){
+  int result=0;float best=float.PositiveInfinity;
+  for(int i=1;i<=District.Seats;i++){
+   if(District.IsTerrace(i)&&(!city.Docked||city.phase>=584))continue;
+   if(District.IsMeeting(i)&&District.Meeting(player)!=District.Meeting(District.Chair(i)))continue;
+   Vector3 diff=District.Chair(i)-player;
+   float score=diff.magnitude;
+   if(score>1.86f)continue;
+   score-=.62f*Vector3.Dot(eye.transform.forward,diff.normalized);
+   if(score<best){result=i;best=score;}
+  }
+  return result;
+ }
+ void TransitKeys(){
+  if(Input.GetKeyDown(KeyCode.R))route=!route;
+  if(Input.GetKeyDown(KeyCode.M)){storm.muted=!storm.muted;Tell(storm.muted?"Music muted":"Music on");}
+  for(int i=0;i<3;i++)if(Input.GetKeyDown(KeyCode.Alpha1+i)){SendAction("sign",i+1);Tell(new[]{"Hello","Thank you","Yes"}[i]);}
+  if(returning||!Input.GetKeyDown(KeyCode.E))return;
+  if(exploring){exploring=false;city.selected=0;city.Map();return;}
+  if(chair>0){
+   if(AtLaptop&&Input.GetKey(KeyCode.LeftShift))Application.OpenURL("https://genoryn.io/");
+   else SendAction("leave");return;
+  }
+  if(AtTable){exploring=true;return;}
+  if(AtLaptop&&Input.GetKey(KeyCode.LeftShift)){Application.OpenURL("https://genoryn.io/");return;}
+  int n=Nearby();
+  if(n==101&&!keeper){Tell("Reserved for Zarazi Sokani");return;}
+  if(n!=0){SendAction("sit",n);return;}
+  if(AtLaptop){Application.OpenURL("https://genoryn.io/");return;}
+  if(player.y>4.3f&&Abs(player.z+15)<3&&player.x>5)Tell(city.Docked?"Walk through the open door":"Next stop in "+Countdown());
+ }
+ bool AtLaptop{get{
+  var suite=District.Meeting(Physical);
+  if(suite!=null)return Vector3.Distance(Physical,suite.Table)<1.79f;
+  for(int i=102;i<128;i+=3)if(!District.IsMeeting(i)&&!District.IsPanorama(i)&&Vector3.Distance(Physical,District.Chair(i)+Vector3.forward*1.06f)<1.48f)return true;
+  return false;
+ }}
+ string Countdown(){
+  int seconds=CeilToInt(city.phase<510?(510-city.phase)/city.pace:600-city.phase);
+  return (seconds/60).ToString("00")+":"+(seconds%60).ToString("00");
+ }
+ string Hint(){
+  if(returning)return "Returning to the train";
+  if(OnAir)return "F   Address all passengers     E   Stand up";
+  if(chair>0)return AtLaptop?"E  Stand   Shift+E  Website":"E   Stand up";
+  if(AtTable)return "E   Browse blocks";
+  if(AtLaptop)return Nearby()>0?"E  Sit    Shift+E  Website":"E   Open genoryn.io";
+  int n=Nearby();
+  if(n>0){
+   if(n==101&&!keeper)return "Reserved   /   Zarazi Sokani";
+   return occupied.Contains(n)?"Seat occupied":n==101?"E   Take the host chair":"E   Sit   /   "+District.SeatLabel(n);
+  }
+  if(player.x>4.5f&&player.y>4.2f&&Abs(player.z+15)<4)return city.Docked?"Terrace open":"Doors open at the stop";
+  return "";
+ }
+ void TransitHUD(float w,float h){
+  if(menu)return;
+  Plate(new(w-301,28,270,101),dark);
+  Plate(new(w-282,91,231,1),new Color(.24f,.27f,.28f));
+  Label(city.current.live?city.Hashrate:"ARCHIVE",new(w-282,95,136,25),14,false,false,city.current.live?green:silver);
+  Label(city.Speed.ToString("0.0")+" km/h",new(w-167,95,119,25),14,true,true);
+  Label(city.phase<510?"Sky terrace":"Departing in",new(w-282,34,170,27),18,true);
+  Label(Countdown(),new(w-135,34,86,27),18,true,true,green);
+  var suite=District.Meeting(Physical);
+  Label(suite!=null?"02    /    "+suite.title:player.x>7.65f?"OUTSIDE    /    TERRACE":player.y>4.3f?"02    /    SKY LOUNGE":player.y>.1f?"STAIRWAY":"01    /    ASSEMBLY",new(w-282,63,244,20),12,false,false,silver);
+  if(route){
+   string tip=player.x>7.65f?"Return via the central doorway":player.y<4.3f?"Climb the central stairs from the model":"Right-hand door above the network model";
+   Plate(new(w*.5f-220,28,440,48),dark);Label(tip,new(w*.5f-204,36,410,31),14);
+  }
+  string line=returning?"Doors closing   /   Please board":Time.time<noticeEnd?notice:city.Docked?"Sky terrace open    /    Upper deck":Time.time-city.arrival<11?"New connection   /   Drone dispatched":"";
+  if(line!=""&&!storm.Announcing){Plate(new(w*.5f-199,96,398,39),dark);Label(line,new(w*.5f-176,99,370,32),15,true,false,green);}
+ }
+}

@@ -1,0 +1,48 @@
+openapi: 3.1.0
+info:
+  title: Genoryn World meeting directory
+  version: 1.0.0
+  description: Only meetings explicitly shared with the website. Read from a trusted backend.
+servers:
+  - url: https://meetings.example.invalid:47443
+security:
+  - siteCertificate: []
+paths:
+  /v1/meetings:
+    get:
+      operationId: listPublicMeetings
+      description: Full UTC snapshot sorted by start time. No request body or query parameters.
+      responses:
+        '200':
+          description: Current snapshot
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [version, generated_at, expires_at, meetings]
+                properties:
+                  version: {type: integer, const: 1}
+                  generated_at: {type: integer, description: Unix seconds}
+                  expires_at: {type: integer, description: Unix seconds}
+                  meetings:
+                    type: array
+                    maxItems: 24
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [id, starts_at, title, room]
+                      properties:
+                        id: {type: string, pattern: '^[a-f0-9]{24}$'}
+                        starts_at: {type: string, format: date-time, pattern: 'Z$'}
+                        title: {type: string, minLength: 2, maxLength: 48}
+                        room: {type: string, maxLength: 30}
+        '400': {description: Malformed path or request}
+        '403': {description: Source IP or client fingerprint rejected}
+        '429': {description: Too many requests. Honor Retry-After.}
+        '503': {description: Unavailable or expired projection}
+components:
+  securitySchemes:
+    siteCertificate:
+      type: mutualTLS
+      description: Dedicated client CA plus leaf fingerprint and source IPv4 allowlist.

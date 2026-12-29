@@ -1,0 +1,35 @@
+[Unit]
+Description=Genoryn meeting feed (optional, read only)
+After=network-online.target genoryn-world.service
+Requires=genoryn-world.service
+PartOf=genoryn-world.service
+
+[Service]
+User=genoryn-feed
+Group=genoryn-feed
+WorkingDirectory=/opt/genoryn-feed
+ExecStart=/opt/genoryn-feed/venv/bin/python -I -B /opt/genoryn-feed/feed.py
+Restart=on-failure
+RestartSec=10
+ProtectSystem=strict
+ReadOnlyPaths=/run/genoryn-feed
+InaccessiblePaths=/var/lib/genoryn-world /etc/genoryn-world
+ProtectHome=true
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+LockPersonality=true
+UMask=0077
+LimitNOFILE=128
+TasksMax=16
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target
