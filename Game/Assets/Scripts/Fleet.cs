@@ -35,6 +35,18 @@ public sealed partial class District {
    scouts[i].localScale=Vector3.one*(i%3==0?.46f:.31f);
   }
  }
+ readonly Vector3[] offsetJet=new Vector3[2],jetVelocity=new Vector3[2];
+ float attention,thunder,precipitation;
+ Vector3 watcher;
+ public void Observe(Vector3 p,bool audible,float rain,float lastFlash){
+  watcher=p;
+  float dt=Min(.05f,Time.deltaTime);
+  float offer=Docked&&p.x>9?InverseLerp(9,18,p.x)*(audible?1:.43f):0;
+  attention=MoveTowards(attention,offer,dt*(offer>attention?.95f:.28f));
+  float elapsed=Time.time-lastFlash;
+  thunder=MoveTowards(thunder,elapsed>=0&&elapsed<.46f?1:0,dt*1.53f);
+  precipitation=Clamp01(rain);
+ }
  void Fly(){
   // Distinct flight levels and loops independent of the passenger camera.
   for(int i=0;i<scouts.Length;i++){
@@ -44,7 +56,19 @@ public sealed partial class District {
     float sign=i==0?1:-1;
     scouts[i].localPosition=new(-radius+39+6*Sin(f),58+10.45f+sign*2.65f+1.35f*Sin(f),-15+sign*21+11*Cos(f));
     scouts[i].localRotation=Quaternion.Euler(-3*Cos(f),Atan2(6*Cos(f),-11*Sin(f))*Rad2Deg,9*Sin(f));
-    scouts[i].localScale=Vector3.one*(i==0?.51f:.39f);
+    var craft=scouts[i];
+    craft.localScale=Vector3.one*(i==0?.51f:.39f);
+    // Keep an unoccupied buffer outside the outer parapet, split approaches by altitude.
+    float response=attention*InverseLerp(30,4,Abs(watcher.z-craft.position.z));
+    float lift=thunder*(2.3f+i)+precipitation*.21f*Sin(f*13+sign);
+    Vector3 shift=new(-response*Min(3.45f,6+6*Sin(f))+thunder*3,lift-response*1.2f,response*Clamp(watcher.z-craft.position.z,-4,4));
+    offsetJet[i]=Vector3.SmoothDamp(offsetJet[i],shift,ref jetVelocity[i],.62f,4f,Min(Time.deltaTime,.05f));
+    craft.localPosition+=offsetJet[i];
+    if(response>.001f){
+     var aim=watcher+Vector3.up*1.6f-craft.position;
+     if(aim.sqrMagnitude>1)craft.rotation=Quaternion.Slerp(craft.rotation,Quaternion.LookRotation(aim),response*.82f);
+    }
+    craft.localRotation*=Quaternion.Euler(jetVelocity[i].y*2,0,-jetVelocity[i].x*3);
     continue;
    }
    float a=phase*PI/300*(i%2==0?2:-3)+i*2.39996f;

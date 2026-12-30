@@ -1,7 +1,7 @@
 using UnityEngine;
 using static UnityEngine.Mathf;
 public sealed partial class Weather {
- AudioSource breeze,brakes,departure,boarding,click,announcement,shoes;
+ AudioSource breeze,brakes,departure,boarding,click,announcement;
  bool greeted;
  float lastClick=-1,lastBraking=-40,lastPull=-40;
  public int Departures{get;private set;}
@@ -46,18 +46,13 @@ public sealed partial class Weather {
   breeze=Cue("Crosswind",true);brakes=Cue("Arrive");departure=Cue("PullAway");announcement=Cue("Assembly");
   boarding=Cue("Boarding");boarding.priority=6;departure.priority=10;brakes.priority=10;MakeClick();
   announcement.priority=4;
-  shoes=Workshop.Object<AudioSource>("Footfall",transform);
+  BuildFootfalls();
   for(int i=0;i<4;i++)foot[i]=Resources.Load<AudioClip>("Heel"+i);
  }
  public void Welcome(float offset=0){
   arrivalStart=Time.time-offset;
   announcement.volume=.97f;announcement.time=offset;announcement.Play();
   Debug.Log("Assembly arrival cue • "+announcement.clip.length+" s");
- }
- public void Step(int index,bool wet,bool stair){
-  shoes.pitch=(stair?1.12f:wet?.89f:1f)+.031f*Sin(index*4.38f);
-  shoes.panStereo=index%2==0?-.11f:.11f;
-  shoes.PlayOneShot(foot[index%4],(wet?.063f:stair?.071f:.048f)*(Announcing?.5f:1));
  }
  void MixFoley(float duck){
   float t=Time.time;

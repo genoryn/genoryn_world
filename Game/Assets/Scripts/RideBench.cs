@@ -4,6 +4,7 @@ using static UnityEngine.Mathf;
 public partial class Genoryn {
  // Offline only. Repeat the same sequence of new block tips while the camera is moving.
  IEnumerator RideBench(){
+  if(Env("PERF")=="3"){yield return MotionStudy();yield break;}
   if(Env("PERF")=="2"){
    for(int i=0;i<45;i++)yield return null;
    self=1;
@@ -23,6 +24,7 @@ public partial class Genoryn {
     At(2400),"Studio 01","Community design review","INVITATION"}});
    menu=agendaOpen=true;deckOpened=Time.unscaledTime;
    yield return new WaitForSecondsRealtime(.4f);yield return Proof("Schedule.png");
+   menu=true;displayOpen=true;yield return null;yield return Proof("Graphics.png");displayOpen=false;
    menu=true;agendaPage=1;yield return null;yield return Proof("Schedule2.png");
    menu=true;agenda=System.Array.Empty<string>();yield return null;yield return Proof("Empty.png");
    self=0;Application.Quit();yield break;

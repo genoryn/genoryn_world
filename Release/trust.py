@@ -6,7 +6,7 @@ from public import PUBLIC
 import certifi
 REPO='https://github.com/genoryn/genoryn_world/releases/'
 PRODUCT='genoryn-world-win64'
-VERSION='0.4.4'
+VERSION='0.4.5'
 
 def number(v):
     if not re.fullmatch(r'[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}',v):raise ValueError('Version')

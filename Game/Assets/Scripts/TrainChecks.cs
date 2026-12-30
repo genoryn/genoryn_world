@@ -228,7 +228,7 @@ public partial class Genoryn{
  IEnumerator Proof(string name){
   string proof=Env("PROOF");
   if(!string.IsNullOrEmpty(proof)){
-   // Only in the two-client test, with disposable accounts. No microphone access.
+   if(benchmark)yield return null;
    yield return new WaitForEndOfFrame();
    var prior=RenderTexture.active;
    RenderTexture.active=null;

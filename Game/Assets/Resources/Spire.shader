@@ -60,6 +60,7 @@ Shader "World/Network Architecture"{
    base+=le*lerp(light,mintColor,_Active*.65)*1.03;
    return float4(base,1.);
   }
+  base+=dayTint()*(.113+.41*saturate(dot(n,_SunLocal.xyz)))*(.4+lum);
   base=base*.67+(.013+lum*.18)*_Lightning*cool;
   base+=le*light*(m==9?1.52:1.);
   float3 toCore=-townPoint(i.world);

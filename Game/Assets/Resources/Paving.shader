@@ -1,17 +1,21 @@
 Shader "World/Paving"{
- SubShader{Cull Off Pass{
+ SubShader{Tags{"RenderType"="Opaque"} Cull Off Pass{
  CGPROGRAM
  #pragma vertex vert
  #pragma fragment frag
  #pragma target 4.0
  #include "Obsidian.cginc"
+ #include "Finishes.cginc"
  sampler2D _Water;
  float4x4 _RefVP;float4 _Foot[8];
  float2 ripple(float2 p,float t){
   float2 c=floor(p);float r=random2(c);
   float2 u=frac(p)-.5+.34*float2(r-.5,random2(c+71.)-.5);
-  float life=frac(r*53.+t);float d=length(u);float k=d-life*.41;
-  return u/(d+.01)*cos(k*118.)*exp(-abs(k)*32.)*(1.-life)*smoothstep(.41,.28,d);
+  float life=frac(r*53.+t*(.78+.44*random2(c+111.)));
+  float d=length(u);float k=d-sqrt(life)*(.146+.15*r);
+  float crest=cos(k*153.)*exp(-abs(k)*43.);
+  float wake=cos((k+.054)*154.)*exp(-abs(k+.054)*39.);
+  return u/(d+.009)*(crest-.38*wake)*(1.-life)*smoothstep(.39,.26,d);
  }
  float4 frag(interp i):SV_Target{
   float3 p=i.world,V=_WorldSpaceCameraPos-p;float d=length(V);V/=d;
@@ -27,9 +31,12 @@ Shader "World/Paving"{
   float gap=smoothstep(.06,1.02,min(dd.x,dd.y));
   float2 waves=ripple(uv*1.88,_Time.y*1.37)+ripple(uv*2.84+12.,_Time.y*1.65);
   waves+=.5*ripple(uv*4.78+1.,_Time.y*2.3);
-  waves*=_Downpour*(1.-dry)*(1.-smoothstep(5.,19.,d));
-  float pools=smoothstep(.27,.67,fbmG(uv*.71)+.159*_Downpour);
-  float2 warp=imperfections*.012+waves*.021;
+  waves*=.79*_Downpour*(1.-dry)*(1.-smoothstep(5.,19.,d));
+  float pools=smoothstep(.427,.617,fbmG(uv*.76)+.092*_Downpour+.13*(stone-.28));
+  float tread=d<9.?residualWater(p):0.;
+  float wetness=(1.-dry*.89)*smoothstep(.06,1.1,_Downpour);
+  pools*=wetness;
+  float2 warp=imperfections*(.017-.012*pools)+waves*(.013+.018*pools);
   float4 proj=mul(_RefVP,float4(p,1.));
   float2 q=proj.xy/max(.001,proj.w)*.5+.5;
   float3 reflection=tex2Dlod(_Water,float4(q+warp,0,.37+dry*1.26+.91*damp-.36*pools)).rgb;
@@ -40,7 +47,14 @@ Shader "World/Paving"{
   float ring=abs(length(p.xz-float2(19.76,-15))-3.53);
   col+=mint()*(.051*exp(-ring*6.)+.039*exp(-lanes*6.)*smoothstep(16.,14.,p.x));
   col+=float3(.082,.093,.095)*exp(-abs(p.x-25.22)*2.9);
+  float3 face=normalize(float3(warp.x*6.,1.,warp.y*6.));
   col+=.035*_Lightning*(1.-dry);
+  col+=dayTint()*(.046+.12*stone)*(1.-.74*pools);
+  col+=dayTint()*facet(face,V,_SunLocal.xyz,.34-.15*pools,.032)*.75;
+  col+=float3(.021,.026,.031)*stone*(1.-pools);
+  col=lerp(col,col*.38+.004+reflection*.072,tread);
+  col+=float3(.069,.122,.128)*abs(waves.x+waves.y)*wetness;
+  col+=float3(.053,.082,.097)*pools*(1.-pools)*f;
   float2 seat=float2((p.x-10.6)/2.4,abs(p.z+15.)-8.54);
   float under=length(float2(frac(seat.x+.5)-.5,seat.y*.61));
   if(seat.x>-.42&&seat.x<3.42)col*=.32+.68*smoothstep(.08,.3,under);

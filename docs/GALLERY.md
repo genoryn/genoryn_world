@@ -2,6 +2,70 @@
 
 [Getting started](../README.md) · [Running a room](OPERATIONS.md) · [Meeting API](MEETINGS-API.md)
 
+## Windows 0.4.5
+
+These images were captured in the Unity Windows player with local archive data. The crowd and profile views are offline test cases. The gallery includes the default midnight lighting and the optional morning setting.
+
+### Light over the lower deck
+
+![Light over the lower deck](gallery/045-Assembly.png)
+
+### Network at midnight
+
+![Network at midnight](gallery/045-Midnight.png)
+
+### The same towers in the morning
+
+![The same towers in the morning](gallery/045-Daybreak.png)
+
+### First light at the terrace stop
+
+![First light at the terrace stop](gallery/045-Terrace.png)
+
+### Morning in the meeting suite
+
+![Morning in the meeting suite](gallery/045-Marketing.png)
+
+### Recessed tread lighting
+
+![Recessed tread lighting](gallery/045-Stair.png)
+
+### Rain on the observation window
+
+![Rain on the observation window](gallery/045-Glass.png)
+
+### Smoked oak in the aft salon
+
+![Smoked oak in the aft salon](gallery/045-Salon.png)
+
+### Passenger and host costumes
+
+![Passenger and host costumes](gallery/045-Riders.png)
+
+### Assembly in arrival lighting with 100 simulated riders
+
+![Assembly in arrival lighting with 100 simulated riders](gallery/045-Test.png)
+
+### Graphics settings in the Windows player
+
+![Graphics settings in the Windows player](gallery/045-Graphics.png)
+
+### Wet footprints on the terrace
+
+![Wet footprints on the terrace](gallery/045-Soles.png)
+
+### Night storm above the network
+
+![Night storm above the network](gallery/045-Storm.png)
+
+### Network model in the lower deck
+
+![Network model in the lower deck](gallery/045-Network.png)
+
+### Forward observation windows
+
+![Forward observation windows](gallery/045-Observation.png)
+
 ## Windows 0.4.4
 
 ![Volume controls during an assembly](gallery/Voice-044.png)

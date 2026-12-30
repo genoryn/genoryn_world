@@ -17,7 +17,7 @@ The official operator workstation, dashboard, authentication materials and opera
 ## Independent deployments
 
 - Use your own room identity, signing keys and credentials. Use a dedicated service account and a database directory inaccessible to other accounts.
-- Keep the local developer transport bound to loopback. The public service is [the TLS gateway](../gateway.py). Its internal listener is TCP 47319. The 0.4.4 distribution uses external TCP 443 with the original source address preserved. The game protocol is separate from HTTP.
+- Keep the local developer transport bound to loopback. The public service is [the TLS gateway](../gateway.py). Its internal listener is TCP 47319. The 0.4.5 distribution uses external TCP 443 with the original source address preserved. The game protocol is separate from HTTP.
 - For an independent build, supply a reviewed, single public service certificate when invoking the packaging script. Check its subject alternative address, validity interval and public fingerprint through a second trusted channel. Keep the private key on the service host.
 - An independent room without a separate operator enrollment cannot accept privileged roles. Do not disable the device check or embed credentials in a Unity scene, shortcut or release.
 - Keep the data reader local. Opening a public room does not require public access to a node wallet or RPC endpoint.

@@ -12,7 +12,24 @@ The scenery follows public data from [Genoryn](https://genoryn.io/). A separate 
 
 | Build | Platform | Network view | Social features |
 | :--- | :--- | :--- | :--- |
-| **0.4.4** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
+| **0.4.5** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
+
+## Light and weather aboard Meridian
+
+Press **Space → Graphics** or **Tab → Graphics**. Your settings stay on this computer. Choose **Midnight** for the original rainy night, **Daybreak** for low amber light, or **Cycle** for a 24-minute solar day synchronized to UTC. Changing the sky leaves the timetable, the public network and everyone else's view unchanged.
+
+![Assembly hall in the updated passenger car](docs/gallery/045-Assembly.png)
+
+| Preset | Stone and metal | Edge smoothing | Lighting |
+| --- | --- | --- | --- |
+| Low | 2K | Off | Direct cabin light, simplified clouds and floor reflections |
+| Medium | 2K | 2× MSAA | Window reflections and screen-space light bounce |
+| High | 4K | 2× MSAA | Contact shadows, light shafts, cloud shading and camera effects |
+| Ultra | 4K | 4× MSAA | Higher resolution reflections, more cloud samples and fine rain |
+
+Adjust exposure by a quarter stop at a time. Motion blur can be disabled on High and Ultra. Reset restores High, Midnight, neutral exposure and motion blur. If you see **Streaming surfaces**, you can keep walking while maps load. Hardware and available graphics memory affect performance.
+
+[View the new journey in pictures](docs/GALLERY.md#windows-045) · [Read the build notes](docs/RELEASE.md) · [Frame times](docs/RENDERING-045.md)
 
 ## Speaking on board
 
@@ -30,7 +47,7 @@ Turn around when you board. Follow the lower deck toward the rear window and pic
 
 ## Board the train
 
-1. Open [Releases](https://github.com/genoryn/genoryn_world/releases) and choose **GenorynWorld-0.4.4-Setup.exe**. Check the version. The original 0.4.0 preview uses local accounts. The source archives are for developers.
+1. Open [Releases](https://github.com/genoryn/genoryn_world/releases) and choose **GenorynWorld-0.4.5-Setup.exe**. Check the version. The original 0.4.0 preview uses local accounts. The source archives are for developers.
 2. Verify the [installer digest](docs/RELEASE.md#verify-the-windows-download), run setup and open **Genoryn World** from Start. The game opens at your monitor’s resolution in borderless full screen.
 3. Look for **Official room** and select **New passenger? Register**. Use a unique 15–128 character passphrase. Save it before selecting **Create and board**. Register separately even if you played the local preview.
 4. Walk toward the model. Press **E** to inspect a block, then use the arrow keys to move through the history. Press **E** again to walk away.

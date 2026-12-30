@@ -10,10 +10,18 @@ Shader "Meridian/Wayfarer" {
    #include "UnityCG.cginc"
    #include "Interior.cginc"
    float _DressingLight;
+   float4 _FabricMotion;
    struct V{float4 pos:POSITION;float3 n:NORMAL;float3 dye:TEXCOORD0;float3 rest:TEXCOORD1;};
    struct F{float4 pos:SV_POSITION;float3 w:TEXCOORD0;float3 n:TEXCOORD1;float3 dye:TEXCOORD2;float3 rest:TEXCOORD3;};
    F vert(V v){
-    F f;f.pos=UnityObjectToClipPos(v.pos);f.w=mul(unity_ObjectToWorld,v.pos).xyz;f.n=UnityObjectToWorldNormal(v.n);f.dye=v.dye;f.rest=v.rest;return f;
+    F f;f.w=mul(unity_ObjectToWorld,v.pos).xyz;
+    float h=v.rest.y;
+    float loose=smoothstep(.08,.31,h)*(1-smoothstep(.37,.94,h));
+    float sleeve=smoothstep(.175,.29,abs(v.rest.x))*smoothstep(.89,1.17,h)*(1-smoothstep(1.24,1.41,h));
+    float tail=v.dye.y>6.5?.52*(1-smoothstep(1.405,1.585,h)):v.dye.y<2.5?loose+.42*sleeve:0;
+    float ripple=saturate(1.-h+.34*v.rest.z);
+    f.w.xz+=tail*(_FabricMotion.xy+_FabricMotion.zw*(ripple+v.rest.x));
+    f.pos=mul(UNITY_MATRIX_VP,float4(f.w,1));f.n=UnityObjectToWorldNormal(v.n);f.dye=v.dye;f.rest=v.rest;return f;
    }
    float4 frag(F f):SV_Target{
     float3 v=normalize(_WorldSpaceCameraPos-f.w),n=normalize(f.n);
@@ -43,7 +51,9 @@ Shader "Meridian/Wayfarer" {
      c*=1+.08*pattern*(1.-smoothstep(.00029,.0011,length(fwidth(p))));
      c*=.22;
      c+=float3(.86,.94,1.)*.096*pow(saturate(dot(refl,normalize(float3(-.41,.84,-.37)))),17.);
-     float sheen=.28+.08*k;
+     float velvet=pow(1.-saturate(dot(n,v)),2.)*saturate(.54+.46*cos(3.1*n.y+1.1*n.z));
+     c+=float3(.065,.071,.081)*velvet;
+     float sheen=.26+.075*k;
      c+=rim*fresnel+sheen*(.72*pow(spec,35.)+.11*pow(spec,6.))+(.055+.04*k)*ceiling+mint*.12*strip;
      c+=.047*pow(saturate(dot(refl,normalize(float3(-.94,.42,-.27)))),20.);
      if(lum<.011)c*=.28;

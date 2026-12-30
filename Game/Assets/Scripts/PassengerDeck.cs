@@ -10,10 +10,19 @@ public partial class Genoryn{
   shade.Apply(false,true);return shade;
  }
  float deckOpened;
+ bool displayOpen;
  static readonly Color activeMint=new(.53f,.747f,.644f);
  static readonly Color ink=new(.023f,.023f,.023f),card=new(.065f,.065f,.065f),stroke=new(.219f,.219f,.219f),mutedText=new(.73f,.73f,.73f),signal=new(.986f,.986f,.986f);
+ readonly System.Collections.Generic.Dictionary<int,GUIStyle> captions=new();
+ GUIStyle Caption(int size,bool strong,TextAnchor align,bool flush){
+  int key=size*64+(strong?32:0)+(flush?16:0)+(int)align;
+  if(captions.TryGetValue(key,out var style))return style;
+  style=new GUIStyle(GUI.skin.label){font=strong?title:mono,fontSize=size,richText=false,alignment=align,clipping=TextClipping.Clip};
+  if(flush)style.padding=new RectOffset();
+  captions.Add(key,style);return style;
+ }
  void Words(string s,float x,float y,float w,int size=15,bool strong=false,Color? tint=null,bool center=false){
-  var style=new GUIStyle(GUI.skin.label){font=strong?title:mono,fontSize=size,richText=false,alignment=center?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft,clipping=TextClipping.Clip, padding=new RectOffset()};
+  var style=Caption(size,strong,center?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft,true);
   style.normal.textColor=tint??Color.white;GUI.Label(new Rect(x,y,w,size+12),s,style);
  }
  bool DeckButton(Rect r,string text,bool main=false){
@@ -69,11 +78,12 @@ public partial class Genoryn{
   Key(253,0,"F","Hold to talk");Key(253,1,"Y","World chat");Key(253,2,"M",storm.muted?"Enable music":"Mute music");Key(253,3,"1 2 3","Gestures");
   Key(485,0,"SHIFT E","Laptop website");Key(485,1,"SPACE","Schedule");Key(485,2,"TAB","Voice & crew");Key(485,3,"ESC","Back");
   Plate(new(728,97,532,557),card);
-  if(agendaOpen)Calendar();else VoiceDeck();
+  if(displayOpen)DisplayControls();else if(agendaOpen)Calendar();else VoiceDeck();
   Plate(new(32,670,1228,1),stroke);
-  Words("GENORYN WORLD    /    "+Application.version,32,689,325,13,false,mutedText);
+  if(DeckButton(new(32,682,204,45),displayOpen?"Back to deck":"Graphics   /   "+Weather.Grades[storm.Tier],displayOpen)){PauseMic();btnTalk=false;displayOpen=!displayOpen;}
+  Words("v"+Application.version,252,689,93,13,false,mutedText);
   Words(storm.muted?"RADIO OFF":"RADIO ON",346,689,121,13,false,mutedText);
-  if(DeckButton(new(490,682,217,45),agendaOpen?"Voice & passengers":"Schedule   /   "+agenda.Length/4)){PauseMic();btnTalk=false;agendaOpen=!agendaOpen;}
+  if(DeckButton(new(490,682,217,45),agendaOpen?"Voice & passengers":"Schedule   /   "+agenda.Length/4)){PauseMic();btnTalk=false;displayOpen=false;agendaOpen=!agendaOpen;}
   if(DeckButton(new(748,682,199,45),"Leave world"))Application.Quit();
   if(DeckButton(new(961,682,299,45),"Resume     /     Space",true)){PauseMic();menu=false;Lock(true);}
   GUI.EndGroup();

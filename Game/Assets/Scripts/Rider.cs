@@ -20,7 +20,8 @@ public sealed class Rider {
  readonly float stature,offset;
  float step,effort,chairWeight,speech,lastTime,idleTime,signTime,signWeight;
  int lastSign=-1,sign,seat;
- Vector3 prior,direction;
+ Vector3 prior,direction,pace,lean,jerk;
+ public void Sight(bool blocked)=>wardrobe.Hidden(blocked);
  bool started;
  float hipRest;
  Quaternion pelvis;
@@ -131,6 +132,13 @@ public sealed class Rider {
   graph.Evaluate(0);
   actor.transform.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
   var f=transform.forward;var right=transform.right;var up=Vector3.up;
+  // Damped postural response to changes of velocity, independent of packet cadence.
+  var velocity=Vector3.ClampMagnitude(delta/dt,2.95f)*(1-sit);
+  var force=Vector3.ClampMagnitude((velocity-pace)/dt,8);
+  pace=Vector3.Lerp(pace,velocity,1-Exp(-dt*17));
+  lean=Vector3.SmoothDamp(lean,force*.31f,ref jerk,.142f,36,dt);
+  float incline=Dot(lean,f),bank=Dot(lean,right);
+  float glance=(1-walk)*(.57f*Sin(now*.83f+offset)+.43f*Sin(now*1.37f+3*offset));
   float t=step*2*PI,talk=now*3.78f+offset,breathe=Sin(now*1.73f+offset);
   float swing=Cos(t)*walk,shift=Sin(t)*walk;
   float lead=Dot(direction,f),strafe=Dot(direction,right);
@@ -140,10 +148,11 @@ public sealed class Rider {
   float height=Lerp(stature*(hipRest-.017f+walk*(-.026f-.023f*Cos(2*t)))+rise,sittingHeight+.068f,sit);
   hips.position=transform.position+up*height+right*(-.027f*shift)+f*(.103f*hover+.009f*speech);
   hips.rotation=transform.rotation*Quaternion.Euler(0,swing*5*lead,-2.05f*shift)*pelvis;
-  chest.rotation=Quaternion.AngleAxis(3.4f*walk*lead+14f*hover+sit*2.1f+.58f*breathe,right)
+  chest.rotation=Quaternion.AngleAxis(3.4f*walk*lead+14f*hover+sit*2.1f+.58f*breathe+incline,right)
+      *Quaternion.AngleAxis(-bank,f)
       *Quaternion.AngleAxis(-8.1f*swing*lead+speech*3.4f*Sin(talk*.69f),up)*chest.rotation;
-  head.rotation=Quaternion.AngleAxis(-2.2f*walk+speech*(2.84f*Sin(talk*1.76f)+1.47f*Sin(talk*.92f)),right)
-      *Quaternion.AngleAxis(2.9f*swing+speech*4*Cos(talk*.52f),up)*head.rotation;
+  head.rotation=Quaternion.AngleAxis(-2.2f*walk-.66f*incline-.31f*breathe+speech*(2.84f*Sin(talk*1.76f)+1.47f*Sin(talk*.92f)),right)
+      *Quaternion.AngleAxis(2.9f*swing+glance*4.3f+speech*4*Cos(talk*.52f),up)*head.rotation;
   for(int i=0;i<2;i++){
    var l=limbs[i];int side=i==0?-1:1;
    var outer=right*side;
@@ -174,7 +183,7 @@ public sealed class Rider {
    Quaternion sole=Quaternion.AngleAxis(lift*(16f-21f*swingPhase)*walk*lead,right)*transform.rotation*l.sole;
    Plant(l,Vector3.Lerp(foot,chairFoot,sit),f+outer*.12f,sole,1);
   }
-  wardrobe.Tick(seated);
+  wardrobe.Tick(seated,pace,lean,offset,dt);
  }
  static float Dot(Vector3 a,Vector3 b)=>Vector3.Dot(a,b);
 }

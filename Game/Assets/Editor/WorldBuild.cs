@@ -11,7 +11,7 @@ public static class WorldBuild {
   EditorSceneManager.SaveScene(scene,"Assets/Genesis.unity");
   EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene("Assets/Genesis.unity",true)};
   PlayerSettings.companyName="Genoryn World Lab";PlayerSettings.productName="Genoryn World";
-  PlayerSettings.bundleVersion="0.4.4";
+  PlayerSettings.bundleVersion="0.4.5";
   PlayerSettings.fullScreenMode=FullScreenMode.FullScreenWindow;
   PlayerSettings.allowFullscreenSwitch=true;
   PlayerSettings.resizableWindow=true;
@@ -35,7 +35,7 @@ public static class WorldBuild {
   }
   AssetDatabase.SaveAssets();
   PlayerSettings.runInBackground=true;PlayerSettings.forceSingleInstance=false;
-  var target=Path.GetFullPath("../Build/0.4.4");Directory.CreateDirectory(target);
+  var target=Path.GetFullPath("../Build/0.4.5");Directory.CreateDirectory(target);
   var rep=BuildPipeline.BuildPlayer(new[]{"Assets/Genesis.unity"},Path.Combine(target,"GenorynWorld.exe"),BuildTarget.StandaloneWindows64,BuildOptions.None);
   if(rep.summary.result!=BuildResult.Succeeded)EditorApplication.Exit(1);
  }

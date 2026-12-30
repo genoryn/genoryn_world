@@ -30,6 +30,18 @@ Shader "World/Carriage Material" {
  float3 col=(a+.014)*cabinLight(i.p,n)*1.31;
  float highlight=pow(saturate(r.y),8)*.045+pow(saturate(abs(r.x)),12)*.038;
  col+=highlight*.51+.022*edge+tex2D(_Emit,i.uv).rgb*.45;
+ if(_Leather>.5){
+  // Broad overhead reflection across the curved upholstery with a grazing rim.
+  float3 l=normalize(float3(.88*sign(i.p.x),.92,.23));
+  float3 h=normalize(v+l);
+  float f=pow(1.-saturate(dot(n,v)),4.);
+  float sheen=pow(saturate(dot(n,h)),18.);
+  float kick=pow(saturate(dot(n,normalize(float3(.37,.95,.07)))),5.);
+  float seat=smoothstep(.16,.55,i.p.y-4.4*step(4.3,i.p.y));
+  col+=seat*float3(.641,.831,.894)*(.051*sheen+.035*kick+.062*f);
+  col+=(.014+.023*edge)*seat*float3(.59,.67,.74);
+  col+=float3(.43,.65,.8)*.042*pow(saturate(abs(r.x)*.84+r.y*.51),14.);
+ }
  if(_Alloy>.5){
  float2 grid=i.uv*float2(94,110);
  float vein=pow(saturate(abs(frac(grid.x+sin(grid.y*.16))-.5)*2),14.);

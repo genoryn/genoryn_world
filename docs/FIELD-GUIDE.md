@@ -2,6 +2,24 @@
 
 [Overview](../README.md) · [Gallery](GALLERY.md) · [Testing and troubleshooting](TESTING.md)
 
+## Light and weather aboard Meridian
+
+Press **Space → Graphics** or **Tab → Graphics**. Your settings stay on this computer. Choose **Midnight** for the original rainy night, **Daybreak** for low amber light, or **Cycle** for a 24-minute solar day synchronized to UTC. Changing the sky leaves the timetable, the public network and everyone else's view unchanged.
+
+![Assembly hall in the updated passenger car](gallery/045-Assembly.png)
+
+| Preset | Stone and metal | Edge smoothing | Lighting |
+| --- | --- | --- | --- |
+| Low | 2K | Off | Direct cabin light, simplified clouds and floor reflections |
+| Medium | 2K | 2× MSAA | Window reflections and screen-space light bounce |
+| High | 4K | 2× MSAA | Contact shadows, light shafts, cloud shading and camera effects |
+| Ultra | 4K | 4× MSAA | Higher resolution reflections, more cloud samples and fine rain |
+
+Adjust exposure by a quarter stop at a time. Motion blur can be disabled on High and Ultra. Reset restores High, Midnight, neutral exposure and motion blur. If you see **Streaming surfaces**, you can keep walking while maps load. Hardware and available graphics memory affect performance.
+
+[View the new journey in pictures](GALLERY.md#windows-045) · [Read the build notes](RELEASE.md)
+
+
 ## A first trip in six stops
 
 ### 01 · The network gallery

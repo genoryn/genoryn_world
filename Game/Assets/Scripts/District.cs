@@ -233,7 +233,7 @@ public sealed partial class District {
   MoveCity(distance);
   Doors();
   Shader.SetGlobalFloat("_AtStop",phase>=510?1:0);
-  Fly();DriveLifts();
+  Fly();DriveLifts();SettleLamps(distance);
   for(int i=0;i<signals.Length;i++){
    signals[i].gameObject.SetActive(i<paths.Count);
    if(i<paths.Count){var p=paths[i];signals[i].localPosition=Point(p.a,p.b,Repeat(Time.time*.09f+i*.246f,1),p.sag);}

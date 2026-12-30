@@ -13,11 +13,34 @@ public sealed partial class Weather:MonoBehaviour{
  public float Shelter=>canopy;
  public float reviewRain=-1;
  public bool stormFrame;
- static void LoadMaps(){
-  void Map(string uniform,string asset)=>Shader.SetGlobalTexture(uniform,Resources.Load<Texture2D>("Atmosphere/"+asset));
-  Map("_StormSky","wasteland_clouds_puresky_4k");
-  Map("_Basalt","granite_tile_02_diff_2k");Map("_BasaltNormal","granite_tile_02_nor_gl_2k");Map("_BasaltGloss","granite_tile_02_rough_2k");
-  Map("_Steel","metal_plate_02_diff_2k");Map("_SteelNormal","metal_plate_02_nor_gl_2k");Map("_SteelGloss","metal_plate_02_rough_2k");
+ static readonly string[] mapNames={"_Basalt","_BasaltNormal","_BasaltGloss","_Steel","_SteelNormal","_SteelGloss"};
+ static readonly string[] assetNames={"granite_tile_02_diff","granite_tile_02_nor_gl","granite_tile_02_rough","metal_plate_02_diff","metal_plate_02_nor_gl","metal_plate_02_rough"};
+ bool mapsLoading;
+ public bool LoadingMaps=>mapsLoading;
+ string MapFile(int i,bool large)=>"Atmosphere/"+assetNames[i]+(large?"_4k":"_2k");
+ void BindMap(int i,Texture2D tex){
+  var old=Shader.GetGlobalTexture(mapNames[i]);
+  if(!tex||tex==old)return;
+  Shader.SetGlobalTexture(mapNames[i],tex);
+  if(old&&old.name.StartsWith(assetNames[i],System.StringComparison.Ordinal))Resources.UnloadAsset(old);
+ }
+ void LoadMaps(bool large){
+  loadedLarge=large;
+  Shader.SetGlobalTexture("_StormSky",Resources.Load<Texture2D>("Atmosphere/wasteland_clouds_puresky_4k"));
+  for(int i=0;i<mapNames.Length;i++)BindMap(i,Resources.Load<Texture2D>(MapFile(i,large)));
+ }
+ System.Collections.IEnumerator SwapMaps(){
+  mapsLoading=true;
+  while(loadedLarge!=(Tier>=2)){
+   bool large=Tier>=2;
+   for(int i=0;i<mapNames.Length;i++){
+    var request=Resources.LoadAsync<Texture2D>(MapFile(i,large));
+    yield return request;
+    BindMap(i,request.asset as Texture2D);
+   }
+   loadedLarge=large;
+  }
+  mapsLoading=false;
  }
  AudioLowPassFilter rainFilter;
  float cover=1;
@@ -27,7 +50,7 @@ public sealed partial class Weather:MonoBehaviour{
   eye=GetComponent<Camera>();
   eye.allowHDR=true;eye.allowMSAA=true;eye.farClipPlane=1100;eye.nearClipPlane=.052f;
   optics=Mat("Lens");Workshop.skin=Mat("Surface");Workshop.pavement=Mat("Paving");
-  RenderSettings.skybox=Mat("Vault");RenderSettings.fog=false;LoadMaps();
+  RenderSettings.skybox=Mat("Vault");RenderSettings.fog=false;
   var source=Resources.Load<TextAsset>("Stratus");
   vapor=new Texture3D(192,64,192,TextureFormat.RG16,false){wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Bilinear};
   vapor.wrapModeV=TextureWrapMode.Clamp;vapor.SetPixelData(source.bytes,0);vapor.Apply(false,true);
@@ -53,6 +76,7 @@ public sealed partial class Weather:MonoBehaviour{
   }
   var rain=new Mesh{indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};rain.SetVertices(v);rain.SetUVs(0,uv);rain.SetTriangles(tri,0);rain.bounds=new Bounds(Vector3.zero,Vector3.one*3500);
   Workshop.Part("Rain",rain,Mat("Weather"),null).layer=9;
+  rainField=rain;rainBounds=rain.bounds;SetupLens();
  }
  AudioSource Ambience(int seed,float filter){
   var rng=new System.Random(seed);float R()=>((float)rng.NextDouble()*2-1);
@@ -126,6 +150,7 @@ public sealed partial class Weather:MonoBehaviour{
  }
  float ambienceLevel=1;
  void Update(){
+  FlushLook();
   if(!radio)Soundscape();
   MixRadio();
   burst=reviewRain>=0?reviewRain:Downpour(Time.time);Shader.SetGlobalFloat("_Downpour",burst);
@@ -136,7 +161,7 @@ public sealed partial class Weather:MonoBehaviour{
   float target=Announcing?.28f:talking?.30f:boarding.isPlaying?.51f:1;
   ambienceLevel=Lerp(ambienceLevel,target,1-Exp(-Time.deltaTime*(target<ambienceLevel?28:4)));
   float duck=ambienceLevel;
-  MixFoley(duck);
+  MixFoley(duck);DryTraces();
   rainFilter.cutoffFrequency=Exp(Lerp(Lerp(Log(14500),Log(1850),canopy),Log(830),cover));
   storm.volume=Lerp(Lerp(.156f,.072f,canopy),.024f+.005f*train,cover)*burst*duck;
   storm.pitch=.94f+.042f*burst+.026f*Sin(.72f*Time.time);
@@ -162,7 +187,7 @@ public sealed partial class Weather:MonoBehaviour{
  void GlassView(int k,Vector3 inward,Vector3 onPlane,float fade){
   if(fade<=.001f)return;
   var rt=paneRef[k];
-  int w=Max(128,(int)(eye.pixelWidth*.44f)),h=Max(96,(int)(eye.pixelHeight*.44f));
+  int w=Max(128,(int)(eye.pixelWidth*GlassScale)),h=Max(96,(int)(eye.pixelHeight*GlassScale));
   if(!rt||rt.width!=w||rt.height!=h){
    if(rt){rt.Release();Destroy(rt);}
    rt=paneRef[k]=new RenderTexture(w,h,24,RenderTextureFormat.ARGBHalf){filterMode=FilterMode.Bilinear};
@@ -181,12 +206,13 @@ public sealed partial class Weather:MonoBehaviour{
   mirror.Render();Shader.SetGlobalTexture(paneTex[k],rt);
  }
  void OnPreCull(){
+  GuidePass();
   var p=transform.position;float y=p.y>4.51f?District.Deck:0;
   Shader.SetGlobalFloat("_MirrorY",-30);
   Shader.SetGlobalVector("_PaneGain",Vector4.zero);
   if(p.y-y<.06f||p.y>9.33f||p.x< -8||p.x>26||Abs(p.z)>52.45f)return;
   if(!mirror){mirror=Workshop.Object<Camera>("Deck reflection");mirror.enabled=false;}
-  float scale=QualitySettings.antiAliasing>=4?.82f:.62f;
+  float scale=ImageScale;
   int w=Max(128,(int)(eye.pixelWidth*scale)),h=Max(96,(int)(eye.pixelHeight*scale));
   if(!reflection || reflection.width!=w||reflection.height!=h){
    if(reflection){reflection.Release();Destroy(reflection);}
@@ -194,7 +220,7 @@ public sealed partial class Weather:MonoBehaviour{
    reflection.Create();
   }
   mirror.CopyFrom(eye);mirror.enabled=false;mirror.targetTexture=reflection;mirror.allowMSAA=false;
-  mirror.cullingMask=eye.cullingMask & ~((1<<8)|(1<<9));
+  mirror.cullingMask=eye.cullingMask & ~((1<<8)|(1<<9)|(1<<10));
   Vector3 f=transform.forward;p.y=2*y-p.y;f.y=-f.y;
   mirror.transform.SetPositionAndRotation(p,Quaternion.LookRotation(f,Vector3.up));
   mirror.ResetWorldToCameraMatrix();mirror.ResetProjectionMatrix();
@@ -206,7 +232,7 @@ public sealed partial class Weather:MonoBehaviour{
   mirror.Render();
   Shader.SetGlobalMatrix("_RefVP",mirror.projectionMatrix*vp);
   Shader.SetGlobalTexture("_Water",reflection);Shader.SetGlobalFloat("_MirrorY",y);
-  if(Abs(p.x)<7.64f&&Abs(p.z)<52.45f){
+  if(Tier>0&&Abs(p.x)<7.64f&&Abs(p.z)<52.45f){
    var fwd=transform.forward;
    float left=InverseLerp(.28f,-.17f,fwd.x)*InverseLerp(14,3,7.66f+p.x);
    float right=InverseLerp(-.28f,.17f,fwd.x)*InverseLerp(14,3,7.66f-p.x);
@@ -218,21 +244,14 @@ public sealed partial class Weather:MonoBehaviour{
   }
  }
  void OnDestroy(){
+  EndFootfalls();
   if(radio)Destroy(radio);
   foreach(var r in paneRef)if(r){r.Release();Destroy(r);}
   if(vapor)Destroy(vapor);
   if(reflection){reflection.Release();Destroy(reflection);}
   if(mirror)Destroy(mirror.gameObject);
+  if(guide)Destroy(guide.gameObject);Release(ref gbuffer);
+  if(resolve)Destroy(resolve);if(optics)Destroy(optics);
  }
- void OnRenderImage(RenderTexture src,RenderTexture dst){
-  var a=RenderTexture.GetTemporary(Max(src.width/3,1),Max(src.height/3,1),0,RenderTextureFormat.ARGBHalf);
-  var b=RenderTexture.GetTemporary(Max(src.width/6,1),Max(src.height/6,1),0,RenderTextureFormat.ARGBHalf);
-  Graphics.Blit(src,a,optics,0);Graphics.Blit(a,b,optics,1);optics.SetTexture("_Glow",b);
-  var c=RenderTexture.GetTemporary(Max(src.width/12,1),Max(src.height/12,1),0,RenderTextureFormat.ARGBHalf);
-  var d=RenderTexture.GetTemporary(Max(src.width/24,1),Max(src.height/24,1),0,RenderTextureFormat.ARGBHalf);
-  Graphics.Blit(b,c,optics,1);Graphics.Blit(c,d,optics,1);optics.SetTexture("_Wide",d);
-  Graphics.Blit(src,dst,optics,2);
-  RenderTexture.ReleaseTemporary(a);RenderTexture.ReleaseTemporary(b);
-  RenderTexture.ReleaseTemporary(c);RenderTexture.ReleaseTemporary(d);
- }
+ void OnRenderImage(RenderTexture src,RenderTexture dst){Finish(src,dst);}
 }

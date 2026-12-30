@@ -6,6 +6,7 @@ SubShader { Tags {"RenderType"="Opaque"} Cull Off Pass {
  #pragma fragment frag
  #pragma target 4.0
  #include "Obsidian.cginc"
+ #include "Finishes.cginc"
  sampler2D _Water;
  float4x4 _RefVP; float _MirrorY;
  float4 frag(interp i):SV_Target{
@@ -50,18 +51,25 @@ SubShader { Tags {"RenderType"="Opaque"} Cull Off Pass {
     float2 uv=p.xz/float2(2.22,3.2);
     float2 grid=abs(frac(uv+.5)-.5)/max(fwidth(uv),.00001);
     float seam=1.-smoothstep(0.,1.,min(grid.x,grid.y));
-    float stone=tex2D(_Basalt,p.xz*.202).r;
-    float polish=1.-tex2D(_BasaltGloss,p.xz*.202).r;
+    float2 ground=p.xz*.264;
+    float stone=tex2D(_Basalt,ground).r;
+    float polish=1.-tex2D(_BasaltGloss,ground).r;
+    float2 slope=tex2D(_BasaltNormal,ground).rg-.5;
+    float trace=dist<6.&&p.y>4.?residualWater(p):0.;
     col=(.032+.038*stone)*indirect+.0015;
     col+=.007*exp(-abs(abs(p.x)-6.8)*5.);
     col+=float3(.002,.019,.012)*exp(-abs(abs(p.x)-1.11)*9.)*smoothstep(4.99,5.28,abs(p.z))*(p.y>2.?1.:smoothstep(4.1,6.,abs(p.z+41.7)));
     if(abs(p.y-_MirrorY)<.012&&n.y>.8){
      float4 proj=mul(_RefVP,float4(p,1.));
      float2 q=proj.xy/max(.001,proj.w)*.5+.5;
-     float3 mirror=tex2Dlod(_Water,float4(q,0,1.36-.42*polish+saturate(dist*.048))).rgb;
+     q+=slope*.0046*(1.-trace);
+     float3 mirror=tex2Dlod(_Water,float4(q,0,1.64-.58*polish+saturate(dist*.048)-.53*trace)).rgb;
+     col+=panelRadiance(p,normalize(n+float3(slope.x,0,slope.y)*.16),V,.424-.15*polish,.043)*.38;
+     col+=trace*(.072*mirror+.005);
+     col+=float3(.012,.015,.018)*stone*.86;
      col+=mirror*(.047+.016*polish+.082*edge);
     }
-    col*=1.-seam*.35;
+    col*=1.-seam*.53;
     float2 seat=float2((abs(p.x)-1.35)/1.12,(p.z-13.)/1.43);
     if(p.y<1&&all(seat>-.5)&&seat.x<4.5&&seat.y<9.5)col*=.21+.79*smoothstep(.22,.57,length(frac(seat+.5)-.5));
    }
@@ -82,6 +90,26 @@ SubShader { Tags {"RenderType"="Opaque"} Cull Off Pass {
    base+=float3(.52,.77,.83)*slit*(mat==27?.072:.012);
    col=base*(.21+.79*under)+float3(.052,.12,.108)*edge+_Lightning*.22*lv;
   }
+  // Use object-space projections for the upholstery rails and panelling.
+  if(dist<29.&&e<.001&&(mat==4||mat==20||mat==24||mat==25||mat==27||mat==28)){
+   float3 an=abs(n);
+   float2 st=an.y>.67?p.xz:an.x>an.z?p.zy:p.xy;
+   float2 axis=st*.384;
+   float roughness=tex2D(_SteelGloss,axis).r;
+   float weather=tex2D(_Steel,axis).r;
+   float2 fine=tex2D(_SteelNormal,axis).rg-.5;
+   float3 tangent=an.x>an.z&&an.y<.67?float3(0,0,1):float3(1,0,0);
+   float3 micro=normalize(n+.165*(fine.x*tangent+fine.y*cross(n,tangent)));
+   float brushing=noiseG(st*float2(38.,1370.));
+   float scratch=pow(abs(brushing*2.-1.),5.)*(1.-smoothstep(.15,2.4,dist));
+   float rough=clamp(.248+.24*roughness+.16*scratch-.06*weather,.223,.69);
+   float metal=mat==28?.082:mat==24?.43:.596;
+   float3 worn=panelRadiance(p,micro,V,rough,metal);
+   float weight=1.-smoothstep(14.,29.,dist);
+   col*=1.+weight*(.107*(weather-.21)-.042*scratch);
+   col+=weight*worn;
+  }
+  if(mat==29)col=veneer(p,n,V,cabinLight(p,n));
   float signal=arrivalMask(p);
   if(mat==26)col=float3(1.,.021,.006)*e;
   else col+=lerp(mat==9?mint()*1.57:mat==15?float3(.79,.876,1.)*.48:silver*.86,float3(2.4,.023,.012),signal)*e;

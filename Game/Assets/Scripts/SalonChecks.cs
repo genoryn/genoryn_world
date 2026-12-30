@@ -63,6 +63,7 @@ public partial class Genoryn {
   var companion=new Rider(true,2);
   companion.transform.SetPositionAndRotation(new Vector3(1.06f,0,-24.39f),Quaternion.Euler(0,206,0));
   traveller.transform.SetPositionAndRotation(new Vector3(-.41f,0,-24.3f),Quaternion.Euler(0,163,0));
+  eye.transform.position=new Vector3(.36f,1.19f,-27.68f);
   for(int i=0;i<35;i++){traveller.Animate(0,0,0);companion.Animate(0,0,0);yield return null;}
   yield return View("Wayfarers",new(.36f,1.19f,-27.68f),new(.24f,.976f,-24.31f),42);
   companion.Dispose();Destroy(companion.transform.gameObject);

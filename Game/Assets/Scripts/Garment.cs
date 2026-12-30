@@ -11,39 +11,73 @@ public sealed class Garment {
   Bone.LeftUpperArm,Bone.LeftLowerArm,Bone.LeftHand,Bone.RightUpperArm,Bone.RightLowerArm,Bone.RightHand,
   Bone.LeftUpperLeg,Bone.LeftLowerLeg,Bone.LeftFoot,Bone.RightUpperLeg,Bone.RightLowerLeg,Bone.RightFoot};
  static readonly Dictionary<string,Mesh> patterns=new();
- static Material fabric;
+ static Material fabric,distant;
  static Matrix4x4[] reference;
- readonly SkinnedMeshRenderer skin;
+ SkinnedMeshRenderer skin,outer,detail,middle;
  readonly bool owner;
  readonly Transform root;
- static Camera eye;
- bool close;
+ int level;
+ public static void Warm(){
+  // Bake shared vertex and bone streams during boarding, before proximity changes can
+  // request a new mesh for the first time. No extra passengers are left in the room.
+  if(reference==null)return;
+  foreach(string id in new[]{"PassengerVista","PassengerFar","Passenger","ElderFar","Elder"})
+   if(!patterns.ContainsKey(id))patterns.Add(id,Cut(id,reference));
+ }
  public Garment(Animator actor,Transform parent,bool host){
   owner=host;root=parent;
   if(!fabric)fabric=new Material(Resources.Load<Shader>("Garb"));
-  skin=Workshop.Node("Wayfarer",parent).AddComponent<SkinnedMeshRenderer>();
-  skin.bones=System.Array.ConvertAll(joints,actor.GetBoneTransform);
-  reference??=System.Array.ConvertAll(skin.bones,b=>b.worldToLocalMatrix*root.localToWorldMatrix);
-  skin.sharedMaterial=fabric;skin.shadowCastingMode=ShadowCastingMode.Off;
-  skin.receiveShadows=false;skin.updateWhenOffscreen=true;
-  skin.quality=SkinQuality.Bone4;
-  skin.localBounds=new Bounds(Vector3.up, new Vector3(2.8f,2.8f,2.8f));
-  Wear(host?"Elder":"PassengerFar");
+  if(!distant)distant=new Material(Resources.Load<Shader>("PassengerDistance"));
+  var bones=System.Array.ConvertAll(joints,actor.GetBoneTransform);
+  reference??=System.Array.ConvertAll(bones,b=>b.worldToLocalMatrix*root.localToWorldMatrix);
+  skin=outer=Outfit(host?"ElderFar":"PassengerVista",bones,host?fabric:distant);
  }
- void Wear(string id){
+ SkinnedMeshRenderer Outfit(string id,Transform[] bones,Material mat){
   if(!patterns.TryGetValue(id,out Mesh m)){
    m=Cut(id,reference);
    patterns.Add(id,m);
   }
-  skin.sharedMesh=m;
-  // Unity resets the local bound when replacing the shared LOD mesh.
-  skin.localBounds=new Bounds(Vector3.up*.96f,new Vector3(2.8f,2.8f,2.8f));
+  var renderer=Workshop.Node("Wayfarer",root).AddComponent<SkinnedMeshRenderer>();
+  renderer.bones=bones;renderer.sharedMaterial=mat;renderer.shadowCastingMode=ShadowCastingMode.Off;
+  renderer.receiveShadows=false;renderer.updateWhenOffscreen=true;renderer.quality=SkinQuality.Bone4;
+  renderer.sharedMesh=m;
+  renderer.localBounds=new Bounds(Vector3.up*.96f,new Vector3(1.9f,2.44f,1.94f));
+  return renderer;
  }
- public void Tick(bool seated){
-  if(owner)return;
-  if(!eye)eye=Camera.main;
-  bool near=eye&&(eye.transform.position-root.position).sqrMagnitude<(close?144:95);
-  if(close!=near){close=near;Wear(near?"Passenger":"PassengerFar");}
+ readonly MaterialPropertyBlock motion=new();
+ static readonly int Cloth=Shader.PropertyToID("_FabricMotion");
+ Vector3 drift,driftRate;
+ public void Hidden(bool blocked){if(skin.forceRenderingOff!=blocked)skin.forceRenderingOff=blocked;}
+ public void Tick(bool seated,Vector3 pace,Vector3 lean,float phase,float dt){
+  var listener=Weather.Listener;
+  float dist=listener?Vector3.Distance(listener.transform.position,root.position):1000;
+  int tier=listener?listener.Tier:1;
+  // The seated silhouette occupies fewer pixels. Avoid promoting a whole row at
+  // once as the observer passes down the aisle. Retain full detail for mirrors.
+  bool portrait=outer.gameObject.layer==13;
+  float hi=owner?3.98f+.51f*tier:portrait?4.5f:seated?1.62f+.139f*tier:1.54f+.321f*tier;
+  float mid=seated?6.85f+1.09f*tier:7.7f+2.17f*tier;
+  hi+=level==2?.39f:0;mid+=level==1?1.8f:0;
+  int wanted=dist<hi?2:!owner&&dist<mid?1:0;
+  if(wanted!=level){
+   // Preserve the rig during detail changes and during late mirror renders.
+   if(wanted==2&&!detail){detail=Outfit(owner?"Elder":"Passenger",outer.bones,fabric);detail.gameObject.layer=outer.gameObject.layer;}
+   if(wanted==1&&!middle){middle=Outfit("PassengerFar",outer.bones,fabric);middle.gameObject.layer=outer.gameObject.layer;}
+   bool hidden=skin.forceRenderingOff;
+   skin.enabled=false;level=wanted;skin=level==2?detail:level==1?middle:outer;
+   skin.forceRenderingOff=hidden;skin.enabled=true;
+  }
+  // Release a high-poly skin once its owner is well beyond the near field.
+  if(detail&&level!=2&&dist>11){UnityEngine.Object.Destroy(detail.gameObject);detail=null;}
+  if(level!=2&&!owner)return;
+  float gust=InverseLerp(8.1f,12,root.position.x)*(Weather.Listener?Weather.Listener.RainLevel:1);
+  float t=Time.time;
+  Vector3 wind=new Vector3(-.025f+.013f*Sin(2*t+phase),0,.014f*Sin(3.4f*t)+.011f);
+  var target=Vector3.ClampMagnitude(gust*wind-pace*.011f-lean*.003f,.041f)*(seated?.43f:1);
+  drift=Vector3.SmoothDamp(drift,target,ref driftRate,.154f,1,dt);
+  float amplitude=.00082f+gust*.005f+pace.magnitude*.0014f;
+  motion.SetVector(Cloth,new Vector4(drift.x,drift.z,amplitude*Sin(t*5.16f+phase),amplitude*Cos(t*6.24f+phase)));
+  skin.SetPropertyBlock(motion);
  }
  static float Ease(float a,float b,float t)=>SmoothStep(0,1,InverseLerp(a,b,t));
  static BoneWeight Blend(int a,int b,float w)=>new BoneWeight{boneIndex0=a,boneIndex1=b,weight0=1-w,weight1=w};
@@ -109,6 +143,7 @@ public sealed class Garment {
   mesh.SetUVs(0,tex);mesh.SetUVs(1,pts);mesh.triangles=tri;
   mesh.bindposes=poses;mesh.boneWeights=bones;
   mesh.bounds=new Bounds(Vector3.up,new Vector3(2.8f,2.8f,2.8f));
+  mesh.UploadMeshData(false);
   Resources.UnloadAsset(source);return mesh;
  }
 }

@@ -18,13 +18,15 @@ sampler2D _CloudLights;
 sampler2D _StormSky,_SteelNormal,_Basalt,_Steel,_BasaltGloss,_SteelGloss,_BasaltNormal;
 float4x4 _ToCity;
 float _Downpour,_Altitude;
+int _FogSteps;
+float3 dayTint(){return float3(.23,.385,.57)*_Solar.w+float3(.92,.427,.148)*_SunLocal.w;}
 float4 _Air; // horizontal advection x/z, crosswind, squall
 float3 _FlashDir;
 float3 townPoint(float3 p){return mul(_ToCity,float4(p,1.)).xyz;}
 float3 townDirection(float3 d){return mul((float3x3)_ToCity,d);}
 float3 cloudLight(float3 v){
  float flash=pow(saturate(dot(v,_FlashDir)),23.);
- return float3(.0026,.0051,.0094)+float3(.0016,.0023,.0043)*_Downpour+_Lightning*(.044+.33*flash)*float3(.45,.67,1.);
+ return dayTint()*(.32+.33*pow(saturate(dot(v,_Solar.xyz)),5.))+float3(.0026,.0051,.0094)+float3(.0016,.0023,.0043)*_Downpour+_Lightning*(.044+.33*flash)*float3(.45,.67,1.);
 }
 // Integrate to the first solid surface. The density field is continuous
 // between solid pixels, sky and the second, reflected, camera.
@@ -48,8 +50,8 @@ float3 gulf(float3 light,float3 origin,float3 ray,float limit){
  float3 dv=d/float3(384.,72.,384.);
  float u=start;
  // A fixed stratification tied to the slab, without a screen-space noise mask.
- [loop] for(int j=0;j<38;j++){
-  float stepL=min(reach-u,min(2.25+.087*(u-start),18.));
+ [loop] for(int j=0;j<_FogSteps;j++){
+  float stepL=min(reach-u,min((2.25+.087*(u-start))*40./_FogSteps,40.));
   if(stepL<.001||transmission<.006)break;
   float t=u+stepL*.5;
   float3 st=offset+dv*t;
@@ -57,6 +59,17 @@ float3 gulf(float3 light,float3 origin,float3 ray,float limit){
   float3 shape=float3(st.z*1.73,st.y,st.x*1.73)+float3(-.0021*_Air.x,.069,.28+.0013*_Air.y);
   float2 detail=tex3Dlod(_Stratus,float4(shape,0)).rg;
   float depth=.82*mass.r+.18*detail.r;
+  // Erode the sunlit outer boundary while retaining a dense, continuous core.
+  float openness=1.;
+  if(_Grade>1.5&&depth>.002){
+   float3 key=normalize(lerp(float3(.76,.54,-.36),_Solar.xyz,saturate(_Solar.w)));
+   float3 sunRay=key/float3(384.,72.,384.);
+   float cover=tex3Dlod(_Stratus,float4(st+sunRay*7.,0)).r;
+   if(_Grade>2.5)cover+=.62*tex3Dlod(_Stratus,float4(st+sunRay*19.,0)).r;
+   openness=exp2(-2.35*cover);
+   float filament=tex3Dlod(_Stratus,float4(st.z*4.2,st.y,st.x*4.2,0)).g;
+   depth=max(.0001,depth*(.8+.42*filament)-.018*(1.-filament)*openness);
+  }
   float optical=(.239+.049*_Downpour)*depth+.0027*smoothstep(53.,32.,o.y+d.y*t);
   float absorb=1.-exp(-stepL*optical);
   float diffuse=mass.g*.79+detail.g*.21;
@@ -71,8 +84,11 @@ float3 gulf(float3 light,float3 origin,float3 ray,float limit){
   float uplight=exp(-abs(pos.y-32.)*.028);
   float lining=.25+1.16*gleam*gleam+.56*detail.g;
   float3 shaft=float3(.165,.212,.27)*lamp.x+float3(.006,.168,.107)*lamp.y;
+  source+=dayTint()*pow(saturate(dot(d,_Solar.xyz)),8.)*gleam*gleam*.59;
   source+=shaft*lining*(.43+.79*uplight)*(.93+.13*_Air.w);
   source+=float3(.15,.25,.24)*pow(saturate(lamp.y),4.)*gleam;
+  source*=lerp(1.,.6+.54*openness,step(1.5,_Grade));
+  source+=openness*dayTint()*.092*pow(saturate(dot(d,_Solar.xyz)),12.);
   // In cloud, the twin forward lamps and the side sill wash are themselves visible.
   float3 local=origin+t*ray;
   float2 lo=abs(local.xz);
@@ -127,6 +143,17 @@ float3 stormSky(float3 d,float mip){
   sky=lerp(sky,bank,mask*smoothstep(.01,.168,d.y)*.89);
  }
  sky+=float3(.6,.81,1.)*_Lightning*(.013+.43*nearFlash+1.08*corona)*(.24+grey+piles*.49);
+ float facing=saturate(dot(d,_Solar.xyz));
+ float veil=fbmG(d.xz*3.9/(abs(d.y)+.31)-_Air.xy*.012);
+ float3 light=dayTint();
+ float scatterSky=.63+.64*veil+.24*shelf;
+ float rangeSky=saturate((v-.21)/(1.96+v));
+ float silverEdge=pow(saturate(1.-abs(veil-.48)*4.2),3.);
+ sky+=light*(.12+.34*shelf+grey*1.81+mist*.27)*scatterSky*(.61+.51*rangeSky);
+ sky+=float3(.073,.091,.118)*(_Solar.w+_SunLocal.w)*silverEdge*(.42+rangeSky);
+ sky+=float3(.018,.028,.047)*rangeSky*(1.-_Solar.w)*(.4+.6*veil);
+ sky+=light*(.31*pow(facing,8.)+.79*pow(facing,180.)+3.56*pow(facing,14000.))*(1.12-.63*piles);
+ sky+=float3(.009,.022,.036)*pow(saturate(dot(d,normalize(float3(.92,.31,.26)))),12.)*(1.-_Solar.w);
  return sky;
 }
 float3 sky(float3 ray){

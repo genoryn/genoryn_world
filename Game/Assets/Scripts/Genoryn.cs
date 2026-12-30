@@ -32,10 +32,15 @@ public partial class Genoryn:MonoBehaviour {
   title=Resources.Load<Font>("Grotesk");mono=Resources.Load<Font>("Plex");
   coachPhoto=Resources.Load<Texture2D>("Meridian");
   yield return Opening();
-  city.Build();InstallMirrors();city.Apply(JsonUtility.FromJson<Snapshot>(Resources.Load<TextAsset>("Archive").text));
+  city.Build();InstallMirrors();
+  var fitting=new Rider(false);
+  Garment.Warm();
+  fitting.Dispose();Destroy(fitting.transform.gameObject);
+  city.Apply(JsonUtility.FromJson<Snapshot>(Resources.Load<TextAsset>("Archive").text));
   startup=Time.time;city.Animate();ready=true;
   if(intro)StartCoroutine(RevealTrain());
   if(Env("PERF")!=""&&Env("HOST")==""){benchmark=true;Application.runInBackground=true;StartCoroutine(RideBench());}
+  else if(review&&Env("STUDIO")=="1")StartCoroutine(StudioTest());
   else if(review)StartCoroutine(Env("SALON")=="1"?SalonReview():Env("OUTLOOK")=="2"?WindowReview():Env("OUTLOOK")=="1"?Outlook():Env("CAST")=="1"?Portraits():Env("LOAD")=="1"?LoadTrial():Env("FILM").Length!=0?Film():Survey());
   else{
    NetworkStart();Lock(true);
@@ -60,7 +65,7 @@ public partial class Genoryn:MonoBehaviour {
   bool composing=benchmark||ChatKeys();
   if(!composing&&(Input.GetKeyDown(KeyCode.Space)||Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.Tab))){
    if(exploring){exploring=false;city.selected=0;city.Map();}
-   else{menu=!menu;PauseMic();Lock(!menu);if(menu){deckOpened=Time.unscaledTime;voicePage=0;agendaPage=0;agendaOpen=Input.GetKeyDown(KeyCode.Space);}}
+   else{menu=!menu;PauseMic();Lock(!menu);if(menu){displayOpen=false;deckOpened=Time.unscaledTime;voicePage=0;agendaPage=0;agendaOpen=Input.GetKeyDown(KeyCode.Space);}}
    PauseMic();
   }
   if(!intro&&!composing&&!menu&&Application.isFocused&&!returning){
@@ -84,14 +89,23 @@ public partial class Genoryn:MonoBehaviour {
    else if(axis.z==0)speed*=.82f;
    if(exploring||chair>0||returning||blend>.01f)axis=Vector3.zero;
    float dt=Min(.05f,Time.deltaTime);
-   walking=Vector3.MoveTowards(walking,Quaternion.Euler(0,yaw,0)*axis.normalized*speed,(axis.sqrMagnitude>0?8.2f:12.9f)*dt);
+   var demand=Quaternion.Euler(0,yaw,0)*axis.normalized*speed;
+   bool slowing=Vector3.Dot(walking,demand)<=0;
+   float grip=player.x>8.15f?Lerp(.93f,.79f,Clamp01(storm.RainLevel)):1;
+   float acceleration=(slowing?11.65f:stair?6.83f:8.39f)*grip;
+   walking=Vector3.MoveTowards(walking,demand,acceleration*dt);
    if(exploring||chair>0||returning||blend>.01f)walking=Vector3.zero;
    Vector3 v=walking*dt;
    Vector3 prior=player;Move(v);
+   if(Abs(v.x)>.00001f&&prior.x==player.x)walking.x=0;
+   if(Abs(v.z)>.00001f&&prior.z==player.z)walking.z=0;
    float step=Vector3.Distance(prior,player);
    int heel=FloorToInt(walk/PI);
    walk+=step*PI/(stair?.44f:.765f);storm.speed=step/Max(.001f,Time.deltaTime);
-   if(FloorToInt(walk/PI)!=heel)storm.Step(heel,player.x>8,player.y>.01f&&player.y<4.39f);
+   if(FloorToInt(walk/PI)!=heel){
+    storm.Shoe(heel,player,eye.transform.right,player.x>8,player.y>.01f&&player.y<4.39f,false);
+    storm.PrintStep(heel,player,v);landing=stair?.016f:.009f;
+   }
   }else walking=Vector3.zero;
   stride=Lerp(stride,Clamp01(storm.speed/WalkingSpeed),1-Exp(-Time.deltaTime*13));
   if(chair>0)seatFocus=chair;
@@ -105,19 +119,24 @@ public partial class Genoryn:MonoBehaviour {
   float settling=city.phase<508?0:Exp(-Abs(city.phase-510)*2)*Sin((city.phase-510)*6);
   position+=Vector3.up*(.004f*city.velocity*Sin(Time.time*4))+Vector3.forward*(.024f*settling);
   position+=Quaternion.Euler(0,yaw,0)*Vector3.right*(.015f*stride*Sin(walk));
-  eye.transform.SetPositionAndRotation(position,Quaternion.Euler(pitch,yaw,.16f*city.velocity*Sin(Time.time*1.17f)));
+  position=Suspension(position,seatAmount,Min(.05f,Time.deltaTime));
+  eye.transform.SetPositionAndRotation(position,Quaternion.Euler(pitch+foreTilt,yaw,inertialRoll+.16f*city.velocity*Sin(Time.time*1.17f)));
+  storm.Inspecting=exploring;
   NetworkUpdate();
  }
  int seatFocus;
  void Move(Vector3 v){
-  Vector3 q=player+Vector3.right*v.x;if(city.Walk(ref q,player))player=q;
-  q=player+Vector3.forward*v.z;if(city.Walk(ref q,player))player=q;
+  int parts=Max(1,CeilToInt(v.magnitude/.052f));
+  for(int i=0;i<parts;i++){
+   Vector3 q=player+Vector3.right*(v.x/parts);if(city.Walk(ref q,player))player=q;
+   q=player+Vector3.forward*(v.z/parts);if(city.Walk(ref q,player))player=q;
+  }
  }
  public static void Plate(Rect rect,Color color){
   GUI.color=color;GUI.DrawTexture(rect,Texture2D.whiteTexture);GUI.color=Color.white;
  }
  public void Label(string text,Rect rect,int size,bool heading=false,bool right=false,Color? color=null){
-  var style=new GUIStyle(GUI.skin.label){font=heading?title:mono,fontSize=size,alignment=right?TextAnchor.MiddleRight:TextAnchor.MiddleLeft};
+  var style=Caption(size,heading,right?TextAnchor.MiddleRight:TextAnchor.MiddleLeft,false);
   style.normal.textColor=color??Color.white;GUI.Label(rect,text,style);
  }
  static readonly Color dark=new(.024f,.024f,.024f,.89f),green=new(.975f,.975f,.975f),silver=new(.73f,.73f,.73f);

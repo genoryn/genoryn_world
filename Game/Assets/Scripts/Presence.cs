@@ -66,6 +66,8 @@ public sealed class Visitor {
  public readonly Transform body;
  Rider actor;
  static int frame=-1,staged;
+ int strike;
+ float travelled;
  public bool Ready=>actor!=null;
  // Keep network presence, seating, moderation and speech available immediately.
  // Spread the cost of skinned meshes across frames when joining a crowded car.
@@ -159,10 +161,27 @@ public sealed class Visitor {
   }
   float movement=Vector3.Distance(body.position,prior)/Max(.001f,Time.deltaTime);
   velocity=Lerp(velocity,settle>0||hall>0?0:Min(3,movement),1-Exp(-Time.deltaTime*12));
+  if(!muted&&hall==0&&settle<=0&&movement>.2f&&movement<4.1f){
+   bool ramp=body.position.y>.01f&&body.position.y<4.39f;
+   travelled+=Vector3.Distance(body.position,prior);
+   float length=ramp?.441f:.765f;
+   if(travelled>=length){
+    travelled-=length;
+    if(Weather.Listener)Weather.Listener.Shoe(++strike,body.position,body.right,body.position.x>8,ramp,true);
+   }
+  }
   Appear();
   float spoken=!muted&&heard>0&&Time.time-heard<.18f?voicePower:0;
-  if(Ready&&(Vector3.SqrMagnitude(me-dest)<28*28||Time.frameCount%5==id%5))actor.Animate(velocity,hall,gesture,spoken,lowered);
   float range=Vector3.Distance(me,dest);
+  if(Ready){
+   // Only cull across an unbroken portion of the opaque mezzanine. Keep voices live.
+   Vector3 p=body.position;
+   bool blocked=Abs(me.y-p.y)>4.21f&&Max(Abs(me.x),Abs(p.x))<7.1f
+      &&Max(Abs(me.z),Abs(p.z))<40&&((me.z>6&&p.z>6)||(me.z< -6&&p.z< -6));
+   actor.Sight(blocked);
+   int stride=range<13||settle>0?1:range<28?2:5;
+   if(!blocked&&(Time.frameCount%stride==id%stride))actor.Animate(velocity,hall,gesture,spoken,lowered);
+  }
   bool feed=broadcast||question;
   audio.volume=VoiceGain(range,feed)*(broadcast?1:mix);
   if(audio.isPlaying&&(muted||(question&&!onAir)||(!feed&&range>=12)||Time.time-heard>.23f))Stop();

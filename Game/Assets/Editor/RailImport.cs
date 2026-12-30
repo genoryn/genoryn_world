@@ -14,7 +14,7 @@ class RailImport:AssetPostprocessor{
   if(assetPath.StartsWith("Assets/Resources/Atmosphere/")){
    var a=(TextureImporter)assetImporter;
    bool sky=assetPath.EndsWith(".hdr");
-   a.maxTextureSize=sky?4096:2048;a.textureShape=TextureImporterShape.Texture2D;
+   a.maxTextureSize=sky||assetPath.Contains("_4k.")?4096:2048;a.textureShape=TextureImporterShape.Texture2D;
    a.mipmapEnabled=true;a.anisoLevel=8;a.filterMode=FilterMode.Trilinear;
    a.sRGBTexture=assetPath.Contains("_diff_");
    a.textureCompression=TextureImporterCompression.CompressedHQ;

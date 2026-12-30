@@ -105,6 +105,14 @@ public sealed partial class District {
      b.Box(x-s*.18f,y+.46f,z,.24f,.064f,length,.21f,4);
      b.Box(x-s*.187f,y+.39f,z,.055f,.027f,length,.25f,15,.48f);
      glass.Box(x,y+2,z,.007f,3.24f,length,.018f);
+     // Glazing gaskets, condensate gutter and brushed connectors.
+     b.Box(x-s*.067f,y+.51f,z,.085f,.043f,length,.054f,2);
+     b.Box(x-s*.076f,y+3.504f,z,.093f,.062f,length,.136f,4);
+     for(int k=-1;k<=1;k+=2){
+      float latch=z+k*(length*.5f-.26f);
+      b.Box(x-s*.18f,y+.473f,latch,.273f,.068f,.132f,.332f,4);
+      b.Box(x-s*.317f,y+.476f,latch,.011f,.024f,.079f,.085f,7);
+     }
     }
     for(int i=-9;i<9;i++){
      float z=i*5+2.5f;
@@ -138,7 +146,15 @@ public sealed partial class District {
     for(int j=-9;j<=9;j++){
      float z=j*5;
      if(d==1&&Abs(j)>=7||Abs(j)==9)continue;
-     if((j%2)==0)Put("Pendant",t,new(s*5.28f,y+3.05f,z),.82f,0,"wall_light");
+     if(d==0&&z>=10&&z<=30){
+      // Lensed downlights and a small recessed baffle over each bank of seats.
+      var centre=new Vector3(s*3.64f,3.84f,z);
+      b.Disk(centre,.48f,.44f,.089f,.246f,4,0,36);
+      b.Disk(centre-up*.019f,.41f,.39f,.021f,.14f,7,0,36);
+      b.Ring(centre-up*.027f,.361f,.014f,.012f,.13f,15,.65f,36);
+      b.Disk(centre-up*.044f,.207f,.224f,.024f,.22f,8,2.52f,32);
+     }
+     if((j%2)==0)Pendant(t,new(s*5.28f,y+3.05f,z));
      Put("Beam",t,new(s*4.05f,y+3.72f,z),.28f,0,"structure_props",5.22f,.17f);
      b.Box(s*4.02f,y+3.954f,z,3.96f,.07f,4.75f,.285f,20);
      b.Box(s*4.06f,y+3.674f,z,2.05f,.033f,.064f,.25f,15,.61f);
@@ -149,6 +165,13 @@ public sealed partial class District {
    float z=-4.6f+j*.4f,h=(j+1)*Deck/24f;
    b.Box(0,h-.1f,z,4.16f,.2f,.4f,.32f,20);
    b.Box(0,h-.039f,z-.202f,3.99f,.013f,.014f,.19f,15,.52f);
+   // Flush anti-slip grooves and a machined edge. The light stays on the riser.
+   b.Box(0,h-.008f,z-.18f,4.03f,.019f,.039f,.46f,4);
+   for(int rib=0;rib<4;rib++)b.Box(0,h+.0017f,z-.115f+rib*.027f,3.86f,.0038f,.012f,.14f,2);
+   for(int s=-1;s<=1;s+=2){
+    b.Box(s*1.84f,h-.084f,z-.203f,.15f,.056f,.011f,.215f,4);
+    b.Box(s*1.84f,h-.084f,z-.21f,.058f,.012f,.006f,.211f,9,.45f);
+   }
   }
   for(int s=-1;s<=1;s+=2){
    float x=s*2.09f;
@@ -189,6 +212,11 @@ public sealed partial class District {
    if(n==101||IsMeeting(n)||IsPanorama(n))continue;
    var p=Chair(n);Put("Dublin",t,p,n>101?1.04f:.93f,Facing(n)-90,(n>101||n%5==1)?"Pearl":"Black");
    b.Disk(p+up*.01f,.413f,.41f,.013f,.017f,7,0,18);
+   if(n<=100&&(n-1)%5==0){
+    var hub=p+new Vector3(-Sign(p.x)*.307f,.062f,-.223f);
+    b.Box(hub.x,hub.y,hub.z,.086f,.124f,.273f,.19f,4);
+    b.Box(hub.x-Sign(hub.x)*.044f,.073f,hub.z,.012f,.018f,.184f,.215f,15,.85f);
+   }
    if(n>101&&n<128){
     var h=p+new Vector3(0,0,1.06f);
     b.Disk(h,.35f,.28f,.084f,.16f,4);b.Disk(h,.11f,.074f,.64f,.17f,4);

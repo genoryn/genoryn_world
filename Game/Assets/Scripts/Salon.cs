@@ -42,7 +42,7 @@ public sealed partial class District {
   b.Disk(c+up*.107f,1.08f,.81f,.517f,.11f,4);
   b.Disk(c+up*.624f,1.57f,1.95f,.088f,.47f,24,0,96);
   b.Disk(c+up*.712f,1.95f,1.95f,.056f,.2f,4,0,96);
-  b.Disk(c+up*.768f,1.946f,1.93f,.024f,.26f,2,0,96);
+  b.Disk(c+up*.768f,1.946f,1.93f,.024f,.26f,29,0,96);
   b.Ring(c+up*.726f,1.951f,.014f,.011f,.27f,9,.71f);
   b.Ring(c+up*.794f,1.878f,.009f,.004f,.32f,15,.32f);
   for(int i=0;i<60;i++){
@@ -107,7 +107,7 @@ public sealed partial class District {
    b.Disk(c,.34f,.205f,.091f,.31f,24);
    b.Disk(c+up*.091f,.17f,.128f,.572f,.24f,4);
    b.Disk(c+up*.663f,radius*.67f,radius,.081f,.24f,24);
-   b.Disk(c+up*.744f,radius,radius,.021f,community?.51f:.22f,community?24:2);
+   b.Disk(c+up*.744f,radius,radius,.021f,community?.51f:.22f,community?29:2);
    b.Ring(c+up*.741f,radius,.011f,.013f,.24f,9,.65f,60);
    if(community){
     for(int i=-1;i<=1;i+=2)for(int j=-1;j<=1;j+=2){
@@ -130,7 +130,7 @@ public sealed partial class District {
     for(int j=0;j<5;j++)Halo(c+Vector3.forward*(j-2)*.58f,.224f,2.61f+.23f*Cos(j*1.6f),15,.61f);
    }
   }else{
-   int surface=market?24:ops?2:4;
+   int surface=market?29:ops?2:4;
    for(int j=-1;j<=1;j+=2){
     b.Box(c.x+.68f*j,c.y+.363f,c.z,.081f,.716f,.88f,.3f,24);
     b.Box(c.x+.68f*j,c.y+.051f,c.z,.18f,.08f,.97f,.2f,4);

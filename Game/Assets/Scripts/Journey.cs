@@ -31,6 +31,7 @@ public partial class Genoryn{
   storm.sheltered=player.x<7.7f;storm.train=city.velocity;storm.pace=city.pace;
   storm.talking=recording;
   foreach(var g in guests.Values)if(g.heard>0&&Time.time-g.heard<.31f)storm.talking=true;
+  city.Observe(player,recording&&!menu,storm.RainLevel,storm.flashAt);
   Shader.SetGlobalFloat("_Resolve",Clamp01(1-(Time.time-startup)/1.44f));
  }
  void SendAction(string action,int seat=0){
