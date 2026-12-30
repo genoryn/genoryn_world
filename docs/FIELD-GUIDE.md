@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Gallery](GALLERY.md) · [Testing and troubleshooting](TESTING.md)
 
-## A first trip in five stops
+## A first trip in six stops
 
 ### 01 · The network gallery
 
@@ -43,6 +43,14 @@ Open **Space**. Read the local date and UTC offset first. The clock in each card
 ![Sheltered viewing platform](gallery/Tour-22-Canopy.jpg)
 
 Watch the arrival countdown in the upper right corner. The train slows before the platform aligns. Only step out when the door opens. Toward departure, the return sequence guides passengers back inside. The interval between stops varies with the smoothed hash rate.
+
+### 06 · The aft salon
+
+Return to the lower deck. Walk away from the assembly hall, past the model and toward the rear glass. The ten chairs surround one table. Stand behind an empty chair, face its back and press **E**. Your passenger steps around the backrest and turns inward. Let the animation finish before you stand with **E**. Hold **F** to talk to the people nearby. Anyone in earshot can hear you here.
+
+![Looking across the table](gallery/Discussion-043.png)
+
+The music comes from speakers overhead. It is quieter behind partitions and dips when people speak. **M** controls music on your machine. It leaves other passengers’ settings alone.
 
 ## When the view looks wrong
 

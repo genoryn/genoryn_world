@@ -22,6 +22,7 @@ public sealed partial class District{
    }
   }
   for(int i=4;i<windows.Length-1;i++){
+   if(i==5||i==8||i==10)continue; // Custom suite lighting
    float z=windows[i]+1.08f;
    foreach(int s in new[]{-1,1}){
     var p=new Vector3(s*5.53f,4.415f,z);

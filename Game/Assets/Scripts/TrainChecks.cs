@@ -60,11 +60,18 @@ public partial class Genoryn{
    Check(!city.Walk(ref q,q),"chair collision "+i);
   }
   for(int side=-1;side<=1;side+=2)foreach(bool upper in new[]{true,false}){
-   player=new Vector3(0,upper?District.Deck:0,side*41);
+   player=new Vector3(0,upper?District.Deck:0,side*(side<0&&!upper?46:41));
    float reach=upper?48.4f:52.16f;
    Check(Travel(0,side*reach)&&!Travel(0,side*(reach+.3f)),"rounded observation rail");
    Check(Travel(0,side*46)&&Travel(5.44f,side*46)&&!Travel(6.31f,side*(reach-.35f)),"balcony shoulder");
   }
+  for(int n=172;n<=181;n++){
+   var p=District.Chair(n);
+   Vector3 dir=Quaternion.Euler(0,District.Facing(n),0)*Vector3.forward;
+   player=p-dir*1.12f;eye.transform.rotation=Quaternion.LookRotation(dir);
+   Check(city.Walk(ref player,player)&&Nearby()==n&&!Travel(p.x,p.z),"aft seating "+n);
+  }
+  Check(Blocked(0,0,District.RoundZ),"round table");
   var previousRotation=eye.transform.rotation;
   for(int j=0;j<16;j++){
    int target=District.ObservationSeat(j>7,j%8);
@@ -79,7 +86,8 @@ public partial class Genoryn{
   Debug.Log("walk-test completed");
  }
  IEnumerator Approach(float x,float z){
-  float until=Time.time+14;
+  float distance=Vector2.Distance(new Vector2(player.x,player.z),new Vector2(x,z));
+  float until=Time.time+4+distance/1.21f;
   while(true){
    var target=new Vector3(x,player.y,z);
    if(Vector3.Distance(player,target)<.012f)yield break;
@@ -87,6 +95,24 @@ public partial class Genoryn{
    Move(Vector3.ClampMagnitude(target-player,WalkingSpeed*Mathf.Min(.05f,Time.deltaTime)));
    yield return null;
   }
+ }
+ IEnumerator SalonTest(){
+  while(self==0||!sync)yield return null;
+  int target=keeper?172:181;
+  Vector3 seat=District.Chair(target);
+  yaw=180;
+  yield return Approach(seat.x,player.z);
+  yield return Approach(seat.x,seat.z+1.24f);
+  yield return new WaitForSeconds(.35f);
+  if(Nearby()!=target)Debug.LogError("transit FAIL salon selection "+Nearby());
+  SendAction("sit",Nearby());
+  yield return new WaitForSeconds(2.3f);
+  if(chair!=target||Vector3.Distance(Physical,seat)>.05f)Debug.LogError("transit FAIL salon seat "+chair);
+  Debug.Log("Salon seated "+chair);
+  SendAction("leave");
+  yield return new WaitForSeconds(1.96f);
+  if(chair!=0||blend>.01f)Debug.LogError("transit FAIL salon stand");
+  Debug.Log("transit finished");Application.Quit();
  }
  IEnumerator WindowTest(){
   while(self==0||!sync)yield return null;

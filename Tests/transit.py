@@ -34,8 +34,36 @@ class Transit(unittest.TestCase):
         for p in (0,46,509.5,510,599,600,662,1260):
             self.assertAlmostEqual(self.room.clock(self.room.departure+p),p%600)
             self.assertEqual(self.people[0].hall,101)
-        self.assertEqual(len({s.seat_location(i) for i in range(1,172)}),171)
-        self.assertFalse(s.seat_location(172))
+        self.assertEqual(len({s.seat_location(i) for i in range(1,182)}),181)
+        self.assertFalse(s.seat_location(182))
+
+    def test_round_table(self):
+        import math
+        people=[]
+        for i in range(10):
+            n=172+i
+            g=s.Guest(i+20,Sink(),False)
+            self.room.clients[g.ident]=g
+            x,y,z=s.seat_location(n)
+            dz=z-s.carriage.ROUND_Z
+            self.assertAlmostEqual(math.hypot(x,dz),2.69)
+            g.x,g.y,g.z,g.placed=x*1.43,0.,s.carriage.ROUND_Z+dz*1.43,True
+            self.assertTrue(s.carriage.clear(g.x,g.z,False,80,s.WALK_CELLS))
+            self.assertFalse(s.carriage.clear(x,z,False,80,s.WALK_CELLS))
+            self.room.action(g,dict(kind='sit',seat=n),0)
+            self.assertEqual(g.hall,n)
+            people.append(g)
+        self.assertFalse(s.carriage.clear(0,s.carriage.ROUND_Z,False,80,s.WALK_CELLS))
+        other=self.people[1]
+        other.x,other.y,other.z=people[0].standing
+        self.act(1,seat=172)
+        self.assertFalse(other.hall)
+        for g in people:
+            at=g.standing
+            self.room.action(g,dict(kind='leave'),1)
+            self.assertEqual((g.x,g.y,g.z),at)
+        self.act(1,seat=172)
+        self.assertEqual(other.hall,172)
 
     def test_range(self):
         self.act(2,seat=109)

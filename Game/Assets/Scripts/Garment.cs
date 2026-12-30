@@ -25,7 +25,7 @@ public sealed class Garment {
   skin.bones=System.Array.ConvertAll(joints,actor.GetBoneTransform);
   reference??=System.Array.ConvertAll(skin.bones,b=>b.worldToLocalMatrix*root.localToWorldMatrix);
   skin.sharedMaterial=fabric;skin.shadowCastingMode=ShadowCastingMode.Off;
-  skin.receiveShadows=false;skin.updateWhenOffscreen=false;
+  skin.receiveShadows=false;skin.updateWhenOffscreen=true;
   skin.quality=SkinQuality.Bone4;
   skin.localBounds=new Bounds(Vector3.up, new Vector3(2.8f,2.8f,2.8f));
   Wear(host?"Elder":"PassengerFar");
@@ -36,11 +36,13 @@ public sealed class Garment {
    patterns.Add(id,m);
   }
   skin.sharedMesh=m;
+  // Unity resets the local bound when replacing the shared LOD mesh.
+  skin.localBounds=new Bounds(Vector3.up*.96f,new Vector3(2.8f,2.8f,2.8f));
  }
  public void Tick(bool seated){
   if(owner)return;
   if(!eye)eye=Camera.main;
-  bool near=eye&&(eye.transform.position-root.position).sqrMagnitude<(close?45:32);
+  bool near=eye&&(eye.transform.position-root.position).sqrMagnitude<(close?144:95);
   if(close!=near){close=near;Wear(near?"Passenger":"PassengerFar");}
  }
  static float Ease(float a,float b,float t)=>SmoothStep(0,1,InverseLerp(a,b,t));

@@ -142,8 +142,10 @@ interp vert(app v){
  interp o;o.world=mul(unity_ObjectToWorld,v.vertex).xyz;
  if(_RailBed>.5){
   // The near rail follows the bogie tangent beneath the rigid carriage.
-  float align=(1.-smoothstep(53.,86.,abs(o.world.z)))*(1.-smoothstep(10.,24.,abs(o.world.x)));
-  o.world.y=lerp(o.world.y,min(o.world.y,-1.57),align);
+  // The pressure hull extends to z = +/- 57.6. Include a full extra rail
+  // segment and both shoulders, even when the far end overhangs a bend.
+  float align=(1.-smoothstep(66.,104.,abs(o.world.z)))*(1.-smoothstep(21.,48.,abs(o.world.x)));
+  o.world.y=lerp(o.world.y,min(o.world.y,-1.58),align);
  }
  o.normal=UnityObjectToWorldNormal(v.normal);o.data=v.data;
  if(v.data.y==6.)o.world.x+=sin(_Time.y*2.+o.world.z*2.2+o.world.x)*.016;

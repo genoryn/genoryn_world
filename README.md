@@ -12,11 +12,19 @@ The scenery follows public data from [Genoryn](https://genoryn.io/). A separate 
 
 | Build | Platform | Network view | Social features |
 | :--- | :--- | :--- | :--- |
-| **0.4.2** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
+| **0.4.3** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
+
+## A seat at the back
+
+![Ten armchairs around the new aft table](docs/gallery/Aft-043.png)
+
+Turn around when you board. Follow the lower deck toward the rear window and pick an empty chair with **E**. Hold **F** to talk at the table. As you walk away, the nearest ceiling speakers take over the music. The playlist follows a shared clock and falls quieter during conversation.
+
+[See the table in use, all six meeting rooms and the view on descent](docs/GALLERY.md#windows-043) · [Changes in this build](docs/RELEASE.md)
 
 ## Board the train
 
-1. Open [Releases](https://github.com/genoryn/genoryn_world/releases) and choose **GenorynWorld-0.4.2-Setup.exe** when available. Check the version. The original 0.4.0 preview uses local accounts. The source archives are for developers.
+1. Open [Releases](https://github.com/genoryn/genoryn_world/releases) and choose **GenorynWorld-0.4.3-Setup.exe**. Check the version. The original 0.4.0 preview uses local accounts. The source archives are for developers.
 2. Verify the [installer digest](docs/RELEASE.md#verify-the-windows-download), run setup and open **Genoryn World** from Start. The game opens at your monitor’s resolution in borderless full screen.
 3. Look for **Official room** and select **New passenger? Register**. Use a unique 15–128 character passphrase. Save it before selecting **Create and board**. Register separately even if you played the local preview.
 4. Walk toward the model. Press **E** to inspect a block, then use the arrow keys to move through the history. Press **E** again to walk away.
@@ -27,7 +35,7 @@ The scenery follows public data from [Genoryn](https://genoryn.io/). A separate 
 
 | Lower deck &nbsp; / &nbsp; 01 | Upper deck &nbsp; / &nbsp; 02 |
 | :--- | :--- |
-| ![The illuminated model at the center of the carriage](docs/gallery/Tour-02-Model.jpg) | ![A small meeting room with a view](docs/gallery/Tour-25-Marketing.jpg) |
+| ![The illuminated model at the center of the carriage](docs/gallery/Tour-02-Model.jpg) | ![A small meeting room with a view](docs/gallery/MARKETING-043.png) |
 | **Network gallery.** The model, two full-length mirrors, server racks and assembly seating share the lower deck. | **Meeting rooms.** Find Marketing, Engineering, Operations, Community and two studios around the upper lounge. |
 | ![The front observation window](docs/gallery/Tour-44-Panorama.jpg) | ![Visitors on the sky terrace](docs/gallery/Tour-09-Terrace.jpg) |
 | **Observation seats.** Look along the line as it turns and descends into the cloud layer. | **Sky Terrace.** Press **R** for directions. The upper door opens at the station. Check the countdown before stepping outside. |

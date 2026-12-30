@@ -65,10 +65,10 @@ public sealed partial class Weather:MonoBehaviour{
  }
  public float train;
  public bool muted,talking;
- AudioSource music,motor,rumble,sound;
+ AudioSource motor,rumble,sound;
  Transform bolt;
  public float flashAt=14,lastThunder=-100,oldSpeed;
- int song=4;
+
  Vector3 flashDirection=Vector3.right;
  public void Strike(float side=1,float depth=0){
   if(bolt){Destroy(bolt.GetComponent<MeshFilter>().sharedMesh);Destroy(bolt.gameObject);}
@@ -108,7 +108,7 @@ public sealed partial class Weather:MonoBehaviour{
  }
  const float TauRain=2*PI;
  void Soundscape(){
-  music=gameObject.AddComponent<AudioSource>();music.volume=0;
+  SetupRadio();
   motor=gameObject.AddComponent<AudioSource>();rumble=gameObject.AddComponent<AudioSource>();
   sound=gameObject.AddComponent<AudioSource>();
   int rate=24000;float[] hum=new float[rate*4],clap=new float[rate*6];
@@ -125,13 +125,8 @@ public sealed partial class Weather:MonoBehaviour{
   rumble.clip=wind.clip;rumble.loop=true;rumble.volume=0;rumble.Play();
  }
  void Update(){
-  if(!music)Soundscape();
-  if(!music.isPlaying&&!muted){
-   music.clip=Resources.Load<AudioClip>("Licensed/Night"+song);
-   if(music.clip){music.Play();Debug.Log("Meridian radio "+song+" / "+music.clip.length+" s");}
-   song=song%10+1;
-  }
-  music.volume=MoveTowards(music.volume,muted?0:(talking||Announcing)?.016f:sheltered?.076f:.028f,Time.deltaTime*.27f);
+  if(!radio)Soundscape();
+  MixRadio();
   burst=reviewRain>=0?reviewRain:Downpour(Time.time);Shader.SetGlobalFloat("_Downpour",burst);
   // Filter the rain bus alone. The music, traction and voices stay clear.
   float inside=1-SmoothStep(0,1,InverseLerp(7.38f,9.25f,transform.position.x));
@@ -220,6 +215,7 @@ public sealed partial class Weather:MonoBehaviour{
   }
  }
  void OnDestroy(){
+  if(radio)Destroy(radio);
   foreach(var r in paneRef)if(r){r.Release();Destroy(r);}
   if(vapor)Destroy(vapor);
   if(reflection){reflection.Release();Destroy(reflection);}

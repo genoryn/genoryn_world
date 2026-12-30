@@ -4,7 +4,7 @@ using static UnityEngine.Mathf;
 
 public sealed partial class District{
  // Preserve the meeting, terrace and assembly addresses. Pair even/odd = port/starboard.
- public static bool IsPanorama(int n)=>n==108||n==109||n==126||n==127||n==144||n==145||n>=162&&n<=Seats;
+ public static bool IsPanorama(int n)=>n==108||n==109||n==126||n==127||n==144||n==145||n>=162&&n<=171;
  public static int ObservationSeat(bool upper,int place){
   if(place<2)return (upper?126:108)+place;
   if(place<4)return (upper?144:166)+place-2;
@@ -83,6 +83,7 @@ public sealed partial class District{
  }
  void ObservationChairs(Transform t){
   var model=ClubSeat();var trim=new Workshop();
+  RoundSalon(t,trim,model);
   for(int i=0;i<16;i++){
    int n=ObservationSeat(i>=8,i%8);
    var (p,angle)=OutlookPlace(n);

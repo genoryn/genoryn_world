@@ -2,6 +2,21 @@
 
 [Field guide](FIELD-GUIDE.md) · [Source setup](DEVELOPER.md) · [Network policy](OPERATIONS.md)
 
+## Meridian 0.4.3 regression routes
+
+Run each command separately from the project root. Use a Windows player build, a configured public data source and a free local test port. The two-client checks use temporary accounts. They do not use a microphone.
+
+```powershell
+python -B Tests/transit.py
+python -B Tests/players.py --salon
+python -B Tests/players.py --window
+python -B Tests/players.py --ride
+```
+
+The salon route follows both clients from boarding to adjacent chairs 172 and 181 and back to standing. The window route splits the clients across the decks and checks their view after standing. The ride route checks assembly access. A server position correction fails the route. Use the chair checks separately from the 100-client loopback load test.
+
+To inspect the geometry offline, set **GNRWORLD_CAPTURE** to a new empty output directory and **GNRWORLD_SALON** to **1** before launching the standalone player. Set **GNRWORLD_MOTION** to **1** to record 600 motion frames at a simulated 60 Hz. Unset these variables after the review. The images include staged characters, all six meeting spaces, both stair angles and a rear view at the descent. The log reports wrist displacement, ankle height and audio levels. These are diagnostic samples, not a listening test on a physical headset.
+
 ## Measuring the recurring stall
 
 The original player rebuilt the cable loom and its tabletop copy on the rendering thread. The 0.4.2 player moves the geometry calculations to a worker, reuses tower meshes and retains only the newest waiting snapshot. The main thread commits completed geometry. A separate clock correction limits small speed adjustments and ignores delayed backward samples.
@@ -20,7 +35,7 @@ To replay the timing test on a built development player, use PowerShell from the
 ```powershell
 $env:GNRWORLD_PERF = "1"
 try {
-    Start-Process -FilePath ".\Build\0.4.2\GenorynWorld.exe" -ArgumentList "-screen-fullscreen 0 -screen-width 1600 -screen-height 900" -Wait
+    Start-Process -FilePath ".\Build\0.4.3\GenorynWorld.exe" -ArgumentList "-screen-fullscreen 0 -screen-width 1600 -screen-height 900" -Wait
 } finally {
     Remove-Item Env:GNRWORLD_PERF
 }

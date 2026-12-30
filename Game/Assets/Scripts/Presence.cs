@@ -100,6 +100,7 @@ public sealed class Visitor {
  }
  public void Stop(){audio.Stop();audio.clip.SetData(silence,0);heard=0;}
  public bool broadcast;
+ float voicePower,velocity,settle;int lastSeat,transitionSeat;Vector3 seatFrom,damping;float seatYaw;
  public void Receive(string data,bool pa=false){
   if(muted||data==null||data.Length!=856)return;
   byte[] pcm=Convert.FromBase64String(data);if(pcm.Length!=640)return;
@@ -110,6 +111,8 @@ public sealed class Visitor {
   int queued=(write+16000-audio.timeSamples)%16000;
   if(queued>5000||queued<160)write=(audio.timeSamples/320*320+960)%16000;
   for(int i=0;i<320;i++)sample[i]=(short)(pcm[i*2]|pcm[i*2+1]<<8)/32768f;
+  float energy=0;for(int i=0;i<320;i++)energy+=sample[i]*sample[i];
+  voicePower=Lerp(voicePower,Clamp01(Sqrt(energy/320)*10),.42f);
   audio.clip.SetData(sample,write);write=(write+320)%16000;heard=Time.time;
  }
  public static float VoiceGain(float metres,bool announcement){
@@ -121,11 +124,28 @@ public sealed class Visitor {
  public void Tick(Vector3 me){
   float factor=1-Exp(-Time.deltaTime*15);
   if(hall>0){dest=District.Chair(hall);yaw=District.Facing(hall);}
-  float dist=Vector3.Distance(body.position,dest);
-  body.position=Vector3.Lerp(body.position,dest,hall>0?1:factor);
-  body.rotation=Quaternion.Euler(0,LerpAngle(body.eulerAngles.y,yaw,factor),0);
+  Vector3 prior=body.position;
+  if(hall!=lastSeat){
+   transitionSeat=hall>0?hall:lastSeat;
+   damping=Vector3.zero;seatFrom=hall>0?prior:dest;seatYaw=body.eulerAngles.y;settle=Ready?1:0;lastSeat=hall;
+  }
+  float lowered=-1;
+  if(settle>0){
+   settle=Max(0,settle-Time.deltaTime/District.SeatDuration(transitionSeat));
+   float weight=SmoothStep(0,1,1-settle);
+   float progress=hall>0?1-settle:settle;
+   lowered=District.Lowering(transitionSeat,progress);
+   body.position=District.SeatPath(transitionSeat,seatFrom,progress);
+   body.rotation=Quaternion.Euler(0,LerpAngle(seatYaw,yaw,weight),0);
+  }else{
+   body.position=hall>0?dest:Vector3.SmoothDamp(prior,dest,ref damping,.103f,3.7f,Min(.08f,Time.deltaTime));
+   body.rotation=Quaternion.Euler(0,LerpAngle(body.eulerAngles.y,yaw,factor),0);
+  }
+  float movement=Vector3.Distance(body.position,prior)/Max(.001f,Time.deltaTime);
+  velocity=Lerp(velocity,settle>0||hall>0?0:Min(3,movement),1-Exp(-Time.deltaTime*12));
   Appear();
-  if(Ready&&(Vector3.SqrMagnitude(me-dest)<28*28||Time.frameCount%5==id%5))actor.Animate(dist*15,hall,gesture);
+  float spoken=!muted&&heard>0&&Time.time-heard<.18f?voicePower:0;
+  if(Ready&&(Vector3.SqrMagnitude(me-dest)<28*28||Time.frameCount%5==id%5))actor.Animate(velocity,hall,gesture,spoken,lowered);
   float range=Vector3.Distance(me,dest);
   audio.volume=VoiceGain(range,broadcast);
   if(audio.isPlaying&&(muted||(!broadcast&&range>=12)||Time.time-heard>.23f))Stop();
@@ -210,7 +230,10 @@ public partial class Genoryn {
     case "arrive":case "result":Acknowledge(e);break;
     case "world":
      var data=JsonUtility.FromJson<Snapshot>(line);
-     if(data.towers!=null&&data.history?.Length>0)city.QueueWorld(data);
+     if(data.towers!=null&&data.history?.Length>0){
+      if(Env("TRANSITTEST")!=""||Env("WALKTEST")!="")Debug.Log("Genoryn World | block "+data.height+" live "+data.live);
+      city.QueueWorld(data);
+     }
      break;
     case "voice":
      if(guests.TryGetValue(e.id,out var g)){

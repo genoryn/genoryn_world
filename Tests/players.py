@@ -15,6 +15,7 @@ async def exercise():
  room=Room('', accounts)
  stop='--stop' in sys.argv
  window='--window' in sys.argv
+ salon='--salon' in sys.argv
  if stop:room.departure-=12
  port=47531
  paths=[ROOT/'work'/('play%d.log'%i) for i in range(2)]
@@ -24,7 +25,7 @@ async def exercise():
  await asyncio.sleep(.45)
  try:
   for i,log in enumerate(paths):
-   env=dict(os.environ,GNRWORLD_HOST='127.0.0.1',GNRWORLD_PORT=str(port),GNRWORLD_CODE='',GNRWORLD_TICKET=tickets[i],GNRWORLD_WALKTEST=str(i+1) if not window and not stop and '--ride' not in sys.argv else '',GNRWORLD_TRANSITTEST='3' if window else '2' if stop else '1' if '--ride' in sys.argv else '')
+   env=dict(os.environ,GNRWORLD_HOST='127.0.0.1',GNRWORLD_PORT=str(port),GNRWORLD_CODE='',GNRWORLD_TICKET=tickets[i],GNRWORLD_WALKTEST=str(i+1) if not window and not salon and not stop and '--ride' not in sys.argv else '',GNRWORLD_TRANSITTEST='4' if salon else '3' if window else '2' if stop else '1' if '--ride' in sys.argv else '')
    proof='--proof' in sys.argv and '--ride' in sys.argv
    if proof:env['GNRWORLD_PROOF']=str(ROOT/'work')
    si=subprocess.STARTUPINFO();si.dwFlags=subprocess.STARTF_USESHOWWINDOW;si.wShowWindow=0
@@ -55,20 +56,23 @@ async def exercise():
     console.change(dict(action='schedule',scope='selected',confirm='selected',invited=['CloudWalker'],title='Marketing team briefing',room='Assembly Hall',starts=int(time.time()//3600)*3600+86400))
    asyncio.create_task(announce())
   print('Connected both 3D clients to block',room.state['height'],'| characters',[(x.ident,x.keeper) for x in room.clients.values()])
-  if stop or window or '--ride' in sys.argv:
-   for _ in range(168 if stop else 64):
+  if stop or window or salon or '--ride' in sys.argv:
+   for _ in range(168 if stop else 94):
     await asyncio.sleep(1)
     if all(p.poll() is not None for p in children):break
   else:await asyncio.sleep(4)
   for f in paths:
    txt=f.read_text(errors='replace')
    for line in txt.splitlines():
-    if any(k in line for k in ['Room connected','Genoryn World |','Exception','Error:','walk-test','WARNING:','Ride proof','transit FAIL','Service brake','Window seated','Terrace test','Route corrected']):print(line[:170])
+    if any(k in line for k in ['Room connected','Genoryn World |','Exception','Error:','walk-test','WARNING:','Ride proof','transit FAIL','Service brake','Window seated','Salon seated','Terrace test','Route corrected']):print(line[:170])
    assert txt.count('Private boarding greeting')==1
    assert 'live True' in txt and 'Room connected' in txt
    if stop:
     assert 'transit finished' in txt and 'transit FAIL' not in txt and 'Route corrected' not in txt
     assert 'Terrace test returned' in txt and txt.count('Service brake')==1 and txt.count('Train departure')==1
+   elif salon:
+    assert 'transit finished' in txt and 'transit FAIL' not in txt and 'Route corrected' not in txt
+    assert ('Salon seated 172' if f==paths[0] else 'Salon seated 181') in txt
    elif window:
     assert 'transit finished' in txt and 'transit FAIL' not in txt and 'Route corrected' not in txt
     assert ('Window seated 163' if f==paths[0] else 'Window seated 169') in txt

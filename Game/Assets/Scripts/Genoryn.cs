@@ -11,7 +11,7 @@ public partial class Genoryn:MonoBehaviour {
  readonly District city=new();
  Camera eye;Weather storm;
  Vector3 player=District.spawn;
- public const float WalkingSpeed=3.15f;
+ public const float WalkingSpeed=2.02f;
  float yaw,pitch=2,walk,stride;
  Vector3 walking;
  bool menu,review,exploring,benchmark;
@@ -36,12 +36,13 @@ public partial class Genoryn:MonoBehaviour {
   startup=Time.time;city.Animate();ready=true;
   if(intro)StartCoroutine(RevealTrain());
   if(Env("PERF")!=""&&Env("HOST")==""){benchmark=true;Application.runInBackground=true;StartCoroutine(RideBench());}
-  else if(review)StartCoroutine(Env("OUTLOOK")=="2"?WindowReview():Env("OUTLOOK")=="1"?Outlook():Env("CAST")=="1"?Portraits():Env("LOAD")=="1"?LoadTrial():Env("FILM").Length!=0?Film():Survey());
+  else if(review)StartCoroutine(Env("SALON")=="1"?SalonReview():Env("OUTLOOK")=="2"?WindowReview():Env("OUTLOOK")=="1"?Outlook():Env("CAST")=="1"?Portraits():Env("LOAD")=="1"?LoadTrial():Env("FILM").Length!=0?Film():Survey());
   else{
    NetworkStart();Lock(true);
    if(Env("WALKTEST")=="1")StartCoroutine(Walktest());
    if(Env("TRANSITTEST")=="1")StartCoroutine(TrainTest());
    if(Env("TRANSITTEST")=="3")StartCoroutine(WindowTest());
+   if(Env("TRANSITTEST")=="4")StartCoroutine(SalonTest());
    if(Env("TRANSITTEST")=="2")StartCoroutine(StopTest());
   }
  }
@@ -77,30 +78,37 @@ public partial class Genoryn:MonoBehaviour {
     if(city.selected!=idx){city.selected=idx;city.Map();}
    }
    Vector3 axis=new((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),0,(Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
-   float speed=WalkingSpeed;
-   if(exploring||chair>0||returning)axis=Vector3.zero;
+   bool stair=Abs(player.z)<4.82f&&Abs(player.x)<1.76f;
+   float speed=stair?1.21f:WalkingSpeed;
+   if(axis.z<0)speed*=.73f;
+   else if(axis.z==0)speed*=.82f;
+   if(exploring||chair>0||returning||blend>.01f)axis=Vector3.zero;
    float dt=Min(.05f,Time.deltaTime);
-   walking=Vector3.MoveTowards(walking,Quaternion.Euler(0,yaw,0)*axis.normalized*speed,(axis.sqrMagnitude>0?13f:21f)*dt);
-   if(exploring||chair>0||returning)walking=Vector3.zero;
+   walking=Vector3.MoveTowards(walking,Quaternion.Euler(0,yaw,0)*axis.normalized*speed,(axis.sqrMagnitude>0?8.2f:12.9f)*dt);
+   if(exploring||chair>0||returning||blend>.01f)walking=Vector3.zero;
    Vector3 v=walking*dt;
    Vector3 prior=player;Move(v);
    float step=Vector3.Distance(prior,player);
    int heel=FloorToInt(walk/PI);
-   walk+=step*(Abs(prior.y-player.y)>.001f?4.17f:3.52f);storm.speed=step/Max(.001f,Time.deltaTime);
+   walk+=step*PI/(stair?.44f:.765f);storm.speed=step/Max(.001f,Time.deltaTime);
    if(FloorToInt(walk/PI)!=heel)storm.Step(heel,player.x>8,player.y>.01f&&player.y<4.39f);
   }else walking=Vector3.zero;
   stride=Lerp(stride,Clamp01(storm.speed/WalkingSpeed),1-Exp(-Time.deltaTime*13));
-  blend=MoveTowards(blend,chair>0?1:0,Time.deltaTime*4);
+  if(chair>0)seatFocus=chair;
+  blend=MoveTowards(blend,chair>0?1:0,Time.deltaTime/District.SeatDuration(seatFocus));
   eye.fieldOfView=MoveTowards(eye.fieldOfView,District.IsPanorama(chair)?74:65,Time.deltaTime*34);
-  if(chair>0)seatView=District.Chair(chair)+Vector3.up*(chair==101?1.79f:chair>101?1.33f:1.23f);
-  Vector3 position=Vector3.Lerp(player+Vector3.up*(1.646f+.018f*stride*Sin(walk*2)+.004f*Sin(Time.time*1.47f)),seatView,SmoothStep(0,1,blend));
+  float seatAmount=District.Lowering(seatFocus,blend);
+  Vector3 position=blend>0?District.SeatPath(seatFocus,player,blend):player;
+  float headHeight=1.646f-.014f*stride*Cos(walk*2)+.004f*Sin(Time.time*1.47f);
+  position.y+=Lerp(headHeight,seatFocus==101?1.79f:seatFocus>101?1.33f:1.23f,SmoothStep(0,1,seatAmount));
+  position+=Quaternion.Euler(0,yaw,0)*new Vector3(0,-.031f,.086f)*Sin(PI*seatAmount);
   float settling=city.phase<508?0:Exp(-Abs(city.phase-510)*2)*Sin((city.phase-510)*6);
   position+=Vector3.up*(.004f*city.velocity*Sin(Time.time*4))+Vector3.forward*(.024f*settling);
   position+=Quaternion.Euler(0,yaw,0)*Vector3.right*(.015f*stride*Sin(walk));
   eye.transform.SetPositionAndRotation(position,Quaternion.Euler(pitch,yaw,.16f*city.velocity*Sin(Time.time*1.17f)));
   NetworkUpdate();
  }
- Vector3 seatView;
+ int seatFocus;
  void Move(Vector3 v){
   Vector3 q=player+Vector3.right*v.x;if(city.Walk(ref q,player))player=q;
   q=player+Vector3.forward*v.z;if(city.Walk(ref q,player))player=q;

@@ -21,7 +21,7 @@ public sealed partial class District {
   public Vector3 Table=>new(side*5.705f,Deck,z);
   public bool Within(Vector3 p)=>p.y>4.36f&&p.x*side>=3.85f&&p.x*side<=7.58f&&Abs(p.z-z)<4;
  }
- static class Suites{
+ public static class Suites{
   public static readonly Suite[] all={
    new("MARKETING",1,8,154),new("ENGINEERING",-1,8,156),
    new("COMMUNITY",1,10,158),new("OPERATIONS",-1,10,160),
@@ -39,7 +39,7 @@ public sealed partial class District {
   return null;
  }
  public static bool IsMeeting(int n)=>n>=110&&n<=Seats&&Suites.bySeat[n].room!=null;
- public static string SeatLabel(int n)=>IsPanorama(n)?PanoramaLabel(n):IsMeeting(n)?Suites.bySeat[n].room.title:IsTerrace(n)?"Terrace":n>101?"Lounge":n.ToString("000");
+ public static string SeatLabel(int n)=>IsRound(n)?"Round table   /   "+(n-171).ToString("00"):IsPanorama(n)?PanoramaLabel(n):IsMeeting(n)?Suites.bySeat[n].room.title:IsTerrace(n)?"Terrace":n>101?"Lounge":n.ToString("000");
  static bool MeetingClear(Vector3 p,Vector3 before){
   if(p.y<4.36f)return true;
   foreach(var r in Suites.all){
@@ -73,22 +73,7 @@ public sealed partial class District {
     b.Box(x-s*.126f,6.08f,z+j*3.28f,.092f,.37f,1.28f,.19f,7);
     Sign(j>0?(r.Four?"04   SEATS":"02   SEATS"):"GNR     /     02",new(x-s*.185f,6.08f,z+j*3.28f),.129f,s*90,root);
    }
-   var p=r.Table;
-   if(r.Four){
-    b.Box(p.x,Deck+.345f,z,1.21f,.69f,.44f,.16f,4);
-    b.Box(p.x,Deck+.712f,z,1.98f,.086f,1.305f,.37f,4);
-    b.Box(p.x,Deck+.758f,z,1.95f,.014f,1.274f,.13f,2);
-    for(int j=-1;j<=1;j+=2){
-     b.Box(p.x,Deck+.707f,z+.66f*j,1.94f,.013f,.015f,.23f,9,.75f);
-     b.Box(p.x+j*.999f,Deck+.707f,z,.019f,.013f,1.31f,.28f,8,.71f);
-     b.Box(p.x+.63f*j,Deck+.772f,z,.36f,.019f,.157f,.15f,4);
-    }
-    Laptop(root,p+up*.77f,180);
-   }else{
-    b.Disk(p,.34f,.12f,.12f,.21f,4);b.Disk(p+up*.12f,.106f,.081f,.56f,.22f,4);
-    b.Disk(p+up*.68f,.54f,.56f,.068f,.16f,4);b.Ring(p+up*.716f,.56f,.016f,.012f,.24f,9,.74f,64);
-    Laptop(root,p+up*.751f,180);
-   }
+   FitSuite(root,b,r);
    for(int j=0;j<(r.Four?4:2);j++){
     var at=r.Place(j);
     Put("Dublin",root,at,1.075f,Facing(r.Seat(j))-90,j<2?"Pearl":"Black");

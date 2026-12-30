@@ -21,12 +21,19 @@ for upper, numbers in [(False,(108,166,168,170)),(True,(126,144,162,164))]:
             PANORAMA[n+offset]=((2*offset-1)*x,DECK if upper else 0.,z)
 
 
+# The ten chairs in the aft salon face the common table on the lower deck.
+ROUND_Z = -41.7
+ROUND = {172+i: (2.69*math.sin(math.tau*(i+.5)/10),0.,ROUND_Z+2.69*math.cos(math.tau*(i+.5)/10)) for i in range(10)}
+
 def obstacles(location, meetings):
     cells = {}
     def circle(x,y,z,r):
         for a in range(math.floor(x-r),math.floor(x+r)+1):
             for b in range(math.floor(z-r),math.floor(z+r)+1):
                 cells.setdefault((y>2,a,b),[]).append((x,z,r*r))
+    circle(0.,0.,ROUND_Z,2.26)
+    for x,y,z in ROUND.values():
+        circle(x,y,z,.77)
     for n in range(1,max(PANORAMA)+1):
         if 146<=n<=153:
             continue

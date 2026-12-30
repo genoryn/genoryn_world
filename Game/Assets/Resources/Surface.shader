@@ -10,6 +10,8 @@ SubShader { Tags {"RenderType"="Opaque"} Cull Off Pass {
  float4x4 _RefVP; float _MirrorY;
  float4 frag(interp i):SV_Target{
   float3 p=i.world;float3 V=_WorldSpaceCameraPos-p;float dist=max(length(V),.001);V/=dist;
+  // Also protect against long triangles on banked support columns.
+  if(_RailBed>.5 && abs(p.z)<60. && abs(p.x)<9. && p.y>-.96) discard;
   float3 n=normalize(i.normal);if(dot(n,V)<0)n=-n;
   float3 r=reflect(-V,n);
   float lv=i.data.x,mat=round(i.data.y),e=i.data.z;
@@ -52,7 +54,7 @@ SubShader { Tags {"RenderType"="Opaque"} Cull Off Pass {
     float polish=1.-tex2D(_BasaltGloss,p.xz*.202).r;
     col=(.032+.038*stone)*indirect+.0015;
     col+=.007*exp(-abs(abs(p.x)-6.8)*5.);
-    col+=float3(.002,.019,.012)*exp(-abs(abs(p.x)-1.11)*9.);
+    col+=float3(.002,.019,.012)*exp(-abs(abs(p.x)-1.11)*9.)*smoothstep(4.99,5.28,abs(p.z))*(p.y>2.?1.:smoothstep(4.1,6.,abs(p.z+41.7)));
     if(abs(p.y-_MirrorY)<.012&&n.y>.8){
      float4 proj=mul(_RefVP,float4(p,1.));
      float2 q=proj.xy/max(.001,proj.w)*.5+.5;

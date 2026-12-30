@@ -2,6 +2,44 @@
 
 [Getting started](../README.md) · [Running a room](OPERATIONS.md) · [Meeting API](MEETINGS-API.md)
 
+## Windows 0.4.3
+
+These images come from the Windows Unity player. The group at the table and the walking study use staged offline passengers. Select an image for the full 1920 × 1080 frame.
+
+### The aft salon
+
+[![Looking aft across the ten seats](gallery/Aft-043.png)](gallery/Aft-043.png)
+
+| All ten seats occupied | Conversation at the table |
+| --- | --- |
+| [![All ten seats occupied](gallery/Gathering-043.png)](gallery/Gathering-043.png) | [![Conversation at the table](gallery/Discussion-043.png)](gallery/Discussion-043.png) |
+
+| Seated view | Rear glass on a steep descent |
+| --- | --- |
+| [![Seated view](gallery/Seated-043.png)](gallery/Seated-043.png) | [![Rear glass on a steep descent](gallery/RearDescent-043.png)](gallery/RearDescent-043.png) |
+
+| Approach to the staircase | Landing and interrupted floor guide |
+| --- | --- |
+| [![Approach to the staircase](gallery/Steps-043.png)](gallery/Steps-043.png) | [![Landing and interrupted floor guide](gallery/Stairhead-043.png)](gallery/Stairhead-043.png) |
+
+| Passenger silhouettes | Walking study |
+| --- | --- |
+| [![Passenger silhouettes](gallery/Wayfarers-043.png)](gallery/Wayfarers-043.png) | [![Walking study](gallery/Walk141-043.png)](gallery/Walk141-043.png) |
+
+### Upstairs
+
+| Marketing | Engineering |
+| --- | --- |
+| [![Marketing](gallery/MARKETING-043.png)](gallery/MARKETING-043.png) | [![Engineering](gallery/ENGINEERING-043.png)](gallery/ENGINEERING-043.png) |
+
+| Community | Operations |
+| --- | --- |
+| [![Community](gallery/COMMUNITY-043.png)](gallery/COMMUNITY-043.png) | [![Operations](gallery/OPERATIONS-043.png)](gallery/OPERATIONS-043.png) |
+
+| Studio 01 | Studio 02 |
+| --- | --- |
+| [![Studio 01](gallery/STUDIO01-043.png)](gallery/STUDIO01-043.png) | [![Studio 02](gallery/STUDIO02-043.png)](gallery/STUDIO02-043.png) |
+
 ## Windows 0.4.2
 
 ![The online gallery during synchronization](gallery/Live-042.png)
