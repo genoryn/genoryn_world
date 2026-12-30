@@ -1,5 +1,5 @@
 float _Lightning, _Assembly,_Grade;
-float4 _Solar,_SunLocal;
+float4 _MoonWorld,_MoonLocal;
 float arrivalMask(float3 p){
  return _Assembly*smoothstep(8.4,11.,p.z)*(1.-smoothstep(32.5,35.5,p.z))*(1.-smoothstep(4.04,4.32,p.y))*(1.-smoothstep(7.63,8.,abs(p.x)));
 }
@@ -36,10 +36,10 @@ float3 cabinLight(float3 p,float3 n){
  glow+=row*float3(.29,.387,.404)*foot;
  float stair=exp(-1.7*abs(side-2.08)-.85*abs(p.y-(p.z+4.8)*.458-1.02))*(1.-smoothstep(4.8,5.4,abs(p.z)));
  glow+=float3(.069,.269,.196)*stair;
- float diffuse=.33+.67*saturate(dot(n,_SunLocal.xyz));
- float facing=.41+.59*saturate(sign(p.x)*_SunLocal.x);
- float bay=1.-smoothstep(.37,.485,abs(frac((p.z+_SunLocal.z*(7.6-side))/3.64)-.5));
- float3 skylight=float3(.51,.737,.896)*_Solar.w+float3(.87,.525,.25)*_SunLocal.w;
+ float diffuse=.33+.67*saturate(dot(n,_MoonLocal.xyz));
+ float facing=.41+.59*saturate(sign(p.x)*_MoonLocal.x);
+ float bay=1.-smoothstep(.37,.485,abs(frac((p.z+_MoonLocal.z*(7.6-side))/3.64)-.5));
+ float3 skylight=float3(.036,.063,.094);
  glow+=skylight*(.056+window*.36+bay*.29*facing)*diffuse;
  glow+=float3(.094,.112,.125)*exp(-abs(p.z-30.5)*.65)*exp(-abs(side)*.35);
  glow+=float3(.116,.195,.268)*_Lightning*(.22+.78*window);

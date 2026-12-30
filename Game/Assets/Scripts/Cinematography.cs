@@ -6,13 +6,9 @@ using System.Globalization;
 // Presentation preferences are local only. Never change the network simulation clock.
 public sealed partial class Weather {
  public int Tier{get;private set;}
- public int Cycle{get;private set;}
+ public int GlassRain{get;private set;}
  public bool Motion{get;private set;}
  public float Stops{get;private set;}
- public float Day{get;private set;}
- public float Hour{get;private set;}
- public bool FixedHour;
- public float CheckHour=0;
  public bool Inspecting;
  public readonly static string[] Grades={"Low","Medium","High","Ultra"};
  static readonly float[] ReflectScale={.31f,.43f,.58f,.78f};
@@ -21,8 +17,7 @@ public sealed partial class Weather {
  static readonly float[] DepthScale={0,.4f,.56f,.75f};
  public float ImageScale=>ReflectScale[Tier];
  public float GlassScale=>PaneScale[Tier];
- public float Beam=>dayBeam;
- float dayBeam,focusHold,aperture,ambient,frameExposure;
+ float focusHold,aperture,ambient,frameExposure;
  bool isTest,initialized,priorReady;
  Camera guide;
  Matrix4x4 priorVP;
@@ -42,26 +37,30 @@ public sealed partial class Weather {
   else if(!isTest)preset=PlayerPrefs.GetInt("Meridian.Preset",preset);
   geometry=Resources.Load<Shader>("DepthGuide");
   resolve=Mat("Irradiance");
-  int cycle=isTest?0:PlayerPrefs.GetInt("Meridian.Sun",0);
-  ApplyLook(preset,cycle,isTest?0:PlayerPrefs.GetFloat("Meridian.EV",0),isTest||PlayerPrefs.GetInt("Meridian.Motion",1)!=0,false);
-  LightClock();
+  if(!isTest&&PlayerPrefs.HasKey("Meridian.Sun")){PlayerPrefs.DeleteKey("Meridian.Sun");PlayerPrefs.Save();}
+  int glass=isTest?1:PlayerPrefs.GetInt("Meridian.Glass",1);
+  ApplyLook(preset,glass,isTest?0:PlayerPrefs.GetFloat("Meridian.EV",0),isTest||PlayerPrefs.GetInt("Meridian.Motion",1)!=0,false);
+  NightLight();
  }
- int pendingTier=-1,pendingCycle;
+ int pendingTier=-1,pendingGlassRain;
  bool pendingBlur;
  float pendingEV;
  public void RequestLook(int tier,int mode,float ev,bool blur){
-  pendingTier=tier;pendingCycle=mode;pendingEV=ev;pendingBlur=blur;
+  pendingTier=tier;pendingGlassRain=mode;pendingEV=ev;pendingBlur=blur;
  }
  void FlushLook(){
   if(pendingTier<0)return;
   int grade=pendingTier;pendingTier=-1;
-  ApplyLook(grade,pendingCycle,pendingEV,pendingBlur);
+  ApplyLook(grade,pendingGlassRain,pendingEV,pendingBlur);
  }
- public void ApplyLook(int grade,int cycle,float ev,bool motion,bool save=true){
+ public void ApplyLook(int grade,int glass,float ev,bool motion,bool save=true){
   grade=Clamp(grade,0,3);
-  Cycle=Clamp(cycle,0,2);Motion=motion;Stops=Clamp(ev,-1.5f,1.5f);
+  GlassRain=Clamp(glass,0,2);
+  Shader.SetGlobalFloat("_WetGlass",GlassRain==0?.52f:GlassRain==1?1f:1.55f);
+  Motion=motion;Stops=Clamp(ev,-1.5f,1.5f);
   if(!initialized||grade!=Tier){
    Tier=grade;
+   ConfigurePlate(Tier>=2);
    if(!initialized||(isTest&&!save&&loadedLarge!=(Tier>=2)))LoadMaps(Tier>=2);
    else if(!mapsLoading&&loadedLarge!=(Tier>=2))StartCoroutine(SwapMaps());
    QualitySettings.antiAliasing=Tier<1?0:Tier==3?4:2;
@@ -76,7 +75,7 @@ public sealed partial class Weather {
    priorReady=false;initialized=true;
   }
   if(!isTest&&save){
-   PlayerPrefs.SetInt("Meridian.Preset",Tier);PlayerPrefs.SetInt("Meridian.Sun",Cycle);
+   PlayerPrefs.SetInt("Meridian.Preset",Tier);PlayerPrefs.SetInt("Meridian.Glass",GlassRain);
    PlayerPrefs.SetInt("Meridian.Motion",Motion?1:0);PlayerPrefs.SetFloat("Meridian.EV",Stops);
    PlayerPrefs.Save();
   }
@@ -86,28 +85,18 @@ public sealed partial class Weather {
   target.Release();Destroy(target);target=null;
  }
  bool loadedLarge;
- Vector3 sun;
- void LightClock(){
-  // The optional 24 minute cycle follows UTC. North and the sun stay fixed relative
-  // to the network even as the vehicle banks around the towers.
-  float wanted=FixedHour?CheckHour:Cycle==0?1.15f:Cycle==1?6.84f:(float)(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()%1440000L)/60000f;
-  Hour=priorReady&&!FixedHour?Repeat(Hour+DeltaAngle(Hour*15,wanted*15)/15*(1-Exp(-Time.unscaledDeltaTime*1.8f)),24):wanted;
-  float angle=(Hour-6)*PI/12;
-  sun=new Vector3(Cos(angle),.76f*Sin(angle),-.65f*Sin(angle)).normalized;
-  float day=SmoothStep(0,1,InverseLerp(-.094f,.44f,sun.y));
-  float warm=SmoothStep(0,1,InverseLerp(-.10f,.07f,sun.y))*(1-SmoothStep(0,1,InverseLerp(.05f,.47f,sun.y)));
-  Day=day;dayBeam=warm;
-  var local=Shader.GetGlobalMatrix("_ToCity").transpose.MultiplyVector(sun).normalized;
-  Shader.SetGlobalVector("_Solar",new Vector4(sun.x,sun.y,sun.z,day));
-  Shader.SetGlobalVector("_SunLocal",new Vector4(local.x,local.y,local.z,warm));
-  // Exposure tracks windows and outdoor adaptation without any GPU readback.
-  float exterior=InverseLerp(6.65f,10.1f,Abs(transform.position.x));
-  float setpoint=day*(.18f+.76f*exterior);
-  ambient=Lerp(ambient,setpoint,!priorReady||FixedHour?1:1-Exp(-Time.deltaTime*1.57f));
+ // Fixed city-space night. Window exposure eases as the viewer walks outside.
+ static readonly Vector3 moon=new Vector3(1f,.253f,-.266f).normalized;
+ void NightLight(){
+  var local=Shader.GetGlobalMatrix("_ToCity").transpose.MultiplyVector(moon).normalized;
+  Shader.SetGlobalVector("_MoonWorld",new Vector4(moon.x,moon.y,moon.z,0));
+  Shader.SetGlobalVector("_MoonLocal",new Vector4(local.x,local.y,local.z,0));
+  float exterior=InverseLerp(7.2f,12f,transform.position.x);
+  ambient=Lerp(ambient,.145f*exterior,!priorReady?1:1-Exp(-Time.deltaTime*1.57f));
   frameExposure=Pow(2,Stops-ambient);
  }
  void GuidePass(){
-  LightClock();
+  NightLight();
   if(Tier==0)return;
   if(!guide){guide=Workshop.Object<Camera>("Screen geometry");guide.enabled=false;}
   int w=Max(112,RoundToInt(eye.pixelWidth*DepthScale[Tier])),h=Max(68,RoundToInt(eye.pixelHeight*DepthScale[Tier]));
@@ -133,9 +122,9 @@ public sealed partial class Weather {
   float target=Inspecting?1:portrait;
   focusHold=Lerp(focusHold,target,1-Exp(-Time.deltaTime*6));
   aperture=Tier>=2?focusHold:0;
-  var solar=new Vector3(Shader.GetGlobalVector("_SunLocal").x,Shader.GetGlobalVector("_SunLocal").y,Shader.GetGlobalVector("_SunLocal").z);
-  var pos=eye.WorldToViewportPoint(transform.position+solar*180);
-  optics.SetVector("_BeamScreen",new Vector4(pos.x,pos.y,pos.z>0?SmoothStep(0,1,InverseLerp(.61f,.93f,Vector3.Dot(forward,solar)))*(Day+.92f*dayBeam):0,0));
+  Vector3 moonward=Shader.GetGlobalVector("_MoonLocal");
+  var pos=eye.WorldToViewportPoint(transform.position+moonward*180);
+  optics.SetVector("_BeamScreen",new Vector4(pos.x,pos.y,pos.z>0?SmoothStep(0,1,InverseLerp(.61f,.93f,Vector3.Dot(forward,moonward)))*.16f:0,0));
   optics.SetVector("_LensData",new Vector4(frameExposure,aperture,Motion&&valid&&Tier>=2?Clamp(.006f/Max(.008f,Time.deltaTime),0,.66f):0,Tier));
   optics.SetMatrix("_PriorView",valid?priorVP:vp);
   optics.SetMatrix("_EyeWorld",eye.cameraToWorldMatrix);
@@ -149,7 +138,7 @@ public sealed partial class Weather {
    lighting.filterMode=FilterMode.Bilinear;
    resolve.SetTexture("_Guide",gbuffer);
    resolve.SetVector("_Tan",tan);
-   Vector3 l=eye.transform.InverseTransformDirection(transform.position.x>8&&Day>.12f?solar:new Vector3(.31f,1,.28f).normalized);
+   Vector3 l=eye.transform.InverseTransformDirection(transform.position.x>8?moonward:new Vector3(.31f,1,.28f).normalized);
    resolve.SetVector("_Lamp",new Vector4(l.x,l.y,-l.z,0));
    Graphics.Blit(src,lighting,resolve,0);
    optics.SetTexture("_Bounce",lighting);optics.SetTexture("_Guide",gbuffer);

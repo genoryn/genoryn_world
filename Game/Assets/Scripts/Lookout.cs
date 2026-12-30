@@ -92,12 +92,15 @@ public sealed partial class District{
    int label=i%8+1;
    var tag=Sign((i>=8?"S":"F")+label.ToString("00"),new(0,1.003f,-.511f),.071f,0,seat.transform);
    tag.transform.localRotation=Quaternion.Euler(-7,0,0);
+   PanoramaInlay(trim,p,angle);
    trim.Disk(p+up*.013f,.62f,.59f,.009f,.015f,7);
    trim.Disk(p+up*.022f,.396f,.326f,.054f,.32f,24);
    trim.Disk(p+up*.076f,.218f,.14f,.176f,.18f,4);
    trim.Ring(p+up*.038f,.376f,.015f,.016f,.06f,9,.82f,48);
    trim.Ring(p+up*.025f,.581f,.014f,.009f,.06f,15,.34f,64);
   }
+  SalonRose(trim,0,45.39f,1.35f);
+  SalonRose(trim,Deck,41.66f,1.26f);
   trim.Build("Forward lounge • satin plinths",t);
  }
 }

@@ -20,10 +20,10 @@ float3 panelRadiance(float3 p,float3 n,float3 v,float rough,float metal){
  float strip=exp(-abs(r.x-sign(p.x)*.73)*(28.-17.*rough))*max(0.,r.y);
  float glare=facet(n,v,L,rough,metal)*att;
  float3 cold=float3(.72,.876,.987);
- float3 sky=dayTint()*.37+.064;
+ float3 sky=moonTint()*.37+.064;
  float3 tint=lerp(cold,float3(.37,.918,.739),.78*exp(-abs(p.z+16.)*.16));
  float fres=pow(1.-saturate(dot(n,v)),5.);
- return (.34*glare+.052*strip*metal)*tint+sky*fres*.19+dayTint()*.21*facet(n,v,_SunLocal.xyz,rough,metal);
+ return (.34*glare+.052*strip*metal)*tint+sky*fres*.19+moonTint()*.21*facet(n,v,_MoonLocal.xyz,rough,metal);
 }
 float3 veneer(float3 pt,float3 normal,float3 v,float3 ambient){
  float2 plane=pt.xz;
@@ -34,7 +34,7 @@ float3 veneer(float3 pt,float3 normal,float3 v,float3 ambient){
  float wood=.38+.32*warp+.17*sin(phase)+.073*cos(phase*2.3)+.085*pores;
  float fade=saturate(1.-fwidth(phase)*.32);
  float3 oak=lerp(float3(.071,.03,.013),float3(.36,.217,.13),lerp(.52,wood,fade));
- return oak*(.074+ambient*3.24+dayTint()*.073)+panelRadiance(pt,normal,v,.38+.12*pores,.058);
+ return oak*(.074+ambient*3.24+moonTint()*.073)+panelRadiance(pt,normal,v,.38+.12*pores,.058);
 }
 // A very shallow tread of wet rubber on the exposed stone. World-space records
 // are measured in metres. A single, fixed size buffer is shared by all views.

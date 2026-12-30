@@ -32,6 +32,11 @@ Shader "World/Paving"{
   float2 waves=ripple(uv*1.88,_Time.y*1.37)+ripple(uv*2.84+12.,_Time.y*1.65);
   waves+=.5*ripple(uv*4.78+1.,_Time.y*2.3);
   waves*=.79*_Downpour*(1.-dry)*(1.-smoothstep(5.,19.,d));
+  float across=abs(p.z+15.)-(arch-.062);
+  float2 spray=float2((frac((p.x-8.24)*.66778+.5)-.5)*1.4975,across);
+  float splash=length(spray);
+  float rimWash=exp(-splash*5.)*smoothstep(20.44,20.1,p.x)*_Downpour;
+  waves+=spray/max(.02,splash)*rimWash*.85*sin(95.*splash-17.*_Time.y);
   float pools=smoothstep(.427,.617,fbmG(uv*.76)+.092*_Downpour+.13*(stone-.28));
   float tread=d<9.?residualWater(p):0.;
   float wetness=(1.-dry*.89)*smoothstep(.06,1.1,_Downpour);
@@ -48,9 +53,10 @@ Shader "World/Paving"{
   col+=mint()*(.051*exp(-ring*6.)+.039*exp(-lanes*6.)*smoothstep(16.,14.,p.x));
   col+=float3(.082,.093,.095)*exp(-abs(p.x-25.22)*2.9);
   float3 face=normalize(float3(warp.x*6.,1.,warp.y*6.));
+  col+=float3(.03,.084,.094)*rimWash;
   col+=.035*_Lightning*(1.-dry);
-  col+=dayTint()*(.046+.12*stone)*(1.-.74*pools);
-  col+=dayTint()*facet(face,V,_SunLocal.xyz,.34-.15*pools,.032)*.75;
+  col+=moonTint()*(.046+.12*stone)*(1.-.74*pools);
+  col+=moonTint()*facet(face,V,_MoonLocal.xyz,.34-.15*pools,.032)*.75;
   col+=float3(.021,.026,.031)*stone*(1.-pools);
   col=lerp(col,col*.38+.004+reflection*.072,tread);
   col+=float3(.069,.122,.128)*abs(waves.x+waves.y)*wetness;

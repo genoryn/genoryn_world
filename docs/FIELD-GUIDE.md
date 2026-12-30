@@ -4,9 +4,9 @@
 
 ## Light and weather aboard Meridian
 
-Press **Space → Graphics** or **Tab → Graphics**. Your settings stay on this computer. Choose **Midnight** for the original rainy night, **Daybreak** for low amber light, or **Cycle** for a 24-minute solar day synchronized to UTC. Changing the sky leaves the timetable, the public network and everyone else's view unchanged.
+Press **Space → Graphics** or **Tab → Graphics**. Meridian stays in perpetual night. The train turns beneath a fixed moon while cloud banks, gusts, rain and lightning continue to change. **Rain on glass** adjusts the visible water on the windows. Choose **Subtle**, **Natural** or **Heavy**. On High and Ultra, drops bend the view of the landscape. Your choice stays on this PC and leaves the shared train schedule untouched.
 
-![Assembly hall in the updated passenger car](gallery/045-Assembly.png)
+![Assembly hall in the updated passenger car](gallery/046-Assembly.png)
 
 | Preset | Stone and metal | Edge smoothing | Lighting |
 | --- | --- | --- | --- |
@@ -15,9 +15,9 @@ Press **Space → Graphics** or **Tab → Graphics**. Your settings stay on this
 | High | 4K | 2× MSAA | Contact shadows, light shafts, cloud shading and camera effects |
 | Ultra | 4K | 4× MSAA | Higher resolution reflections, more cloud samples and fine rain |
 
-Adjust exposure by a quarter stop at a time. Motion blur can be disabled on High and Ultra. Reset restores High, Midnight, neutral exposure and motion blur. If you see **Streaming surfaces**, you can keep walking while maps load. Hardware and available graphics memory affect performance.
+Adjust exposure by a quarter stop at a time. Motion blur can be disabled on High and Ultra. Reset restores High, Natural rain, neutral exposure and motion blur. If you see **Streaming surfaces**, you can keep walking while maps load. Hardware and available graphics memory affect performance.
 
-[View the new journey in pictures](GALLERY.md#windows-045) · [Read the build notes](RELEASE.md)
+[View the new journey in pictures](GALLERY.md#windows-046) · [Read the build notes](RELEASE.md)
 
 
 ## A first trip in six stops

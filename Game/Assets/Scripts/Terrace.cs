@@ -11,6 +11,7 @@ public sealed partial class District {
   return true;
  }
  void Balcony(Transform dock){
+  var water=new Workshop();
   var b=new Workshop();var glass=new Workshop();var floor=new Workshop();
   b.Box(16.78f,4.059f,-15,17.45f,.65f,21.1f,.21f,4);
   b.Box(16.78f,3.54f,-15,17.08f,.39f,20.75f,.16f,1);
@@ -46,6 +47,24 @@ public sealed partial class District {
    for(int i=0;i<48;i++){
     float u=i/24f-1,v=(i+1)/24f-1;
     var a=Edge(u,0);var c=Edge(v,0);var d=Edge(v,1);var f=Edge(u,1);
+    // Runoff is confined to the canopy lip. The metal channel and slots
+    // share the curve with the falling sheets and their ground impacts.
+    var front=new Vector3(0,0,-side*.062f);
+    var pa=new Vector3(a.x,Deck+.003f,a.z)+front;
+    var pc=new Vector3(c.x,Deck+.003f,c.z)+front;
+    water.Quad(a+front,c+front,pc,pa,.1f);
+    b.Beam(pa,pc,.104f,.004f,.04f,7);
+    b.Beam(pa+front,pc+front,.013f,.009f,.27f,24);
+    b.Beam(pa-front,pc-front,.013f,.009f,.24f,24);
+    for(int k=0;k<3;k++){
+     var g=Vector3.Lerp(pa,pc,(k+.5f)/3f)+up*.003f;
+     b.Beam(g+front*.84f,g-front*.84f,.018f,.007f,.32f,4);
+    }
+    if(i%6==0){
+     var clamp=a+front-up*.035f;
+     b.Box(clamp.x,clamp.y,clamp.z,.095f,.081f,.12f,.38f,30);
+     b.Disk(clamp-up*.055f,.037f,.034f,.055f,.24f,24,0,12);
+    }
     b.Quad(a,c,d,f,.12f,4);b.Quad(a+up*.26f,c+up*.26f,d+up*.26f,f+up*.26f,.22f,4);
     b.Beam(a+up*.13f,c+up*.13f,.148f,.265f,.27f,4);
     b.Beam(f+up*.13f,d+up*.13f,.148f,.264f,.28f,4);
@@ -71,11 +90,21 @@ public sealed partial class District {
    }
    for(int j=0;j<2;j++){
     var h=new Vector3(11.8f+4.8f*j,Deck,Z(8.31f));
+    // Two interlocking ribs and a lens collar keep the lamps readable at night.
+    for(int f=0;f<3;f++)b.Ring(h+up*(.764f+f*.095f),.078f,.006f,.007f,.42f,30,0,28);
+    for(int f=0;f<8;f++){
+     float a=f*PI*.25f;
+     var p=h+new Vector3(Cos(a)*.077f,.753f,Sin(a)*.077f);
+     b.Beam(p,p+up*.211f,.005f,.006f,.44f,30);
+    }
+    Coffee(b,h+new Vector3(-.236f,.656f,-side*.16f),-1);
+    Coffee(b,h+new Vector3(.248f,.656f,-side*.107f),1);
+    Flask(b,h+new Vector3(.135f,.656f,side*.22f));
     b.Disk(h,.36f,.32f,.08f,.26f,4);b.Disk(h,.108f,.071f,.58f,.15f,4);
     b.Disk(h+up*.58f,.51f,.54f,.055f,.13f,4);b.Disk(h+up*.635f,.54f,.52f,.021f,.26f,2);
     b.Ring(h+up*.619f,.537f,.011f,.011f,.19f,8,.72f,64);
     b.Disk(h+up*.654f,.101f,.074f,.095f,.22f,4);
-    b.Disk(h+up*.749f,.076f,.076f,.22f,.27f,15,1.22f);
+    b.Disk(h+up*.749f,.076f,.076f,.22f,.27f,34,.85f);
     b.Disk(h+up*.97f,.085f,.078f,.026f,.24f,4);
     b.Beam(h+up*2.84f,h+up*3.78f,.026f,.026f,.21f,4);
     for(int k=0;k<3;k++){
@@ -109,6 +138,7 @@ public sealed partial class District {
    float a=j*PI/48;var r=new Vector3(Cos(a),0,Sin(a));
    b.Beam(centre+r*3.37f,centre+r*(j%8==0?3.12f:3.32f),.02f,.007f,.23f,8,j%8==0?.87f:.32f);
   }
+  water.Build("Highline • canopy runoff",dock,Weather.Mat("Runoff")).layer=10;
   glass.Build("Frameless safety glass",dock,Weather.Mat("Balustrade"));
   b.Build("Meridian • observation terrace",dock);
  }

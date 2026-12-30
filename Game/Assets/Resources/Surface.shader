@@ -110,6 +110,57 @@ SubShader { Tags {"RenderType"="Opaque"} Cull Off Pass {
    col+=weight*worn;
   }
   if(mat==29)col=veneer(p,n,V,cabinLight(p,n));
+  // Brushed titanium with champagne edge, fired porcelain and perforated steel.
+  if(mat==30){
+   float2 q=float2(p.x+p.z,p.y+.07*p.x);
+   float grain=noiseG(q*float2(34.,710.));
+   float3 plating=float3(.856,.663,.454);
+   col=plating*(lv*(.15+.86*soft)+sheen*2.62+.07*edge+.41*rim+panelRadiance(p,n,V,.28+.1*grain,.73));
+  }
+  if(mat==31){
+   float glaze=pow(saturate(dot(n,normalize(V+normalize(float3(.12,.95,-.28))))),56.);
+   col=lv*float3(.976,.956,.921)*(.21+.84*soft+.075*n.y)+.37*glaze+1.44*sheen+panelRadiance(p,n,V,.19,.051);
+  }
+  if(mat==32){
+   float2 tile=p.zy*float2(77.,65.);
+   tile.x+=step(.5,frac(tile.y*.5))*.5;
+   float pitch=max(fwidth(tile.x),fwidth(tile.y));
+   float holes=1.-smoothstep(.28,.42,length(frac(tile)-.5));
+   float grille=lerp(holes,.41,smoothstep(.3,1.,pitch));
+   col=(.024+lv*soft*.53+sheen*.64)*(1.-.92*grille);
+  }
+  if(mat==33){
+   float bank=floor(p.y*6.01);
+   float phase=random2(float2(floor(p.z*7.),bank));
+   e*=.13+.87*smoothstep(.29,.85,sin(phase*73.+_Time.y*(2.+phase*6.))*.5+.5);
+   col+=e*lerp(float3(.094,.86,.67),float3(.99,.66,.37),step(.932,phase));
+   e=0.;
+  }
+  if(mat==34){
+   float lens=.72+.34*pow(saturate(dot(n,V)),.51);
+   col=float3(1.,.845,.663)*lens*e*(.87+.13*sin(p.y*276.));
+   e=0.;
+  }
+  if(p.x>10.8&&p.x<17.6&&p.y>4.9&&p.y<5.75&&abs(abs(p.z+15.)-8.31)<.78){
+   float3 eyelet=float3(p.x<14.2?11.8:16.6,5.26,-15.+sign(p.z+15.)*8.31);
+   float3 delta=eyelet-p;
+   float3 dir=normalize(delta+.00001);
+   float glare=pow(saturate(dot(r,dir)),29.);
+   float sharp=pow(saturate(dot(n,normalize(V+dir))),47.);
+   float power=1./(1.+17.*dot(delta,delta));
+   float diffuse=saturate(dot(n,dir));
+   float3 tint=float3(1.,.83,.64);
+   if(mat!=34&&e<.001){
+    col*=.48+.39*diffuse;
+    col+=tint*power*(.82*glare+.27*sharp+lv*.84*diffuse);
+    if(mat==2&&n.y>.97&&p.y<5.058){
+     float2 desk=delta.xz*float2(1.,sign(p.z+15.));
+     float nearCup=min(length(desk-float2(.236,.16)),length(desk-float2(-.248,.107)));
+     float shade=smoothstep(.05,.108,min(nearCup,length(desk+float2(.135,.22))));
+     col*=.09+.91*shade;
+    }
+   }
+  }
   float signal=arrivalMask(p);
   if(mat==26)col=float3(1.,.021,.006)*e;
   else col+=lerp(mat==9?mint()*1.57:mat==15?float3(.79,.876,1.)*.48:silver*.86,float3(2.4,.023,.012),signal)*e;

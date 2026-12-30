@@ -102,7 +102,20 @@ public sealed partial class District {
    prev=q;side=strand;
   }
  }
- readonly Mesh[] facades=new Mesh[6];
+ readonly Mesh[] facades=new Mesh[6],outlines=new Mesh[6];
+ readonly Dictionary<Transform,(MeshFilter filter,int style)> towersByDistance=new();
+ void UpdateSkylines(){
+  // The carriage and terrace stay within a bounded radius of the train origin.
+  // Use a wide hysteresis band so a train turn never flutters the silhouette.
+  foreach(var pair in towersByDistance){
+   var (filter,style)=pair.Value;
+   var p=pair.Key.position;
+   float d=p.x*p.x+p.z*p.z;
+   bool fine=filter.sharedMesh==facades[style];
+   if(fine&&d>310f*310f)filter.sharedMesh=outlines[style];
+   else if(!fine&&d<266f*266f)filter.sharedMesh=facades[style];
+  }
+ }
  // Only the mesh upload and object references belong on the Unity thread.
  void Commit(Layout next){
   Snapshot state=next.state;
@@ -122,8 +135,11 @@ public sealed partial class District {
     if(!facades[style]){
      var shape=new Workshop();Beacon(shape,(uint)style*37);
      facades[style]=shape.Make("Spire "+style);
+     var small=new Workshop();Beacon(small,(uint)style*37,false);
+     outlines[style]=small.Make("Spire silhouette "+style);
     }
     structure=sites[t.id]=Part("Miner "+t.id.Substring(0,10),facades[style],glassCity,outside).transform;
+    towersByDistance[structure]=(structure.GetComponent<MeshFilter>(),style);
     var at=next.bases[t.id];
     structure.localPosition=at;
     structure.localRotation=Quaternion.Euler(0,-360f*(seed%37)/37,0);
@@ -231,6 +247,7 @@ public sealed partial class District {
   Shader.SetGlobalFloat("_Travel",distance);
   Shader.SetGlobalFloat("_TrainSpeed",velocity*Cruise);
   MoveCity(distance);
+  UpdateSkylines();
   Doors();
   Shader.SetGlobalFloat("_AtStop",phase>=510?1:0);
   Fly();DriveLifts();SettleLamps(distance);

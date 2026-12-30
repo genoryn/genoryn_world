@@ -40,6 +40,12 @@ Shader "World/Carriage Material" {
   float seat=smoothstep(.16,.55,i.p.y-4.4*step(4.3,i.p.y));
   col+=seat*float3(.641,.831,.894)*(.051*sheen+.035*kick+.062*f);
   col+=(.014+.023*edge)*seat*float3(.59,.67,.74);
+  if(i.p.x>8.2&&abs(i.p.z+15.)<10.35){
+   float3 d=float3(i.p.x<14.2?11.8:16.6,5.26,-15.+sign(i.p.z+15.)*8.31)-i.p;
+   float feather=saturate(dot(n,normalize(d)));
+   float glint=pow(saturate(dot(r,normalize(d))),16.);
+   col=col*(.59+.28*feather)+float3(1.,.839,.687)*seat*(.185*glint+.086*feather)/(1.+dot(d,d));
+  }
   col+=float3(.43,.65,.8)*.042*pow(saturate(abs(r.x)*.84+r.y*.51),14.);
  }
  if(_Alloy>.5){

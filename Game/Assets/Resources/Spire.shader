@@ -52,7 +52,17 @@ Shader "World/Network Architecture"{
    base+=cool*(.009*skyshine+.022*edge+.147*spec);
   }else if(m==2)base=float3(.012,.022,.03)+cool*(.21*edge+.48*spec);
   if(m==7)base=.0022;
-  float3 light=m==9?mintColor:m==15?float3(1.,.98,.944):float3(.92,.967,1.);
+  if(m==16){
+   float pulse=exp(-abs(frac(p.y*.029-_Time.y*.19)-.56)*17.);
+   le*=.085+1.84*pulse;
+  }
+  if(m==4||m==5){
+   float crease=1.-smoothstep(.013,.069+fwidth(p.y),abs(frac(p.y*.75)-.5));
+   float edgeAO=1.-.32*crease*(1.-smoothstep(.1,.51,fwidth(p.y)));
+   float exposed=pow(saturate(dot(n,normalize(_MoonLocal.xyz+float3(0.,.18,0.)))),2.);
+   base=base*edgeAO+cool*.014*exposed+.24*cool*pow(saturate(dot(R,_MoonLocal.xyz)),48.);
+  }
+  float3 light=m==16?float3(.49,.82,.93):m==9?mintColor:m==15?float3(1.,.98,.944):float3(.92,.967,1.);
   if(_ScaleModel>.5){
    clip(i.world.y-.884);
    base=dot(base,float3(.22,.71,.07))*1.43+(.012+.074*edge)*cool;
@@ -60,7 +70,7 @@ Shader "World/Network Architecture"{
    base+=le*lerp(light,mintColor,_Active*.65)*1.03;
    return float4(base,1.);
   }
-  base+=dayTint()*(.113+.41*saturate(dot(n,_SunLocal.xyz)))*(.4+lum);
+  base+=moonTint()*(.113+.41*saturate(dot(n,_MoonLocal.xyz)))*(.4+lum);
   base=base*.67+(.013+lum*.18)*_Lightning*cool;
   base+=le*light*(m==9?1.52:1.);
   float3 toCore=-townPoint(i.world);

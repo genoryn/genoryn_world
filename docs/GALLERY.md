@@ -2,7 +2,31 @@
 
 [Getting started](../README.md) · [Running a room](OPERATIONS.md) · [Meeting API](MEETINGS-API.md)
 
-## Windows 0.4.5
+## Windows 0.4.6
+
+Captured in the Unity Windows player using archive data. The rain and clouds move even during a stop.
+
+![Meridian after dark · Storm](gallery/046-Storm.png)
+
+![Meridian after dark · Genesis](gallery/046-Genesis.png)
+
+![Meridian after dark · Shelter](gallery/046-Shelter.png)
+
+![Meridian after dark · Cabana](gallery/046-Cabana.png)
+
+![Meridian after dark · Compass](gallery/046-Compass.png)
+
+![Meridian after dark · Racks](gallery/046-Racks.png)
+
+![Meridian after dark · Meeting](gallery/046-Meeting.png)
+
+![Meridian after dark · Model](gallery/046-Model.png)
+
+![Meridian after dark · Assembly](gallery/046-Assembly.png)
+
+![Meridian after dark · Graphics](gallery/046-Graphics.png)
+
+## Windows 0.4.5 · Earlier lighting study
 
 These images were captured in the Unity Windows player with local archive data. The crowd and profile views are offline test cases. The gallery includes the default midnight lighting and the optional morning setting.
 

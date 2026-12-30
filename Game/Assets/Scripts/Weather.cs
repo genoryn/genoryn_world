@@ -244,6 +244,7 @@ public sealed partial class Weather:MonoBehaviour{
   }
  }
  void OnDestroy(){
+  ConfigurePlate(false);
   EndFootfalls();
   if(radio)Destroy(radio);
   foreach(var r in paneRef)if(r){r.Release();Destroy(r);}

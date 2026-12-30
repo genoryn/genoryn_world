@@ -89,6 +89,7 @@ public sealed partial class District {
    b.Box(s*6.115f,h==0?.145f:3.04f,-16,.052f,.029f,6.36f,.19f,8,.94f);
    b.Box(s*6.12f,h==0?.085f:3.13f,-16,.056f,.012f,6.36f,.19f,9,1.14f);
   }
+  var grilles=new Workshop();
   for(int k=0;k<6;k++){
    float z=-18.65f+k*1.06f;
    Fittings.Put("Rack",t,new(s*6.86f,.202f,z),2.71f,s*90,"Control",.93f,1.01f);
@@ -99,6 +100,7 @@ public sealed partial class District {
    }
    for(int j=0;j<14;j++){
     float y=.321f+j*.166f;
+    Blade(grilles,s,j,k,y,z);
     b.Box(s*6.258f,y,z,.047f,.151f,.849f,.143f,4);
     b.Box(s*6.225f,y,z-.063f,.029f,.085f,.609f,.14f,7);
     for(int led=0;led<3;led++)b.Box(s*6.208f,y,z+.279f+led*.044f,.018f,.026f,.023f,.11f,led==0?8:9,(j*5+k+led)%3==0?.08f:1.53f);
@@ -107,5 +109,6 @@ public sealed partial class District {
    b.Box(s*6.244f,2.732f,z,.045f,.257f,.85f,.19f,4);
    Workshop.Sign("GNR   /   "+(k+1+(s>0?6:0)).ToString("00"),new(s*6.203f,2.738f,z),.097f,s*90,t);
   }
+  grilles.Build("Air returns and indicators",t);
  }
 }

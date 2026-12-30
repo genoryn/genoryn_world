@@ -5,7 +5,8 @@ Shader "World/Pane"{
  #pragma fragment fs
  #pragma target 4.0
  #include "Obsidian.cginc"
- float _TrainSpeed,_Travel;
+ #include "Meniscus.cginc"
+ float _TrainSpeed,_Travel,_WetGlass;
  sampler2D _LeftGlass,_RightGlass,_EndGlass;
  float4x4 _LeftVP,_RightVP,_EndVP;
  float4 _PaneGain;
@@ -56,7 +57,7 @@ Shader "World/Pane"{
   float2 flow=u+wind;flow.x+=.008*sin(18.*flow.y+flow.x*45.);
   float2 runners=bead(flow*float2(21.,5.8),41.,float2(.77,.69),t*.66);
   float2 small=bead((u+wind*1.91)*float2(31,14),16.,float2(1.,1.05),t);
-  float2 water=beads+runners*1.11+small*.46;
+  float2 water=(beads+runners*1.11+small*.46)*_WetGlass;
   float attenuation=1.-smoothstep(1.1,5.6,distance(i.world,_WorldSpaceCameraPos));
   float sheen=water.y*attenuation;
   float a=saturate((.223*water.x+.281*water.y)*attenuation*_Downpour);
@@ -72,7 +73,7 @@ Shader "World/Pane"{
   float glass=.046+.069*edge+.047*smoothstep(52.,21.,_Altitude);
   float alpha=a+glass*(1.-a);
   float3 film=light*saturate(sheen*1.4)*a+min(reflected,2.2)*glass*(1.-a);
-  return float4(film/alpha,alpha);
+  return wetLens(i.pos.xy,water,attenuation,film,alpha);
  }
  ENDCG
  }}

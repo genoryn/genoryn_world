@@ -1,6 +1,6 @@
 # Development, testing and local play
 
-Windows local preview 0.4.5 • Meridian at midnight
+Windows local preview 0.4.6 • Meridian at midnight
 
 All players start aboard a two-deck observation train. The environment uses a restrained polished graphite, porcelain, pearl white and mint palette. There is no monochrome post-process. The train stays in a stable coordinate system for player movement, seating and voice. The track and city move relative to the car.
 
@@ -9,7 +9,7 @@ All players start aboard a two-deck observation train. The environment uses a re
 Run **Start Genoryn World.cmd**. Select **Register**, choose an available player name using 3–16 Latin letters, digits or underscores starting with a letter, and enter a separate passphrase of 15–128 characters. **Generate** creates a 24-character password locally. Save the password before entering. **Remember me** is optional and stores the last player's details encrypted for the current Windows account. Only enable this on a private Windows login. Signing in with the box cleared removes the saved profile. **Create and enter** starts the game. To test two players on one PC, start two different accounts. Accounts belong to this installation under the current Windows login. Do not use a wallet password.
 
 
-The current player is in **Build/0.4.5**. Use the launchers so the correct version starts. The standalone executable without the launcher is an offline archive. It cannot join the authenticated room. Keep the launcher running while playing.
+The current player is in **Build/0.4.6**. Use the launchers so the correct version starts. The standalone executable without the launcher is an offline archive. It cannot join the authenticated room. Keep the launcher running while playing.
 
 ## Explore
 

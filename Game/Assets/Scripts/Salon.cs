@@ -141,6 +141,9 @@ public sealed partial class District {
     b.Box(c.x,c.y+.72f,c.z+.655f*j,1.953f,.012f,.009f,.21f,ops?9:15,.84f);
     b.Box(c.x+.61f*j,c.y+.769f,c.z,.427f,.013f,.533f,.16f,market?25:2);
    }
+   Coffee(b,c+new Vector3(.678f,.767f,-.435f),1);
+   if(!ops)Folio(b,c+new Vector3(-.611f,.776f,-.014f),-1);
+   Flask(b,c+new Vector3(-.774f,.767f,.42f));
    if(market)Halo(c,.88f,2.53f,15,1.21f);
    else for(int j=-2;j<=2;j++){
     var q=c+new Vector3(0,2.785f+.104f*Abs(j),j*.491f);
