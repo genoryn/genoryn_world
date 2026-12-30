@@ -2,6 +2,23 @@
 
 [Field guide](FIELD-GUIDE.md) · [Source setup](DEVELOPER.md) · [Network policy](OPERATIONS.md)
 
+## Voice checks in 0.4.4
+
+Run `python -B Tests/voice.py`, `python -B Tests/dispatch.py` and `python -B Tests/room.py` separately. Synthetic speech-band frames exercise the per-speaker envelope, sudden loud peaks, silence, hum and hiss. The room tests cover the 12 m cutoff, nearby questions, the host return feed, mutes, room boundaries and standing up. The server sets both routing flags.
+
+A separate Unity playback test used a quiet copy of the existing boarding announcement as 16 kHz mono frames. The meter sampled both listener channels in an isolated player with the production visitor playback code and no background ambience. These are relative digital levels at 100% listening volume. They do not measure sound pressure at a headset.
+
+| Route | RMS, dBFS |
+| --- | ---: |
+| Unprocessed, 1 m | −48.34 |
+| Balanced, 1 m and 4 m | −24.11 |
+| Balanced, 6 m | −25.58 |
+| Balanced, 8 m | −30.13 |
+| Balanced, 10 m | −40.23 |
+| Ordinary voice at 12 m | Silent |
+| Question to host at 18 m | −24.11 |
+| Host broadcast at 41 m | −24.11 |
+
 ## Meridian 0.4.3 regression routes
 
 Run each command separately from the project root. Use a Windows player build, a configured public data source and a free local test port. The two-client checks use temporary accounts. They do not use a microphone.
@@ -35,7 +52,7 @@ To replay the timing test on a built development player, use PowerShell from the
 ```powershell
 $env:GNRWORLD_PERF = "1"
 try {
-    Start-Process -FilePath ".\Build\0.4.3\GenorynWorld.exe" -ArgumentList "-screen-fullscreen 0 -screen-width 1600 -screen-height 900" -Wait
+    Start-Process -FilePath ".\Build\0.4.4\GenorynWorld.exe" -ArgumentList "-screen-fullscreen 0 -screen-width 1600 -screen-height 900" -Wait
 } finally {
     Remove-Item Env:GNRWORLD_PERF
 }

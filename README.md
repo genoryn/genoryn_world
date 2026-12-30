@@ -12,7 +12,13 @@ The scenery follows public data from [Genoryn](https://genoryn.io/). A separate 
 
 | Build | Platform | Network view | Social features |
 | :--- | :--- | :--- | :--- |
-| **0.4.3** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
+| **0.4.4** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
+
+## Speaking on board
+
+Hold **F** to talk. **Tab → Voice volume** adjusts what you hear on this PC. Speech stays at full level for the first four metres, then fades to silence at twelve. Private meeting rooms still isolate conversations.
+
+When Zarazi takes the host chair, his voice reaches the whole train. If you speak in the assembly hall, Zarazi can hear your question from the last row. People near you also hear you. Other passengers hear his reply. Leaving the host chair ends both special routes. [See the controls](docs/GALLERY.md#windows-044).
 
 ## A seat at the back
 
@@ -24,7 +30,7 @@ Turn around when you board. Follow the lower deck toward the rear window and pic
 
 ## Board the train
 
-1. Open [Releases](https://github.com/genoryn/genoryn_world/releases) and choose **GenorynWorld-0.4.3-Setup.exe**. Check the version. The original 0.4.0 preview uses local accounts. The source archives are for developers.
+1. Open [Releases](https://github.com/genoryn/genoryn_world/releases) and choose **GenorynWorld-0.4.4-Setup.exe**. Check the version. The original 0.4.0 preview uses local accounts. The source archives are for developers.
 2. Verify the [installer digest](docs/RELEASE.md#verify-the-windows-download), run setup and open **Genoryn World** from Start. The game opens at your monitor’s resolution in borderless full screen.
 3. Look for **Official room** and select **New passenger? Register**. Use a unique 15–128 character passphrase. Save it before selecting **Create and board**. Register separately even if you played the local preview.
 4. Walk toward the model. Press **E** to inspect a block, then use the arrow keys to move through the history. Press **E** again to walk away.

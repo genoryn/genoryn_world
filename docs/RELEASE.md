@@ -1,25 +1,25 @@
-# Genoryn World 0.4.3 · Meridian
+# Genoryn World 0.4.4 · Meridian
 
 **Windows x64** · [Player guide](https://github.com/genoryn/genoryn_world/blob/main/docs/FIELD-GUIDE.md) · [Gallery](https://github.com/genoryn/genoryn_world/blob/main/docs/GALLERY.md)
 
-- Take a seat at the new ten-person table on the lower deck. Turn around at boarding, approach an empty chair and press **E**. Hold **F** to talk.
-- Passengers have slimmer silhouettes. Their stride follows distance, feet plant during steps and nearby speakers make small conversational movements. Sitting down and standing up follow the shape of the chair.
-- Each of the six upstairs rooms has its own fittings. The floor lights stop at the stair opening. The track stays clear of the rear glass on descents.
-- The carriage now has 28 overhead speakers. The nearest sources share a clock, fade with distance and dip during speech. Press **M** to mute music locally.
-- Close the previous player and reopen the launcher to update before joining the official room. Your existing game account still works.
+- Hold **F** to talk. Quiet voices receive automatic gain and strong peaks are limited. The train quiets during speech.
+- Nearby conversation stays at full level through four metres. It fades to silence at twelve. The round table uses this same curve. Meetings stay within the room.
+- **Tab → Voice volume** lets you choose 25–150% for this device. Start at 100%. Your preference survives a restart.
+- When Zarazi is in the host chair, his voice goes to all decks. A passenger speaking anywhere in the assembly hall can be heard by Zarazi and by nearby listeners. The question stays off the train-wide broadcast. Standing ends this mode. Individual mutes still apply.
+- Reopen the launcher to update before joining the official room. Existing accounts are unchanged.
 
 ## Verify the Windows download
 
-Download **GenorynWorld-0.4.3-Setup.exe** from [Releases](https://github.com/genoryn/genoryn_world/releases). Check the exact filename, then run the following in the download folder.
+Download **GenorynWorld-0.4.4-Setup.exe** from [Releases](https://github.com/genoryn/genoryn_world/releases). Check the exact filename, then run the following in the download folder.
 
 ```powershell
-Get-FileHash .\GenorynWorld-0.4.3-Setup.exe -Algorithm SHA256
+Get-FileHash .\GenorynWorld-0.4.4-Setup.exe -Algorithm SHA256
 ```
 
 Expected SHA-256 from the build workstation
 
 ```text
-fa6815ab85a2f2addf9551d93217ebd1a7e0436f69003be16df10d4395968487
+c13a4208c2f55a73b2bceb428c31ed3bb20666a7063321c8d744e1327265a005
 ```
 
 The installer has no Authenticode publisher signature. Check the digest through a trusted independent channel before the first installation. Subsequent updates use the signed channel and signed file inventory. A valid installation does not grant administrative rights.

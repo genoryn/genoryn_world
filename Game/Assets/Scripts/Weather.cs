@@ -124,6 +124,7 @@ public sealed partial class Weather:MonoBehaviour{
   sound.clip=AudioClip.Create("Distant thunder",clap.Length,1,rate,false);sound.clip.SetData(clap,0);
   rumble.clip=wind.clip;rumble.loop=true;rumble.volume=0;rumble.Play();
  }
+ float ambienceLevel=1;
  void Update(){
   if(!radio)Soundscape();
   MixRadio();
@@ -132,7 +133,9 @@ public sealed partial class Weather:MonoBehaviour{
   float inside=1-SmoothStep(0,1,InverseLerp(7.38f,9.25f,transform.position.x));
   cover=Lerp(cover,sheltered?1:inside,1-Exp(-Time.deltaTime*5));
   canopy=Lerp(canopy,sheltered?0:UnderRoof(transform.position),1-Exp(-Time.deltaTime*6));
-  float duck=Announcing?.32f:talking||boarding.isPlaying?.51f:1;
+  float target=Announcing?.28f:talking?.30f:boarding.isPlaying?.51f:1;
+  ambienceLevel=Lerp(ambienceLevel,target,1-Exp(-Time.deltaTime*(target<ambienceLevel?28:4)));
+  float duck=ambienceLevel;
   MixFoley(duck);
   rainFilter.cutoffFrequency=Exp(Lerp(Lerp(Log(14500),Log(1850),canopy),Log(830),cover));
   storm.volume=Lerp(Lerp(.156f,.072f,canopy),.024f+.005f*train,cover)*burst*duck;

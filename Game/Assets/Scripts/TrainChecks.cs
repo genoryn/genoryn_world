@@ -30,7 +30,7 @@ public partial class Genoryn{
   Check(District.MinerHeight(6,0)>District.MinerHeight(5,0)&&District.MinerHeight(60,7)>District.MinerHeight(60,6),"activity ranking");
   Debug.Log("walk-test route "+District.Lap+"m, altitude "+low+".."+high+", weather "+thin+".."+heavy+", max delta "+fastest);
   Debug.Log("walk-test voice levels "+Visitor.VoiceGain(1,false)+" / "+Visitor.VoiceGain(4,false)+" / "+Visitor.VoiceGain(9,false)+" / "+Visitor.VoiceGain(12,false));
-  Check(Visitor.VoiceGain(1,false)==1&&Visitor.VoiceGain(2,false)>Visitor.VoiceGain(4,false)&&Visitor.VoiceGain(4,false)>Visitor.VoiceGain(9,false)&&Visitor.VoiceGain(12,false)==0&&Visitor.VoiceGain(90,true)==1,"voice falloff");
+  Check(Visitor.VoiceGain(1,false)==1&&Visitor.VoiceGain(4,false)==1&&Visitor.VoiceGain(8,false)==.5f&&Visitor.VoiceGain(4,false)>Visitor.VoiceGain(9,false)&&Visitor.VoiceGain(12,false)==0&&Visitor.VoiceGain(90,true)==1,"voice falloff");
   player=District.spawn;
   bool Blocked(float x,float y,float z){
    var p=new Vector3(x,y,z);return !city.Walk(ref p,p);

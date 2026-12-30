@@ -7,6 +7,8 @@ import ipaddress
 import json
 import math
 import os
+import operator
+import struct
 from pathlib import Path
 import secrets
 import re
@@ -19,7 +21,7 @@ import carriage
 from identity import Accounts
 
 ROOT = Path(__file__).resolve().parent
-EXE = ROOT / 'Build/0.4.3/GenorynWorld.exe'
+EXE = ROOT / 'Build/0.4.4/GenorynWorld.exe'
 PORT = 47318
 RADIUS = 12.0
 CAPACITY = 100
@@ -65,6 +67,77 @@ def encode(data):
     return (json.dumps(data, separators=(',', ':'), allow_nan=False) + '\n').encode('ascii')
 
 
+_FRAME = struct.Struct('<320h')  # 20 ms, mono signed 16 kHz
+_dot = getattr(math, 'sumprod', lambda a, b: sum(map(operator.mul, a, b)))
+
+
+class VoiceLevel:
+    """One envelope per speaker, before the client's spatial mix. No saved audio."""
+    __slots__ = ('gain', 'level', 'hold', 'last')
+
+    def __init__(self):
+        self.gain = 1.
+        self.level = self.hold = self.last = 0.
+
+    def process(self, raw, now):
+        # Skip all-zero packets while still letting the previous boost expire.
+        if now - self.last > .24:
+            self.gain, self.level, self.hold = 1., 0., 0
+        self.last = now
+        if not raw.strip(b'\0'):
+            self.hold = max(0, self.hold - 1)
+            self.gain += (1. - self.gain) * .15
+            return raw
+        x = _FRAME.unpack(raw)
+        mean = sum(x) / 320
+        total = _dot(x, x)
+        energy = max(0., total - 320 * mean * mean)
+        rms = math.sqrt(energy / 320)
+        # Avoid raising DC, low rumble, quiet room tone and broadband hiss.
+        # Four samples separate a bass hum from the lower end of speech.
+        voiced = False
+        if rms >= 68:
+            # Difference energy with exact endpoints. A truncated autocorrelation
+            # would misclassify a quiet 50/60 Hz hum near a zero crossing.
+            d1 = 2 * (total - _dot(x[:-1], x[1:])) - x[0]**2 - x[-1]**2
+            edges = x[:4] + x[-4:]
+            d4 = 2 * (total - _dot(x[:-4], x[4:])) - _dot(edges, edges)
+            voiced = d1 < 1.32 * energy and d4 > .012 * energy
+        self.hold = 9 if voiced else max(0, self.hold - 1)
+        # Fast attack, slow release. Keep consonants in the same phrase
+        # together and leave normal dynamic variation within each word.
+        self.level = max(rms, self.level * .966)
+        desired = min(20., 5200. / max(self.level, 1.))
+        if desired > 1.:
+            if not self.hold:
+                desired = 1.
+            elif not voiced:
+                desired = min(desired, self.gain)
+        before = self.gain
+        rate = .83 if desired < before and self.hold else (.31 if voiced else .16)
+        self.gain += rate * (desired - before)
+        # A sudden shout after a very quiet syllable must be controlled
+        # in this very packet. Smooth ordinary gain changes across samples.
+        ceiling = 7400. / max(rms, 1.)
+        start = min(ceiling, before)
+        end = min(ceiling, self.gain)
+        self.gain = end
+        if abs(end - 1.) < .001 and abs(start - 1.) < .001 and max(x) <= 20000 and min(x) >= -20000:
+            return raw
+        delta = (end - start) / 320
+        out = []
+        for value in x:
+            start += delta
+            y = value * start
+            # A soft knee leaves headroom when several people speak at once.
+            if y > 20000:
+                y = 26000 - 36000000 / (y - 14000)
+            elif y < -20000:
+                y = -26000 - 36000000 / (y + 14000)
+            out.append(int(y))
+        return _FRAME.pack(*out)
+
+
 class Guest:
     x, z, yaw = 0., -21., 0.
     last = 0.
@@ -78,6 +151,7 @@ class Guest:
     def __init__(self, ident, writer, keeper):
         self.ident, self.writer, self.keeper = ident, writer, keeper
         self.muted = set()
+        self.voice = VoiceLevel()
         self.chat_credit, self.chat_time = 4., time.monotonic()
         self.alias = 'Zarazi' if keeper else 'Visitor'
         self.updated = time.monotonic()
@@ -113,10 +187,15 @@ class Guest:
     def announcing(self):
         return self.keeper and self.hall==HOST_SEAT
 
+    @property
+    def in_assembly(self):
+        return self.placed and self.y < .1 and 7.6 <= self.z <= 34.
+
     def accepts(self, sender):
         return (self is not sender and self.placed and sender.placed and
                 sender.ident not in self.muted and
-                (sender.announcing or (abs(self.y-sender.y)<3.5 and
+                (sender.announcing or (self.announcing and sender.in_assembly) or
+                 (abs(self.y-sender.y)<3.5 and
                  suite(self.x,self.y,self.z)==suite(sender.x,sender.y,sender.z) and
                  (self.x-sender.x)**2+(self.z-sender.z)**2+(self.y-sender.y)**2<RADIUS**2)))
 
@@ -315,11 +394,24 @@ class Room:
             g.budget -= 1
             # 20 ms mono, 16 kHz, 16-bit PCM. Reject other shapes.
             pcm = msg['pcm']
-            if len(pcm) != 856 or len(base64.b64decode(pcm, validate=True)) != 640:
+            if not isinstance(pcm, str) or len(pcm) != 856:
                 raise ValueError('Unexpected voice frame')
+            raw = base64.b64decode(pcm, validate=True)
+            if len(raw) != _FRAME.size:
+                raise ValueError('Unexpected voice frame')
+            listeners = [other for other in self.clients.values() if other.accepts(g)]
+            if not listeners:
+                return
+            balanced = g.voice.process(raw, now)
+            if balanced is not raw:
+                pcm = base64.b64encode(balanced).decode('ascii')
             packet = encode(dict(kind='voice', id=g.ident, pcm=pcm, announcement=g.announcing))
-            for other in self.clients.values():
-                if other.accepts(g):
+            for other in listeners:
+                # The question feed exists only on the host connection. Do not
+                # duplicate a nearby packet or copy client-claimed routing flags.
+                if other.announcing and g.in_assembly:
+                    other.send(encode(dict(kind='voice', id=g.ident, pcm=pcm, question=True)))
+                else:
                     other.send(packet)
 
     async def connect(self, reader, writer, pending_ticket=None):
@@ -329,7 +421,7 @@ class Room:
             if not isinstance(hello,dict) or hello['kind'] != 'join' or not secrets.compare_digest(self.code, hello['code']):
                 return
             if hello.get("revision")!=34:
-                writer.write(encode(dict(kind='removed',detail='Update to Meridian 0.4.3')))
+                writer.write(encode(dict(kind='removed',detail='Update to Meridian 0.4.4')))
                 return
             if len(self.clients) >= CAPACITY:
                 writer.write(encode(dict(kind='full')))

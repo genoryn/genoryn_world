@@ -28,7 +28,9 @@ async def test():
   await asyncio.sleep(.05)
   aw.write(packet)
   rec=json.loads(await asyncio.wait_for(b.readline(),2))
-  assert base64.b64decode(rec['pcm'])==raw and rec['id']==m['id']
+  audio=struct.unpack('<320h',base64.b64decode(rec['pcm']))
+  assert len(audio)==320 and max(audio)>2000 and rec['id']==m['id']
+  assert not rec['announcement'] and not rec.get('question')
   await quiet(c)
   bw.write(session.encode(dict(kind='mute',muted=True,id=m['id'])))
   room.clients[p['id']].x=4

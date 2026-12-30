@@ -24,6 +24,12 @@ The model uses a moving window. A tower leaving that window does not mean the mi
 
 Walk around the table on either side. Continue down a side aisle past the stairway to reach the hall on the same deck. Aim toward a seat and use **E** to sit or stand. Each seat has a single occupant. Only the authenticated host can occupy the central chair. The host’s voice reaches the whole train only while seated there.
 
+#### Asking a question
+
+When Zarazi is in the host chair, **Tab** shows **Assembly question** for other passengers in the hall. Hold **F** as you normally would. Zarazi can hear you even from the first row, and anyone nearby can also hear you. This is not a private call. The rest of the train hears the host’s response. Standing up from the host chair ends the broadcast and the return feed.
+
+In everyday conversation, stay within four metres to hear the other person at full volume. **Tab → Voice volume** changes your own playback in steps of 25%. Your microphone gain is handled automatically.
+
 ### 04 · Find a meeting
 
 ![The on-board schedule with demonstration events](gallery/Schedule-042.png)

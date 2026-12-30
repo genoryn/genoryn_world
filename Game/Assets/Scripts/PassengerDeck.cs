@@ -80,9 +80,14 @@ public partial class Genoryn{
  }
  void VoiceDeck(){
   const float x=749;
-  Words(OnAir?"Public address":"Nearby voice",x,115,400,28,true);
+  Words(OnAir?"Public address":HallQuestion?"Assembly question":"Nearby voice",x,115,400,28,true);
   Words(self==0?"Offline":(keeper?"Zarazi Sokani    /    HOST":alias+"   /   #"+self),x,158,477,15,false,signal);
-  Words(OnAir?"Everyone aboard can hear you.":District.Meeting(Physical)!=null?"Voice stays inside this room.":"Range 12 m on your deck. Release to mute.",x,202,496,15,true,mutedText);
+  Words(OnAir?"Everyone hears you. You can hear questions from the hall.":HallQuestion?"Zarazi and people nearby can hear your question.":District.Meeting(Physical)!=null?"Voice stays inside this room.":"Full volume to 4 m. Fades to silence at 12 m.",x,198,496,15,true,mutedText);
+  int percent=RoundToInt(Visitor.ListeningLevel*100);
+  Words("Voice volume",x,225,200,14,true,mutedText);
+  if(DeckButton(new(x+296,222,44,28),"-"))SetVoiceLevel(percent-25);
+  Words(percent+"%",x+340,222,105,15,true,signal,true);
+  if(DeckButton(new(x+445,222,44,28),"+"))SetVoiceLevel(percent+25);
   Rect hold=new(x,272,keeper?285:489,43);
   if(Event.current.type==EventType.MouseDown&&Event.current.button==0&&hold.Contains(Event.current.mousePosition)&&self!=0)btnTalk=true;
   if(Event.current.rawType==EventType.MouseUp||!hold.Contains(Event.current.mousePosition))btnTalk=false;

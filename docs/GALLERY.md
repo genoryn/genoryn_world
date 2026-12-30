@@ -2,6 +2,12 @@
 
 [Getting started](../README.md) · [Running a room](OPERATIONS.md) · [Meeting API](MEETINGS-API.md)
 
+## Windows 0.4.4
+
+![Volume controls during an assembly](gallery/Voice-044.png)
+
+The host view during a two-client test. **Tab** opens the voice controls. **Voice volume** changes playback only on this device.
+
 ## Windows 0.4.3
 
 These images come from the Windows Unity player. The group at the table and the walking study use staged offline passengers. Select an image for the full 1920 × 1080 frame.

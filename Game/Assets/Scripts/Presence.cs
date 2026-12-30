@@ -10,7 +10,7 @@ using static UnityEngine.Mathf;
 
 [Serializable] public class Person {public int id,gesture,hall;public float x,y,z,yaw;public bool keeper;public string alias;}
 [Serializable] public class Envelope {
- public string kind,pcm,code,ticket,alias,detail;public bool keeper,muted,announcement;public string[] names;public int id,seat,hall,train,revision;public Person[] people;
+ public string kind,pcm,code,ticket,alias,detail;public bool keeper,muted,announcement,question;public string[] names;public int id,seat,hall,train,revision;public Person[] people;
  public float x,y,z,yaw,phase,pace,rate;
  public Envelope(string k){kind=k;}
 }
@@ -88,7 +88,8 @@ public sealed class Visitor {
  public Visitor(Person p){
   keeper=p.keeper;id=p.id;dest=new(p.x,p.y,p.z);
   body=Workshop.Node("Passenger").transform;body.position=dest;body.rotation=Quaternion.Euler(0,p.yaw,0);
-  audio=body.gameObject.AddComponent<AudioSource>();audio.spatialBlend=.78f;audio.dopplerLevel=0;
+  audio=body.gameObject.AddComponent<AudioSource>();audio.spatialBlend=.52f;audio.dopplerLevel=0;
+  audio.priority=32;audio.playOnAwake=false;
   // Only one gain curve. Keep stereo direction without Unity attenuating it twice.
   audio.rolloffMode=AudioRolloffMode.Custom;
   audio.SetCustomCurve(AudioSourceCurveType.CustomRolloff,AnimationCurve.Linear(0,1,1,1));
@@ -98,30 +99,45 @@ public sealed class Visitor {
  public void Destroy(){
   actor?.Dispose();if(audio){Stop();UnityEngine.Object.Destroy(audio.clip);}if(body)UnityEngine.Object.Destroy(body.gameObject);
  }
- public void Stop(){audio.Stop();audio.clip.SetData(silence,0);heard=0;}
- public bool broadcast;
+ public void Stop(){audio.Stop();audio.clip.SetData(silence,0);heard=voicePower=0;}
+ public bool broadcast,question;
+ public static float ListeningLevel=1;
+ public bool Speaking=>!muted&&heard>0&&Time.time-heard<.2f&&voicePower>.04f;
  float voicePower,velocity,settle;int lastSeat,transitionSeat;Vector3 seatFrom,damping;float seatYaw;
- public void Receive(string data,bool pa=false){
+ public void Receive(string data,bool pa=false,bool fromHall=false){
   if(muted||data==null||data.Length!=856)return;
   byte[] pcm=Convert.FromBase64String(data);if(pcm.Length!=640)return;
-  if(broadcast!=pa){Stop();broadcast=pa;audio.spatialBlend=pa?0:.78f;}
+  if(broadcast!=pa||question!=fromHall){
+   Stop();broadcast=pa;question=fromHall;
+   audio.spatialBlend=pa||fromHall?0:.52f;
+   audio.priority=pa?3:fromHall?12:32;
+  }
   if(!audio.isPlaying||Time.time-heard>.24f){
    Stop();write=960;audio.timeSamples=0;audio.Play();
   }
   int queued=(write+16000-audio.timeSamples)%16000;
-  if(queued>5000||queued<160)write=(audio.timeSamples/320*320+960)%16000;
-  for(int i=0;i<320;i++)sample[i]=(short)(pcm[i*2]|pcm[i*2+1]<<8)/32768f;
+  if(queued>5000||queued<160){
+   // Never replay a syllable from the previous trip around the ring buffer.
+   audio.clip.SetData(silence,0);
+   write=(audio.timeSamples/320*320+960)%16000;
+  }
+  for(int i=0;i<320;i++){
+   float v=(short)(pcm[i*2]|pcm[i*2+1]<<8)/32768f*ListeningLevel;
+   // Extra local gain is optional. Round the peaks instead of hard clipping.
+   float over=Abs(v)-.8f;
+   sample[i]=over>0?Sign(v)*(.8f+.16f*over/(over+.16f)):v;
+  }
   float energy=0;for(int i=0;i<320;i++)energy+=sample[i]*sample[i];
   voicePower=Lerp(voicePower,Clamp01(Sqrt(energy/320)*10),.42f);
   audio.clip.SetData(sample,write);write=(write+320)%16000;heard=Time.time;
  }
  public static float VoiceGain(float metres,bool announcement){
-  if(announcement||metres<=1.15f)return 1f;
+  if(announcement||metres<=4f)return 1f;
   if(metres>=12f)return 0f;
-  float t=(metres-1.15f)/(12f-1.15f);
-  return (1-t)*(1-t)*(1+.44f*t);
+  float t=(metres-4f)/8f;
+  return (1-t)*(1-t)*(1+2*t);
  }
- public void Tick(Vector3 me){
+ public void Tick(Vector3 me,bool onAir=false,float mix=1){
   float factor=1-Exp(-Time.deltaTime*15);
   if(hall>0){dest=District.Chair(hall);yaw=District.Facing(hall);}
   Vector3 prior=body.position;
@@ -147,8 +163,9 @@ public sealed class Visitor {
   float spoken=!muted&&heard>0&&Time.time-heard<.18f?voicePower:0;
   if(Ready&&(Vector3.SqrMagnitude(me-dest)<28*28||Time.frameCount%5==id%5))actor.Animate(velocity,hall,gesture,spoken,lowered);
   float range=Vector3.Distance(me,dest);
-  audio.volume=VoiceGain(range,broadcast);
-  if(audio.isPlaying&&(muted||(!broadcast&&range>=12)||Time.time-heard>.23f))Stop();
+  bool feed=broadcast||question;
+  audio.volume=VoiceGain(range,feed)*(broadcast?1:mix);
+  if(audio.isPlaying&&(muted||(question&&!onAir)||(!feed&&range>=12)||Time.time-heard>.23f))Stop();
  }
 }
 
@@ -157,6 +174,13 @@ public partial class Genoryn {
  int self;bool keeper,btnTalk;
  readonly Dictionary<int,Visitor> guests=new();
  int voicePage;
+ float voiceMixLevel=1;
+ bool HallQuestion=>!keeper&&occupied.Contains(101)&&Physical.y<.1f&&Physical.z>=7.6f&&Physical.z<=34;
+ void SetVoiceLevel(int percent){
+  percent=Clamp(percent,25,150);
+  Visitor.ListeningLevel=percent*.01f;
+  PlayerPrefs.SetInt("ListeningPercent",percent);PlayerPrefs.Save();
+ }
  readonly Vector4[] contact=new Vector4[8];
  TalkInput input;
  bool recording=>input!=null&&input.Ready;
@@ -164,6 +188,7 @@ public partial class Genoryn {
  partial void NetworkStart(){
   string host=Env("HOST");
   if(host.Length==0)return;
+  Visitor.ListeningLevel=Clamp(PlayerPrefs.GetInt("ListeningPercent",100),25,150)*.01f;
   input=new TalkInput();
   room=new RoomConnection(host,int.Parse(Env("PORT")),new Envelope("join"){revision=34,code=Env("CODE"),ticket=Env("TICKET")});
  }
@@ -238,7 +263,11 @@ public partial class Genoryn {
     case "voice":
      if(guests.TryGetValue(e.id,out var g)){
       bool pa=g.keeper&&e.announcement;
-      if(pa||Vector3.Distance(Physical,g.dest)<12)g.Receive(e.pcm,pa);
+      // The server selects the host's return feed. Ignore delayed hall
+      // packets immediately after standing, even if the sender is nearby.
+      if(e.question){
+       if(OnAir&&!g.keeper)g.Receive(e.pcm,false,true);
+      }else if(pa||Vector3.Distance(Physical,g.dest)<12)g.Receive(e.pcm,pa);
      }
      break;
    }
@@ -247,8 +276,15 @@ public partial class Genoryn {
    lastPose=Time.time;var p=player;room.Send(new Envelope("pose"){x=p.x,y=p.y,z=p.z,yaw=yaw});
   }
   float focal=0;int idx=0;Array.Clear(contact,0,8);
+  int speakers=0;bool address=false;
+  foreach(var g in guests.Values)if(g.Speaking){
+   if(g.broadcast)address=true;
+   else if(g.question||Vector3.Distance(Physical,g.dest)<8)speakers++;
+  }
+  float mix=(address?.26f:1)/Sqrt(Max(1,speakers));
+  voiceMixLevel=Lerp(voiceMixLevel,mix,1-Exp(-Time.deltaTime*(mix<voiceMixLevel?35:5)));
   foreach(var g in guests.Values){
-   g.Tick(Physical);var p=g.body.position;
+   g.Tick(Physical,OnAir,voiceMixLevel);var p=g.body.position;
    Vector3 aim=p+Vector3.up*1.59f-eye.transform.position;
    if(Vector3.Dot(eye.transform.forward,aim.normalized)>.915f)focal=Max(focal,1-InverseLerp(1.7f,3f,aim.magnitude));
    if(idx<8)contact[idx++]=new Vector4(p.x,0,p.z,1);
@@ -259,7 +295,7 @@ public partial class Genoryn {
   if(!menu){
    if(input?.Pressed==true||deviceFail>Time.time){
     Plate(new(w-228,137,200,48),dark);
-    Label(recording?(OnAir?"LIVE   /   ALL DECKS":"MIC   TRANSMITTING"):deviceFail>Time.time?"MIC UNAVAILABLE":"CONNECTING MIC",new(w-208,147,180,26),14,false,false,recording?activeMint:silver);
+    Label(recording?(OnAir?"LIVE   /   ALL DECKS":HallQuestion?"MIC   HOST + NEARBY":"MIC   TRANSMITTING"):deviceFail>Time.time?"MIC UNAVAILABLE":"CONNECTING MIC",new(w-208,147,180,26),14,false,false,recording?activeMint:silver);
    }
    foreach(var g in guests.Values){
     float distance=Vector3.Distance(Physical,g.dest);
