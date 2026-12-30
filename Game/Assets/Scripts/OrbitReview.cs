@@ -8,7 +8,7 @@ public partial class Genoryn {
   int failures=0;
   void Test(bool ok,string id){if(!ok){failures++;Debug.LogError("Orbit failed "+id);}}
   void Phase(float u){city.phase=u;city.Animate();}
-  Phase(178);
+  for(int pre=0;pre<8;pre++){Phase(178);yield return null;}
   if(Env("RUNFILM")=="1"){
    chair=200;yaw=pitch=0;Time.captureFramerate=30;
    var frame=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
@@ -32,11 +32,35 @@ public partial class Genoryn {
   }
   for(int i=200;i<=209;i++){
    var ramp=District.RampExit(i);
-   Test(city.Walk(ref ramp,ramp)&&(city.PassengerPoint(i)-District.Chair(i)).magnitude<.13f,"dock "+i);
+   Test(city.Walk(ref ramp,ramp)&&(city.PassengerPoint(i)-District.Chair(i)-Vector3.up*District.LiftOf(i)).magnitude<.13f,"dock "+i);
   }
   yield return View("Platform",new(9.2f,6.08f,-15),new(18.3f,6.06f,-15),62);
-  yield return View("Sled",new(15.48f,6.2f,-9.42f),new(18.5f,5.38f,-14),69);
-  yield return View("EventHorizon",new(-6.07f,6.03f,0),new(-23,9.1f,0),60);
+  yield return View("Sled",new(16.13f,6.28f,-8.2f),new(18.11f,5.31f,-13.5f),53);
+  yield return View("OuterSky",new(-6.07f,6.03f,0),new(-23,9.1f,0),60);
+  yield return View("Nose",new(16.03f,5.47f,-8.28f),new(18.38f,5.16f,-12.59f),41);
+  yield return View("Tail",new(21.7f,6.44f,-21.4f),new(18.3f,5.19f,-16.25f),53);
+  for(int n=200;n<=209;n++){
+   chair=n;pitch=yaw=0;blend=1;seatFocus=n;
+   Phase(177);RideView();
+   var c=eye.transform;
+   Test(c.position.y>District.Deck+1.39f+District.LiftOf(n),"eye above yoke "+n);
+   yield return View("Board"+n,c.position,c.position+c.forward,eye.fieldOfView);
+  }
+  var riders=new Rider[9];
+  for(int i=0;i<riders.Length;i++){
+   var r=riders[i]=new Rider(false,i+2);
+   r.transform.SetPositionAndRotation(city.PassengerPoint(200+i),city.CarAttitude(200+i));
+  }
+  for(int j=0;j<45;j++){for(int i=0;i<9;i++)riders[i].Animate(0,200+i,0,0,1);yield return null;}
+  chair=209;RideView();
+  yield return View("FullTrain",eye.transform.position,eye.transform.position+eye.transform.forward,eye.fieldOfView);
+  yield return View("Loaded",new(16.03f,5.67f,-8.28f),new(18.38f,5.33f,-12.59f),44);
+  Phase(202.1f);
+  for(int i=0;i<9;i++)riders[i].transform.SetPositionAndRotation(city.PassengerPoint(200+i),city.CarAttitude(200+i));
+  RideView();
+  yield return View("FullDescent",eye.transform.position,eye.transform.position+eye.transform.forward,eye.fieldOfView);
+  foreach(var r in riders){r.Dispose();Destroy(r.transform.gameObject);}
+  Phase(178);RideView();
   float best=0;chair=200;yaw=pitch=0;
   for(int k=0;k<600;k++){
    float t=k*.05f;var v=District.RunPoint(t+.05f,out _)-District.RunPoint(t,out _);best=Max(best,v.magnitude*20);
@@ -48,7 +72,7 @@ public partial class Genoryn {
    yield return View("Run"+RoundToInt(t*100),cam.position,cam.position+cam.forward,eye.fieldOfView);
   }
   Test(chain&&chain.clip&&slipstream&&slipstream.clip,"ride clips");
-  Phase(223);chair=0;RideView();
+  Phase(223);chair=0;blend=0;RideView();
   Test(!chain.isPlaying&&!slipstream.isPlaying,"brake");
   yield return View("SkyCouncil",new(0,6.13f,-36.64f),new(0,5.6f,-41.73f),68);
   foreach(int secs in new[]{34,145}){

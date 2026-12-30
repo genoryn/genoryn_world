@@ -8,6 +8,7 @@ Shader "World/Weather"{
  #include "UnityCG.cginc"
  struct O{float4 pos:SV_POSITION;float2 uv:TEXCOORD0;float3 tint:TEXCOORD1;};
  float4 _Air;
+ float3 _CoasterWind;
  float _ServiceMetres,_AtStop,_Downpour,_Travel,_TrainSpeed,_Lightning;
  O vs(float4 vertex:POSITION,float2 uv:TEXCOORD0){
   O o;float3 r=vertex.xyz;
@@ -21,7 +22,7 @@ Shader "World/Weather"{
   p+=32.*round((_WorldSpaceCameraPos-p)/32.);
   float3 v=_WorldSpaceCameraPos-p;
   float dist=max(length(v),.001);
-  float3 drift=float3(gust,-fall,1.17+.91*sin(.186*_Time.y)-_TrainSpeed);
+  float3 drift=float3(gust,-fall,1.17+.91*sin(.186*_Time.y)-_TrainSpeed)-_CoasterWind;
   float3 tangent=normalize(cross(v/dist,drift)+.00001);
   float energy=smoothstep(.58,1.6,dist)*(1.-smoothstep(11.7,15.84,dist))*_Downpour;
   energy*=smoothstep(frac(r.y*397.121)-.06,frac(r.y*397.121)+.08,.25+.74*_Downpour);

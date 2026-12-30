@@ -11,7 +11,7 @@ public static class WorldBuild {
   EditorSceneManager.SaveScene(scene,"Assets/Genesis.unity");
   EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene("Assets/Genesis.unity",true)};
   PlayerSettings.companyName="Genoryn World Lab";PlayerSettings.productName="Genoryn World";
-  PlayerSettings.bundleVersion="0.4.9";
+  PlayerSettings.bundleVersion="0.4.10";
   PlayerSettings.fullScreenMode=FullScreenMode.FullScreenWindow;
   PlayerSettings.allowFullscreenSwitch=true;
   PlayerSettings.resizableWindow=true;
@@ -36,7 +36,7 @@ public static class WorldBuild {
   AssetDatabase.SaveAssets();
   PlayerSettings.runInBackground=true;PlayerSettings.forceSingleInstance=false;
   bool audioCheck=System.Environment.GetEnvironmentVariable("GNR_DEV_AUDIO_CHECK")=="1";
-  var target=Path.GetFullPath(audioCheck?"../work/sound048/bin":"../Build/0.4.9");Directory.CreateDirectory(target);
+  var target=Path.GetFullPath(audioCheck?"../work/sound048/bin":"../Build/0.4.10");Directory.CreateDirectory(target);
   var rep=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
    scenes=new[]{"Assets/Genesis.unity"},locationPathName=Path.Combine(target,"GenorynWorld.exe"),
    target=BuildTarget.StandaloneWindows64,options=BuildOptions.None,

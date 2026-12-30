@@ -167,7 +167,10 @@ public sealed class Visitor {
     if(Weather.Listener)Weather.Listener.Shoe(++strike,body.position,body.right,body.position.x>8,ramp,true);
    }
   }else if(hall>0||settle>0||muted)travelled=0;
-  if(city!=null&&city.InRun&&District.IsRide(hall))body.SetPositionAndRotation(city.PassengerPoint(hall),city.sled.rotation);
+  if(city!=null&&District.IsRide(hall)){
+   if(city.InRun||settle<=0)body.SetPositionAndRotation(city.PassengerPoint(hall),city.CarAttitude(hall));
+   else body.position+=Vector3.up*(District.LiftOf(hall)*SmoothStep(0,1,1-settle));
+  }else if(District.IsRide(transitionSeat)&&settle>0)body.position+=Vector3.up*(District.LiftOf(transitionSeat)*SmoothStep(0,1,settle));
   Appear();
   float spoken=!muted&&heard>0&&Time.time-heard<.18f?voicePower:0;
   float range=Vector3.Distance(me,body.position);

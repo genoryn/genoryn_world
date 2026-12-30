@@ -1,25 +1,18 @@
-# Genoryn World 0.4.9 · Gravity Run
+# Genoryn World 0.4.10 · Gravity Run
 
-Take the upper door at the new stop for a 30-second open-air ride through the mining district. Ten seats, two tower passages and a 223-metre descent. The full train still has a 100-player limit, including riders.
+**The view is clear before launch.** The restraint folds down to lap height and the paired seats rise in steps from front to back. The previous raised bar no longer crosses the eye line while you wait for boarding.
 
-**Update** · Exit the game and reopen the installed Genoryn World launcher. Your account stays the same. First time here? Download **GenorynWorld-0.4.9-Setup.exe** below. The published room now requires this version.
+- Five open cars follow the track on separate bogies. The front fairing has a curved metal shell, swept lights and a low instrument brow.
+- Paired running rails, wheel channels, wet platform reflections and a rolling environment capture give the steel a changing reflection.
+- Induction fins frame the lift and dive. Rain follows the car's velocity and spray trails the wheels.
+- The black hole has been removed from the sky.
 
-## At the station
+**To ride** · Follow **R** to the upper platform at Gravity Run. Approach an open seat from the aisle and press **E**. You can leave with **E** before the restraints lock. Ten riders can board. The 30-second run includes steep drops, banking, acceleration and lightning. Watch from the platform if you prefer to avoid fast motion.
 
-Press **R** and follow the platform directions on deck 02. Approach an empty seat from its side aisle. **E** boards or leaves while boarding is open. After the bars lock, stay aboard until the car returns. **F** still works for nearby riders. The Sky Terrace remains a separate stop.
+**To update** · Exit the game and reopen the installed Windows launcher. It checks the signed update channel on startup.
 
-The optional ride features steep drops, banking, changing field of view, lightning and loud sounds. You can also watch from the train.
-
-## Aboard Meridian
-
-- Ten seats around the new Sky Council table upstairs at the rear.
-- Eight seats and two synchronised Genoryn films at the front of the upper deck. **V** changes your local sound. A seated host can advance the film with **P**.
-- A front landing for each assembly chair, stronger arm movement while walking and a pixel effect when a nearby passenger disconnects.
-- A glowing pendant and a train-wide announcement when Zarazi joins.
-- Taller mining towers, more drones, flying discs, occasional thunder and a dark ring in the outward sky.
-
-[Field guide](https://github.com/genoryn/genoryn_world/blob/v0.4.9/docs/FIELD-GUIDE.md) · [Windows player screenshots](https://github.com/genoryn/genoryn_world/blob/v0.4.9/docs/GALLERY.md)
+[Windows screenshots](https://github.com/genoryn/genoryn_world/blob/v0.4.10/docs/GALLERY.md) · [Field guide](https://github.com/genoryn/genoryn_world/blob/v0.4.10/docs/FIELD-GUIDE.md)
 
 Installer SHA-256
 
-`f6d1891fc9e9b98831f0b67c3a0176460113be99568f91137072889f2e2cf867`
+`d75cd4f4b0c80c0a79f8a5c5bebc760c57bd04e190ca01bacc05f79e0e9078f4`

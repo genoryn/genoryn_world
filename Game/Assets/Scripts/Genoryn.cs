@@ -79,7 +79,7 @@ public partial class Genoryn:MonoBehaviour {
   if(!focused){CancelPreview();PauseMic();CloseChat();}
   else if(eye&&!menu&&!writing)Lock(true);
  }
- void OnDestroy(){city.DisposeFilm();CloseMirrors();NetworkStop();Lock(false);}
+ void OnDestroy(){city.DisposeRide();city.DisposeFilm();CloseMirrors();NetworkStop();Lock(false);}
  float Near(Vector3 q)=>Vector3.Distance(q,player);
  bool AtTable=>player.y<1&&Near(District.console)<5.77f;
  void Update(){

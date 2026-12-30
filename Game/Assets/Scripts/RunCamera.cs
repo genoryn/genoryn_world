@@ -13,13 +13,30 @@ public partial class Genoryn {
  }
  void RideView(){
   if(city.BoardingRide&&!chain)RideSound();
-  if(!District.IsRide(chair)||!city.InRun){
+  int n=District.IsRide(chair)?chair:seatFocus;
+  bool aboard=District.IsRide(chair);
+  bool onRide=aboard&&city.InRun;
+  float k=onRide?SmoothStep(0,1,Clamp01(city.RideSpeed/78)):0;
+  var velocity=Vector3.zero;
+  if(District.IsRide(n)&&(aboard||blend>0)){
+   var roll=city.CarAttitude(n);
+   float rideTime=Clamp(city.phase-193,0,30);
+   float weight=onRide||review?1:SmoothStep(0,1,InverseLerp(.09f,.89f,blend));
+   float lean=(n%2==0?-1:1)*(n<202?.052f:.234f);
+   var pos=city.PassengerPoint(n)+roll*new Vector3(lean+.005f*k*Sin(rideTime*33),(n<202?1.407f:1.516f)+.007f*k*Sin(rideTime*51),.138f);
+   var turn=Quaternion.Euler(pitch+(n<202?6.1f:3.6f)+.18f*k*Sin(rideTime*39),yaw,.19f*k*Cos(rideTime*16));
+   eye.transform.SetPositionAndRotation(Vector3.Lerp(eye.transform.position,pos,weight),Quaternion.Slerp(eye.transform.rotation,roll*turn,weight));
+   eye.fieldOfView=Lerp(eye.fieldOfView,70+15*k,weight);
+   velocity=roll*Vector3.forward*city.RideSpeed;
+  }
+  Shader.SetGlobalVector("_CoasterWind",velocity);
+  if(!onRide){
    if(chain&&slipstream.isPlaying){chain.Stop();slipstream.Stop();}
    return;
   }
   if(!chain)RideSound();
   float t=city.phase-193;
-  float k=SmoothStep(0,1,Clamp01(city.RideSpeed/78));
+
   float level=storm.Announcing?.09f:storm.talking?.31f:1;
   chain.volume=level*.84f;
   slipstream.volume=level*(.027f+k*.63f);
@@ -28,11 +45,5 @@ public partial class Genoryn {
    slipstream.Play();
    if(chain.clip&&t<chain.clip.length){chain.time=t;chain.Play();}
   }
-  var roll=city.sled.rotation;
-  var pos=city.PassengerPoint(chair)+roll*new Vector3(.007f*k*Sin(t*33),1.255f+.011f*k*Sin(t*51),.11f);
-  float extent=SmoothStep(0,1,Min(t,30-t)*2);
-  var turn=Quaternion.Euler(pitch+.26f*k*Sin(t*39),yaw,.22f*k*Cos(t*16));
-  eye.transform.SetPositionAndRotation(Vector3.Lerp(eye.transform.position,pos,extent),Quaternion.Slerp(eye.transform.rotation,roll*turn,extent));
-  eye.fieldOfView=65+21*k;
  }
 }

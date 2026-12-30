@@ -13,7 +13,7 @@ public sealed partial class District {
  public static Vector3 RampExit(int n)=>new(18.3f+(n%2==0?-1.94f:1.94f),Deck,RideSeat(n).z);
  public float RideSpeed{get;private set;}
  public Transform sled;
- Transform platform,restraint;
+ Transform platform;
  TextMesh dispatch,identifier;
  static readonly Vector3 dock=new(18.3f,Deck,-15);
  // Time-parametrized Hermite spline. Positions are expressed in the station frame.
@@ -61,8 +61,23 @@ public sealed partial class District {
   platform=Node("Gravity Run • Summit terminal",outside).transform;
   platform.SetLocalPositionAndRotation(TrackPoint(GravityStop),Heading(GravityStop));
   var pad=new Workshop();
-  pad.Box(15.27f,4.18f,-15,15.84f,.44f,15.5f,.073f,4);
-  pad.Box(18.3f,4.405f,-15,3.13f,.019f,8.42f,.06f,4);
+  // Recess the wheel channel. Only the two pedestrian crossing plates
+  // bridge the rails at the ends of the loading bay.
+  var wet=new Workshop();
+  void Apron(float a,float b,float z,float len){
+   pad.Box((a+b)*.5f,4.159f,z,b-a,.47f,len,.081f,4);
+   wet.Quad(new(a,4.4f,z-len*.5f),new(a,4.4f,z+len*.5f),new(b,4.4f,z+len*.5f),new(b,4.4f,z-len*.5f),.12f);
+  }
+  Apron(7.35f,16.89f,-15,15.5f);Apron(19.71f,23.19f,-15,15.5f);
+  pad.Box(18.3f,3.1f,-15,2.82f,.12f,15.5f,.051f,4);
+  for(int i=-1;i<=1;i+=2){
+   float z=-15+5.55f*i;
+   pad.Box(18.3f,4.368f,z,2.824f,.055f,2.47f,.092f,4);
+   for(int k=-8;k<=8;k++)pad.Box(18.3f,4.396f,z+k*.141f,2.819f,.01f,.022f,.17f,24);
+   pad.Box(18.3f+i*1.425f,4.27f,-15,.052f,.27f,15.5f,.24f,24);
+   pad.Box(18.3f+i*1.399f,4.318f,-15,.015f,.042f,15.5f,.39f,9,1.13f);
+  }
+  wet.Build("Rain • platform",platform,Workshop.pavement);
   for(int i=-1;i<=1;i+=2){
    float z=-15+i*7.57f;
    pad.Beam(new(7.71f,5.49f,z),new(16.61f,5.49f,z),.063f,.063f,.33f,15,.65f);
@@ -73,13 +88,13 @@ public sealed partial class District {
     pad.Box(23,4.94f,-22.5f+k,.06f,1.09f,.06f,.31f,24);
    }
    pad.Box(18.3f+i*1.67f,4.416f,-15,.067f,.017f,8.3f,.27f,9,.89f);
-   pad.Box(16.4f,6.22f,-15+i*4.35f,.138f,3.64f,.138f,.31f,24);
-   pad.Box(16.315f,6.22f,-15+i*4.35f,.02f,3.59f,.041f,.32f,8,1.25f);
+   pad.Box(15.45f,6.22f,-15+i*5.38f,.138f,3.64f,.138f,.31f,24);
+   pad.Box(15.37f,6.22f,-15+i*5.38f,.02f,3.59f,.041f,.32f,8,1.25f);
   }
   pad.Box(23,5.49f,-15,.07f,.09f,15.24f,.29f,15,.83f);
-  pad.Box(16.4f,7.59f,-15,.2f,1.09f,8.82f,.087f,4);
-  Sign("GRAVITY RUN    /    10",new(16.27f,7.755f,-15),.31f,90,platform);
-  dispatch=Sign("BOARDING",new(16.27f,7.328f,-15),.166f,90,platform);
+  pad.Box(15.45f,7.59f,-15,.2f,1.09f,10.91f,.087f,4);
+  Sign("GRAVITY RUN    /    10",new(15.32f,7.755f,-15),.31f,90,platform);
+  dispatch=Sign("BOARDING",new(15.32f,7.328f,-15),.166f,90,platform);
   for(int k=0;k<10;k++){
    var p=RideSeat(k+200);
    float x=18.3f+Sign(p.x-18.3f)*2.02f;
@@ -87,9 +102,10 @@ public sealed partial class District {
   }
   for(int i=-7;i<=7;i++){
    float z=-15+i;
-   pad.Box(15.3f,4.401f,z,15.61f,.009f,.014f,.027f,4);
+   pad.Box(12.12f,4.401f,z,9.51f,.009f,.014f,.027f,4);
    for(int j=0;j<14;j++){
     float x=8.6f+j;
+    if(Abs(x-18.3f)<1.41f)continue;
     pad.Box(x,4.402f,z,.012f,.011f,.985f,.033f,4);
     if(Abs(i)==7||j==13)pad.Box(x,4.409f,z,.615f,.01f,.042f,.26f,15,.64f);
    }
@@ -106,66 +122,9 @@ public sealed partial class District {
    pad.Beam(new(x,4.414f,-15+j*.31f),new(x+.32f,4.414f,-15),.038f,.012f,.31f,9,.74f);
   }
   pad.Build("Summit platform",platform,glassCity);
-  var rail=new Workshop();
-  Vector3 last=dock;var prev=Quaternion.identity;
-  for(int i=1;i<=960;i++){
-   float t=i/32f;
-   Vector3 now=RunPoint(t,out _);var q=RunOrientation(t);
-   if((now-last).sqrMagnitude>.00001f){
-    for(int j=-1;j<=1;j+=2){
-     Vector3 e=new(j*.79f,-.36f,0);
-     rail.Beam(last+prev*e,now+q*e,.134f,.185f,.48f,24);
-     e+=up*.094f;
-     rail.Beam(last+prev*e,now+q*e,.067f,.037f,.23f,9,1.25f);
-    }
-    rail.Beam(last-prev*up*.82f,now-q*up*.82f,.46f,.49f,.2f,4);
-    if(i%3==0){
-     for(int j=-1;j<=1;j+=2)rail.Beam(now-q*up*.77f,now+q*new Vector3(j*.88f,-.42f,0),.113f,.15f,.28f,24);
-    }
-   }
-   prev=q;last=now;
-  }
-  rail.Build("Torsion spine and induction strips",platform,glassCity);
+  Railway();
   ThroughTower(12.45f,true);ThroughTower(20.65f,false);
-  sled=Node("Open train",platform).transform;
-  var frame=new Workshop();var bars=new Workshop();
-  for(int row=0;row<5;row++){
-   float z=3-row*1.5f;
-   frame.Box(0,.025f,z,2.53f,.18f,1.44f,.21f,4);
-   frame.Box(0,.118f,z+.62f,2.45f,.035f,.079f,.35f,9,.94f);
-   for(int side=-1;side<=1;side+=2){
-    float x=side*.62f;
-    frame.Box(x,.324f,z,.984f,.429f,.77f,.129f,4);
-    frame.Box(x,.94f,z-.36f,.814f,1.06f,.175f,.15f,4);
-    frame.Beam(new(x,.91f,z-.322f),new(x,1.539f,z-.43f),.586f,.22f,.23f,24);
-    for(int i=0;i<7;i++){
-     frame.Box(x,.662f+i*.082f,z-.187f-i*.012f,.51f,.073f,.095f,.124f,22);
-    }
-    for(int j=-1;j<=1;j+=2){
-     float s=x+.365f*j;
-     frame.Beam(new(s,.58f,z-.19f),new(s,1.18f,z-.234f),.153f,.208f,.37f,24);
-     frame.Beam(new(s,1.18f,z-.234f),new(x+j*.253f,1.554f,z-.404f),.131f,.18f,.41f,24);
-     frame.Beam(new(s+j*.071f,.63f,z-.194f),new(s+j*.071f,1.21f,z-.239f),.026f,.079f,.28f,9,1.17f);
-     frame.Beam(new(s,1.1f,z-.449f),new(x+j*.245f,1.51f,z-.548f),.024f,.028f,.33f,15,1.18f);
-    }
-    frame.Box(x,1.554f,z-.421f,.572f,.053f,.161f,.47f,24);
-    frame.Box(x,1.578f,z-.421f,.38f,.016f,.094f,.36f,9,1.12f);
-    frame.Box(side*1.24f,.21f,z, .105f,.235f,1.36f,.23f,24);
-    frame.Box(side*1.299f,.209f,z,.019f,.036f,1.25f,.37f,15,1.21f);
-    for(int m=0;m<3;m++)frame.Box(side*1.297f,.264f,z-.42f+m*.134f,.023f,.026f,.079f,.18f,9,.86f);
-    frame.Box(x,1.369f,z-.469f,.741f,.03f,.019f,.28f,9,1.25f);
-    frame.Box(x,.568f,z,.84f,.087f,.63f,.17f,22);
-    frame.Box(x,1.35f,z-.235f,.51f,.39f,.14f,.11f,22);
-    for(int j=-1;j<=1;j+=2){
-     frame.Box(x+j*.42f,.74f,z-.14f,.103f,.43f,.532f,.27f,24);
-     bars.Beam(new(x+j*.32f,.492f,z+.43f),new(x+j*.32f,.89f,z+.385f),.057f,.071f,.35f,24);
-    }
-    bars.Box(x,.89f,z+.383f,.736f,.124f,.128f,.168f,4);
-    bars.Box(x,.948f,z+.34f,.39f,.014f,.027f,.28f,15,.82f);
-   }
-  }
-  frame.Build("Open bucket seats",sled,glassCity);
-  restraint=bars.Build("Safety bars",sled,glassCity).transform;
+  BuildCars();BuildInduction();
   RollerMotion();
  }
  void ThroughTower(float t,bool first){
@@ -198,12 +157,11 @@ public sealed partial class District {
   b.Build("Split mining core",gate,glassCity);
   if(first)identifier=Sign("MINER LINK",new(0,limit+1.36f,-6.2f),.87f,0,gate);
  }
- public Vector3 PassengerPoint(int n)=>sled.TransformPoint(RideSeat(n)-dock);
  void RollerMotion(){
   float t=Clamp(phase-193,0,30);
-  sled.SetLocalPositionAndRotation(RunPoint(t,out _),RunOrientation(t));
-  restraint.localPosition=up*(.37f*(1-SmoothStep(0,1,InverseLerp(191.99f,192.88f,phase)))+.37f*SmoothStep(0,1,InverseLerp(222.23f,223,phase)));
+  AlignCars(t);
   RideSpeed=(RunPoint(t+.01f,out _)-RunPoint(t-.01f,out _)).magnitude*50;
+  InductionMotion(t);
   if(RideDocked){
    string label=BoardingRide?"BOARD NOW   /   E      "+CeilToInt(192-phase)+" s":InRun?"IN FLIGHT":"RETURN TO MERIDIAN";
    if(dispatch.text!=label)dispatch.text=label;
