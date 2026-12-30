@@ -2,7 +2,7 @@
 
 **Meridian · Windows x64 · 0.4.0**
 
-[Download the Windows installer](https://github.com/genoryn/genoryn_world/releases/latest/download/GenorynWorld-0.4.0-Setup.exe) · [All releases](https://github.com/genoryn/genoryn_world/releases) · [101 screenshots](docs/GALLERY.md) · [Meeting API](docs/MEETINGS-API.md) · [Build guide](docs/DEVELOPER.md) · [Operations](docs/OPERATIONS.md) · [Security](SECURITY.md)
+[Download the Windows installer](https://github.com/genoryn/genoryn_world/releases/latest/download/GenorynWorld-0.4.0-Setup.exe) · [All releases](https://github.com/genoryn/genoryn_world/releases) · [98 screenshots](docs/GALLERY.md) · [Meeting API](docs/MEETINGS-API.md) · [Build guide](docs/DEVELOPER.md) · [Operations](docs/OPERATIONS.md) · [Security](SECURITY.md)
 
 ![Meridian above the network](docs/gallery/Window-17-Wrap.jpg)
 
@@ -20,7 +20,6 @@ Genoryn World turns a window of public [Genoryn](https://genoryn.io/) mining act
 6. Press **R** for terrace directions. On approach, go to the right-hand upper door above the model. It opens at the station. Walk out to see the towers and watch the drones. Return before departure or let the automatic boarding system guide you back.
 7. To play with another account on this PC, start a second launcher instance and register a different username. Use **Y** for text and hold **F** for voice. Test with headphones. The social room runs only while its hosting process is active.
 
-![Passenger controls and network activity](docs/gallery/Session-30-HostControls.jpg)
 
 ## How the city reads the chain
 

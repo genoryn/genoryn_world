@@ -1,4 +1,4 @@
-# Meridian in 101 frames
+# Meridian in 98 frames
 
 [Getting started](../README.md) · [Running a room](OPERATIONS.md) · [Meeting API](MEETINGS-API.md)
 
@@ -8,7 +8,6 @@ The first section uses two local Unity players in 0.4.0. The browser views use d
 
 | View | View |
 | --- | --- |
-| [![29 Live](gallery/Session-29-Live.jpg)](gallery/Session-29-Live.jpg) **29 Live** | [![30 Host Controls](gallery/Session-30-HostControls.jpg)](gallery/Session-30-HostControls.jpg) **30 Host Controls** |
 | [![60 Guest Arrival](gallery/Session-60-GuestArrival.jpg)](gallery/Session-60-GuestArrival.jpg) **60 Guest Arrival** | [![61 Chat](gallery/Session-61-Chat.jpg)](gallery/Session-61-Chat.jpg) **61 Chat** |
 | [![62 Meetings](gallery/Session-62-Meetings.jpg)](gallery/Session-62-Meetings.jpg) **62 Meetings** |  |
 
@@ -16,7 +15,6 @@ The first section uses two local Unity players in 0.4.0. The browser views use d
 
 | View | View |
 | --- | --- |
-| [![control login](gallery/Admin-control-login.jpg)](gallery/Admin-control-login.jpg) **control login** | [![control panel](gallery/Admin-control-panel.jpg)](gallery/Admin-control-panel.jpg) **control panel** |
 
 ## The night route and the panorama
 

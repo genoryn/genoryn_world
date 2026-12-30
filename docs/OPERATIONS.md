@@ -4,7 +4,6 @@
 
 The Windows installer starts a local room. Public operation is disabled in this version's signed channel. Source for an independently deployed service is included. The operator dashboard is a separate tool for a trusted Windows workstation. There is no public admin webpage or embedded secret in the player.
 
-![Command deck using test accounts](gallery/Admin-control-panel.jpg)
 
 ## Announce a meeting
 
@@ -23,12 +22,10 @@ See [the read-only API handbook](MEETINGS-API.md) before configuring a website o
 1. Install Python 3.13, pywin32, argon2-cffi, cryptography, certifi and aiohttp. Use a dedicated Windows account protected with device encryption. Keep the release workstation isolated from untrusted code.
 2. On a new independent deployment only, run `python Tools/provision.py` before building. That creates a separate publisher identity and protected operator material under the current user's LocalAppData. It writes only the public verification key into the source. It cannot grant ownership of another server.
 3. Back up the private workstation and its recovery material securely. The Windows account protects DPAPI data. Copying an encrypted file to a new user is insufficient. A lost signing key requires an independently distributed new trust root.
-4. Run `pythonw Tools/host_access.pyw` in that same account. Use **Reveal for 30 s** for the host password. **Issue next code** displays one unused value and marks the slot issued. Each submitted value can be consumed only once per provisioned store. A code issued and never used is still sensitive. Do not photograph or forward the viewer. The application issues 64 codes. Rotate before exhausting them.
 5. For a private game, select **Board a private local train as Zarazi**. It issues a separate temporary ticket on this Windows account. It confers no role on a different computer.
 
 ## Browser administration
 
-With the source dependencies available, close local game hosts and run **Zarazi Local Control.cmd** before launching players. This opens a private loopback page and hosts the local room on this PC. Use **Zarazi Online Control.cmd** only after provisioning a verified Internet deployment. The online command reads a trusted endpoint descriptor from the private workstation. Neither command should be exposed as a web server on a network interface.
 
 The browser receives a random launch capability through the URL fragment. The script removes it from the address bar. Use the launched tab. Reopen the command if the page was refreshed. The local bridge checks the browser's Host, Origin and launch header. It does not use public cookies or local storage. It retains the upstream session in memory. The remote server checks the actual TCP peer, session and lifetime on each action. A successful login invalidates the previous operator session. The session lasts 15 minutes. Sign out and close the command window when done. Do not use the panel from a shared browser profile.
 
@@ -60,7 +57,6 @@ Use a dedicated Linux host with systemd, Python 3.11 or later, venv, OpenSSL, a 
 5. If live data is needed, provide a trusted local read-only Genoryn node on port 30334. Otherwise the Unity player uses its included archive. No wallet or signing service is required.
 6. Fetch only the public server.crt by verified SSH. Check its SAN and expiry. Generate a signed release channel with the reviewed certificate using `python Tools/manifest.py channel PATH_TO_SERVER_CERT`. The room address is derived from the certificate. Store a JSON copy of the resulting room object, including the verified PEM, in the operator workstation's protected GenorynWorldOperator/room.json. Use it for private preflight. Never trust a certificate fetched from an unauthenticated player.
 7. Test an allowed and a denied operator IP, a normal login, a wrong certificate, voice, chat, bans, re-entry, disconnection and database recovery before enabling distribution. The public tests use disposable loopback fixtures. A public deployment also needs external rate limiting, ongoing updates, monitoring, capacity testing, data retention rules and independent review.
-8. For online game access launch the verified installed launcher with `--zarazi`. Use the protected password and a fresh one-time code. Use a different code for the web panel. An out-of-date build, a closed room or an IP change can prevent admission. Use the provider console to update the single trusted operator.ip when moving networks. Never replace it with a wildcard.
 
 ## Routine maintenance and recovery
 

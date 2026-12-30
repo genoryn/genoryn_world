@@ -8,7 +8,6 @@ All players start aboard a two-deck observation train. The environment uses a re
 
 Run **Start Genoryn World.cmd**. Select **Register**, choose an available player name using 3–16 Latin letters, digits or underscores starting with a letter, and enter a separate passphrase of 15–128 characters. **Generate** creates a 24-character password locally. Save the password before entering. **Remember me** is optional and stores the last player's details encrypted for the current Windows account. Only enable this on a private Windows login. Signing in with the box cleared removes the saved profile. **Create and enter** starts the game. To test two players on one PC, start two different accounts. Accounts belong to this installation under the current Windows login. Do not use a wallet password.
 
-**Host as Zarazi.cmd** opens separate one-time code entry. Only the operator of the provisioned local host has the code viewer. The public game project has no operator codes. Opening this launcher does not confer the role. Each valid code is consumed when it is exchanged for a short-lived ticket. If two players attempt to use one code, only one exchange succeeds. A second login to an already active character is refused. Close the first instance before changing sessions.
 
 The current player is in **Build/0.4.0**. Use the launchers so the correct version starts. The standalone executable without the launcher is an offline archive. It cannot join the authenticated room. Keep the launcher running while playing.
 

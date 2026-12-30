@@ -402,7 +402,9 @@ class Room:
                 if self.state and self.state['live']:
                     self.state['live'] = False
                     self.broadcast(self.state)
-                print('Node offline or updating.', type(e).__name__, flush=True)
+                if not hasattr(self,'last_report') or time.monotonic()-self.last_report>120:
+                    self.last_report=time.monotonic()
+                    print('Node offline or updating.', type(e).__name__, flush=True)
             await asyncio.sleep(2)
 
     async def run(self, bind, port, launch=None, gateway=None):
@@ -429,7 +431,7 @@ class Room:
 def open_game(host,code,ticket='',port=PORT):
     import subprocess
     env=dict({k:v for k,v in os.environ.items() if not k.upper().endswith(("TOKEN","PASSWORD","SECRET","API_KEY"))},GNRWORLD_HOST=host,GNRWORLD_CODE=code,GNRWORLD_TICKET=ticket,GNRWORLD_PORT=str(port))
-    subprocess.Popen([str(EXE)],cwd=EXE.parent,env=env)
+    subprocess.Popen([str(EXE),'-screen-fullscreen','1','-window-mode','borderless'],cwd=EXE.parent,env=env)
 
 
 def private_ip(address):
@@ -441,7 +443,6 @@ def private_ip(address):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--zarazi', action='store_true', help='Open the one-time code dialog')
     p.add_argument('--local-guest', action='store_true', help='Sign into another local player account')
     p.add_argument('--lan', type=private_ip, help='Explicitly share on a trusted private interface')
     p.add_argument('--join', type=private_ip)
@@ -450,13 +451,11 @@ def main():
     if not EXE.exists():
         sys.exit('Build the Unity player first.')
     if opt.join:
-        if opt.zarazi:
-            sys.exit('Administrator codes stay on the host.')
         open_game(opt.join, input('Room code > ').strip(), port=opt.port)
         return
     accounts=Accounts()
     from signin import prompt
-    ticket=prompt(accounts,opt.zarazi)
+    ticket=prompt(accounts)
     if not ticket:
         return
     bind = opt.lan or '127.0.0.1'

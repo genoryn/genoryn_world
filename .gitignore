@@ -37,3 +37,16 @@ site.ip
 *.unitypackage
 *.db*
 **/work/
+
+# No operator workstations or private-launch assets in the passenger checkout.
+*Zarazi*.cmd
+*Operator*.cmd
+/Control/
+/control.py
+/Tools/host_access.pyw
+/Tests/control_panel.py
+**/Meridian.exe
+**/private_room.py
+**/issued-*
+**/verified-hosts
+**/online.channel
