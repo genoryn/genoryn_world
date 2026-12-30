@@ -14,6 +14,27 @@ The scenery follows public data from [Genoryn](https://genoryn.io/). A separate 
 | :--- | :--- | :--- | :--- |
 | **0.4.2** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
 
+## Genoryn World · Aboard Meridian
+
+[**Enter Genoryn World**](https://genoryn.io/world) · [Meeting calendar](https://genoryn.io/world/meetings) · [Official World channel](https://genoryn.io/talks/chat/world) · [Windows x64](https://github.com/genoryn/genoryn_world/releases/latest) · [Source](https://github.com/genoryn/genoryn_world)
+
+[![The Genoryn World website showing Meridian passing the Genesis ring in the rain](docs/world-web/desktop.png)](https://genoryn.io/world)
+
+Ride through a landscape shaped by the Genoryn network. At the model on the lower deck, pick a block and follow its contributors into the skyline. Upstairs, meet other passengers in the studios or watch the city from the Sky Terrace.
+
+<details>
+<summary>Mobile view, public meetings and reminders</summary>
+
+<a href="https://genoryn.io/world"><img src="docs/world-web/mobile.png" width="320" alt="The Genoryn World website on a phone"></a>
+
+The website works on desktop and mobile. The Meridian client runs on Windows x64. Open the [installation guide](https://genoryn.io/world#enter) for the current release, size and SHA-256 checksum. Use a separate passenger account. Never enter wallet credentials, recovery words or mining keys.
+
+Only meetings explicitly shared with the website are eligible for the [calendar](https://genoryn.io/world/meetings). The directory requires separate operator enrollment. When it is unavailable, no schedule is inferred. [Enable reminders in Talks](https://genoryn.io/talks/chat/world#world-reminders) and keep the channel open to see notices for published meetings. Scheduled times are shown in your local time zone. Personal invitations stay on board.
+
+[Field guide](https://github.com/genoryn/genoryn_world/blob/main/docs/FIELD-GUIDE.md) · [Screenshot gallery](https://github.com/genoryn/genoryn_world/blob/main/docs/GALLERY.md) · [Public meeting contract](https://github.com/genoryn/genoryn_world/blob/main/docs/MEETINGS-API.md) · [Security](https://github.com/genoryn/genoryn_world/blob/main/SECURITY.md)
+
+</details>
+
 ## Board the train
 
 1. Open [Releases](https://github.com/genoryn/genoryn_world/releases) and choose **GenorynWorld-0.4.2-Setup.exe** when available. Check the version. The original 0.4.0 preview uses local accounts. The source archives are for developers.
