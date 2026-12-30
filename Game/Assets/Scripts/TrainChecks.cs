@@ -60,12 +60,12 @@ public partial class Genoryn{
    Check(!city.Walk(ref q,q),"chair collision "+i);
   }
   for(int side=-1;side<=1;side+=2)foreach(bool upper in new[]{true,false}){
-   player=new Vector3(0,upper?District.Deck:0,side*(side<0&&!upper?46:41));
+   player=new Vector3(0,upper?District.Deck:0,side*(side<0?46:41));
    float reach=upper?48.4f:52.16f;
    Check(Travel(0,side*reach)&&!Travel(0,side*(reach+.3f)),"rounded observation rail");
    Check(Travel(0,side*46)&&Travel(5.44f,side*46)&&!Travel(6.31f,side*(reach-.35f)),"balcony shoulder");
   }
-  for(int n=172;n<=181;n++){
+  for(int n=172;n<=191;n++){
    var p=District.Chair(n);
    Vector3 dir=Quaternion.Euler(0,District.Facing(n),0)*Vector3.forward;
    player=p-dir*1.12f;eye.transform.rotation=Quaternion.LookRotation(dir);
@@ -83,7 +83,7 @@ public partial class Genoryn{
   }
   eye.transform.rotation=previousRotation;
   player=District.spawn;city.phase=464;sync=false;clockError=0;
-  Debug.Log("walk-test completed");
+  Debug.Log("walk-test completed");if(Env("EXITCHECK")=="1")Application.Quit();
  }
  IEnumerator Approach(float x,float z){
   float distance=Vector2.Distance(new Vector2(player.x,player.z),new Vector2(x,z));

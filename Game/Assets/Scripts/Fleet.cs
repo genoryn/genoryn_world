@@ -2,7 +2,7 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 using static Workshop;
 public sealed partial class District {
- readonly Transform[] scouts=new Transform[14];
+ readonly Transform[] scouts=new Transform[21];
  void Patrol(){
   var master=Drone(outside);
   var b=new Workshop();

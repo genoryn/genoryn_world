@@ -6,10 +6,12 @@ using static Fittings;
 
 public sealed partial class District {
  public const float Deck=4.4f;
- public const int InsideSeats=145,Seats=181;
+ public const int InsideSeats=145,Seats=209;
  static float[] windows={-39,-34,37,42,-38,-30,-22,-8,10,18,26,34,41};
  public static Vector3 Chair(int n){
+  if(IsRide(n))return RideSeat(n);
   if(IsRound(n))return RoundPosition(n);
+  if(IsCinema(n))return CinemaPlace(n);
   if(IsPanorama(n))return OutlookPlace(n).point;
   if(IsMeeting(n)){var (r,j)=Suites.bySeat[n];return r.Place(j);}
   if(IsTerrace(n)){int k=n-146;return new(10.6f+2.4f*(k%4),Deck,-15+(k<4?-8.54f:8.54f));}
@@ -19,13 +21,18 @@ public sealed partial class District {
   int c=(n-1)%10;
   return new((c<5?-1:1)*(1.35f+c%5*1.12f),0,13+(n-1)/10*1.43f);
  }
- public static float Facing(int n)=>IsRound(n)?RoundAngle(n)+180:IsPanorama(n)?OutlookPlace(n).yaw:IsMeeting(n)?(Suites.bySeat[n].index%2==0?0:180):IsTerrace(n)?(n<150?25:155):n>=128?(n%2==0?218:142):n<=100?0:n==101?180:n%2==0?-91:91;
+ public static float Facing(int n)=>IsCinema(n)||IsRide(n)?0:IsRound(n)?RoundAngle(n)+180:IsPanorama(n)?OutlookPlace(n).yaw:IsMeeting(n)?(Suites.bySeat[n].index%2==0?0:180):IsTerrace(n)?(n<150?25:155):n>=128?(n%2==0?218:142):n<=100?0:n==101?180:n%2==0?-91:91;
  public static readonly Vector3 spawn=new(0,0,-26.8f);
  Transform[] panels=new Transform[2];Vector3[] offsets=new Vector3[2];
  public bool Walk(ref Vector3 p,Vector3 before){
   float x=Abs(p.x),z=p.z;bool top=before.y>Deck-.01f;
   if(p.x< -7.15f||!EndClear(x,Abs(z),top))return false;
   if(p.x>7.12f){
+   if(RideDocked){
+    if(!top||phase>=224&&before.x<=7.12f||p.x>22.7f||Abs(z+15)>7.19f)return false;
+    if(Min(before.x,p.x)<8.81f&&Abs(z+15)>1.28f)return false;
+    return Abs(p.x-18.3f)>1.64f||Abs(z+15)>4.19f;
+   }
    if(!top||!Docked||phase>=584&&before.x<=7.12f||p.x>24.9f||z< -25||z> -5)return false;
    if(Min(before.x,p.x)<8.81f&&Abs(z+15)>1.28f)return false;
    return TerraceClear(p);
@@ -51,6 +58,14 @@ public sealed partial class District {
    if(x>5.24f&&Abs(z-30.5f)<1.35f)return false;
   }
   if(!MeetingClear(p,before))return false;
+  if(p.y>4.37f){
+   if(Abs(z-RoundZ)<3.72f){
+    if(x*x+(z-RoundZ)*(z-RoundZ)<2.31f*2.31f)return false;
+    for(int i=182;i<=191;i++)if((p-Chair(i)).sqrMagnitude<.82f*.82f)return false;
+   }
+   if(x<3.17f&&Abs(z-38.95f)<.55f)return false;
+   if(z>33&&z<37)for(int i=192;i<=199;i++)if((p-Chair(i)).sqrMagnitude<.74f*.74f)return false;
+  }
   if(p.y>4&&x>5.34f&&Abs(z)<4.67f)return false;
   if(p.y>4.37f&&x>3.84f)foreach(float z0 in boothWalls)if(Abs(z-z0)<.48f)return false;
   if(z>39&&x>.8f){
@@ -61,7 +76,7 @@ public sealed partial class District {
   }
   if(p.y<1&&z>12&&z<27||x>3.95f){
    for(int n=p.y>2?110:1;n<=Seats;n++){
-    if(IsRound(n)||IsTerrace(n)||IsPanorama(n))continue;
+    if(IsRide(n)||IsRound(n)||IsCinema(n)||IsTerrace(n)||IsPanorama(n))continue;
     var q=Chair(n);if((p-q).sqrMagnitude<(n<=100?.258f:.52f))return false;
     if(n>=102&&n<128&&!IsMeeting(n)&&(p-q-new Vector3(0,0,1.06f)).sqrMagnitude<.392f)return false;
    }
@@ -70,6 +85,7 @@ public sealed partial class District {
  }
  void Doors(){
   float f=SmoothStep(0,1,InverseLerp(510.3f,512,phase))*SmoothStep(0,1,InverseLerp(599,596,phase));
+  f=Max(f,SmoothStep(0,1,InverseLerp(160.3f,162,phase))*SmoothStep(0,1,InverseLerp(239,236,phase)));
   for(int k=0;k<2;k++)if(panels[k])panels[k].localPosition=offsets[k]+Vector3.forward*(k==0?1:-1)*1.56f*f;
  }
  void Interior(){

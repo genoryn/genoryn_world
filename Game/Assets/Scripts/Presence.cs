@@ -136,13 +136,13 @@ public sealed class Visitor {
   float t=(metres-4f)/8f;
   return (1-t)*(1-t)*(1+2*t);
  }
- public void Tick(Vector3 me,bool onAir=false,float mix=1){
+ public void Tick(Vector3 me,bool onAir=false,float mix=1,District city=null){
   float factor=1-Exp(-Time.deltaTime*15);
   if(hall>0){dest=District.Chair(hall);yaw=District.Facing(hall);}
   Vector3 prior=body.position;
   if(hall!=lastSeat){
    transitionSeat=hall>0?hall:lastSeat;
-   damping=Vector3.zero;seatFrom=hall>0?prior:dest;seatYaw=body.eulerAngles.y;settle=Ready?1:0;lastSeat=hall;
+   damping=Vector3.zero;seatFrom=hall>0?prior:District.RowSeat(transitionSeat)?District.Landing(transitionSeat):dest;seatYaw=body.eulerAngles.y;settle=Ready?1:0;lastSeat=hall;
   }
   float lowered=-1;
   if(settle>0){
@@ -167,6 +167,7 @@ public sealed class Visitor {
     if(Weather.Listener)Weather.Listener.Shoe(++strike,body.position,body.right,body.position.x>8,ramp,true);
    }
   }else if(hall>0||settle>0||muted)travelled=0;
+  if(city!=null&&city.InRun&&District.IsRide(hall))body.SetPositionAndRotation(city.PassengerPoint(hall),city.sled.rotation);
   Appear();
   float spoken=!muted&&heard>0&&Time.time-heard<.18f?voicePower:0;
   float range=Vector3.Distance(me,body.position);
@@ -220,7 +221,7 @@ public partial class Genoryn {
    g.alias=p.keeper?"Zarazi Sokani":(p.alias??"Visitor")+"  #"+p.id;
   }
   foreach(var id in new List<int>(guests.Keys)){
-   if(!active.Contains(id)){guests[id].Destroy();guests.Remove(id);left=true;}
+   if(!active.Contains(id)){if(self!=0&&rosterReady)PixelDeparture.Burst(guests[id].body,eye.transform.position);guests[id].Destroy();guests.Remove(id);left=true;}
   }
   if(self!=0&&rosterReady&&(left||joined))storm.PresenceClick(joined);
   rosterReady=self!=0;
@@ -253,13 +254,16 @@ public partial class Genoryn {
     case "agenda":ReceiveAgenda(e);break;
     case "chat":ReadChat(e);break;
     case "slow":ChatRejected(e.detail);Tell(e.detail);break;
-    case "assembly":storm.Welcome();break;
+    case "reel":city.SyncFilm(e.train);break;
+    case "boarded":storm.ServerWelcome();break;
+    case "assembly":if(!storm.ServerArrival)storm.Welcome();break;
     case "correct":
      player=new(e.x,e.y,e.z);walking=Vector3.zero;chair=e.hall;returning=false;
      Debug.Log("Route corrected");break;
     case "welcome":
      if(e.revision!=34){removal="Please restart the room with Meridian "+Application.version+".";room.Dispose();Lock(false);menu=true;return;}
-     self=e.id;keeper=e.keeper;assemblyControl=keeper&&e.canRise;alias=e.alias??"Visitor";rosterReady=false;storm.Greet();
+     self=e.id;keeper=e.keeper;assemblyControl=keeper&&e.canRise;alias=e.alias??"Visitor";rosterReady=false;city.SyncFilm(e.train);
+     if(keeper)storm.ServerWelcome();else storm.Greet();
      player=new(e.x,e.y,e.z);walking=Vector3.zero;
      Debug.Log("Room connected as "+(keeper?"Zarazi":"visitor"));break;
     case "removed":case "full":
@@ -291,8 +295,12 @@ public partial class Genoryn {
      break;
    }
   }
-  if(self!=0&&Time.time-lastPose>.049f){
-   lastPose=Time.time;var p=player;room.Send(new Envelope("pose"){x=p.x,y=p.y,z=p.z,yaw=yaw});
+  if(self!=0&&Time.time-lastPose>(chair>0?2f:.049f)){
+   // Keep the connection alive while seated. Any pose already in flight on
+   // the server's stand tick must agree with the safe exit, not the old click.
+   lastPose=Time.time;
+   var p=District.RowSeat(chair)?District.Landing(chair):District.IsRide(chair)?District.RampExit(chair):player;
+   room.Send(new Envelope("pose"){x=p.x,y=p.y,z=p.z,yaw=yaw});
   }
   float focal=0;int idx=0;Array.Clear(contact,0,8);
   int speakers=0;bool address=false;
@@ -304,7 +312,7 @@ public partial class Genoryn {
   District.MicLight(OnAir||occupied.Contains(101),address||OnAir&&recording);
   voiceMixLevel=Lerp(voiceMixLevel,mix,1-Exp(-Time.deltaTime*(mix<voiceMixLevel?35:5)));
   foreach(var g in guests.Values){
-   g.Tick(Physical,OnAir,voiceMixLevel);var p=g.body.position;
+   g.Tick(city.InRun&&District.IsRide(chair)?city.PassengerPoint(chair):Physical,OnAir,voiceMixLevel,city);var p=g.body.position;
    Vector3 aim=p+Vector3.up*1.59f-eye.transform.position;
    if(Vector3.Dot(eye.transform.forward,aim.normalized)>.915f)focal=Max(focal,1-InverseLerp(1.7f,3f,aim.magnitude));
    if(idx<8)contact[idx++]=new Vector4(p.x,0,p.z,1);

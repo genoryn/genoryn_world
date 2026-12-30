@@ -49,8 +49,8 @@ public partial class Genoryn{
   if(coachPhoto)GUI.DrawTexture(new(0,0,675,247),coachPhoto,ScaleMode.ScaleAndCrop);
   GUI.DrawTexture(new(0,0,675,247),Shade());
   Words("MERIDIAN  /  "+(Physical.y>=4.3f?"DECK  02":"DECK  01"),24,16,300,13,false,signal);
-  Words(city.Docked?"At the terrace":"Sky Terrace",23,48,365,36,true);
-  Words((city.Docked?"Departure  ":"Arrival    ")+Countdown(),25,97,334,17);
+  Words(city.phase<240?"Gravity Run":city.Docked?"At the terrace":"Sky Terrace",23,48,365,36,true);
+  Words((city.phase>=160&&city.phase<192?"Boarding ends  ":city.phase>=192&&city.phase<223?"Ride ends  ":city.Stopped?"Departure  ":"Arrival    ")+Countdown(),25,97,334,17);
   Words(city.Speed.ToString("0.0")+" km/h",24,188,250,26,true);
   GUI.EndGroup();
   Plate(new(32,358,675,121),card);
@@ -74,7 +74,7 @@ public partial class Genoryn{
    Plate(new(x,y,65,28),stroke);Plate(new(x+1,y+1,63,26),card);
    Words(key,x,y+1,65,13,false,signal,true);Words(action,x+75,y,148,15,true);
   }
-  Key(32,0,"WASD","Walk");Key(32,1,"MOUSE","Look around");Key(32,2,"E","Use or sit");Key(32,3,"R","Terrace route");
+  Key(32,0,"WASD","Walk");Key(32,1,"MOUSE","Look around");Key(32,2,"E","Use or sit");Key(32,3,"R","Platform route");
   Key(253,0,"F",OnAir?"All decks":"Hold to talk");Key(253,1,"Y","World chat");Key(253,2,"M",storm.muted?"Enable music":"Mute music");Key(253,3,"1 2 3","Gestures");
   if(OnAir&&assemblyControl)Key(485,0,"G","Hall · All rise");else if(AtLaptop)Key(485,0,"SHIFT E","Laptop website");else Key(485,0,"SHIFT","Walk faster");Key(485,1,"SPACE","Schedule");Key(485,2,"TAB","Voice & crew");Key(485,3,"ESC","Back");
   Plate(new(728,97,532,557),card);

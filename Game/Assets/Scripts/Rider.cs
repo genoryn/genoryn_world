@@ -157,15 +157,18 @@ public sealed class Rider {
   for(int i=0;i<2;i++){
    var l=limbs[i];int side=i==0?-1:1;
    var outer=right*side;
-   float armSwing=side*swing*lead*(.87f+.17f*brisk);
+   float drive=walk*lead;
+   float armSwing=side*Cos(t-.16f)*drive*(.87f+.19f*brisk);
+   float follow=side*Cos(t-.43f)*drive;
+   float elbowLift=Max(0,follow)*(.16f+.13f*brisk);
    float emphasize=speech*(.5f+.5f*Sin(talk+side*1.61f));
-   Vector3 arm=-up+outer*(.165f+.046f*emphasize)+f*(-.109f+.33f*armSwing+.018f*breathe+.17f*emphasize);
-   Vector3 forearm=-up+f*(.262f+.37f*armSwing+.42f*emphasize)-outer*.022f;
+   Vector3 arm=-up+outer*(.165f+.046f*emphasize+.043f*walk)+right*strafe*side*shift*.14f+f*(-.109f+.51f*armSwing+.018f*breathe+.17f*emphasize);
+   Vector3 forearm=-up+f*(.262f+.51f*follow+elbowLift+.42f*emphasize)-outer*.022f;
    arm=Vector3.Lerp(arm,-up+outer*.215f+f*(.286f+.217f*emphasize),sit);
    forearm=Vector3.Lerp(forearm,f-up*(.35f-.69f*emphasize)-outer*(.17f+.24f*emphasize),sit);
    Aim(l.arm,l.elbow,arm,1-signWeight);
    Aim(l.elbow,l.hand,forearm,1-signWeight);
-   var palm=Quaternion.FromToRotation(-up+f*.28f,forearm)*transform.rotation*l.wrist;
+   var palm=Quaternion.AngleAxis(5.5f*side*walk*Sin(t-.6f),right)*Quaternion.FromToRotation(-up+f*.28f,forearm)*transform.rotation*l.wrist;
    l.hand.rotation=Quaternion.Slerp(palm,l.hand.rotation,signWeight);
    float u=Repeat(step+.5f*i,1);
    float swingPhase=Clamp01(2*u-1);

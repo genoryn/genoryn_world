@@ -125,7 +125,7 @@ public sealed partial class District{
  }
  // Common base and crown datum keep architecture from changing the ranking.
  public const float Footing=-78;
- public static float MinerHeight(int shares,int wins)=>124+8.45f*Log(1f+shares+4f*wins);
+ public static float MinerHeight(int shares,int wins)=>131+9.85f*Log(1f+shares+4f*wins);
  static void Beacon(Workshop w,uint seed,bool detail=true){
   int style=(int)(seed%6);
   float yaw=(seed%37)*Tau/37;

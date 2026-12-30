@@ -34,6 +34,11 @@ public sealed partial class District {
     if(n%5==0)r=406+n%4*14;
     Vector3 at=new(Cos(angle)*r,Footing,Sin(angle)*r);
     if(Abs(at.z)<42&&at.x<0)at.z=Sign(at.z)*51;
+    // Keep the whole ride corridor clear, including the two approach curves.
+    for(int j=0;j<40&&NearGravity(at);j++){
+     angle+=.37f;
+     at=new(Cos(angle)*r,Footing,Sin(angle)*r);
+    }
     bases[t.id]=at;crowns[t.id]=at+up*(MinerHeight(t.shares,t.wins)*.973f);
    }
    foreach(var edge in s.edges){

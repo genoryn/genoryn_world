@@ -83,7 +83,7 @@ public sealed partial class District{
  }
  void ObservationChairs(Transform t){
   var model=ClubSeat();var trim=new Workshop();
-  RoundSalon(t,trim,model);
+  RoundSalon(t,trim,model);RoundSalon(t,trim,model,true);ScreeningRoom(t,trim,model);
   for(int i=0;i<16;i++){
    int n=ObservationSeat(i>=8,i%8);
    var (p,angle)=OutlookPlace(n);

@@ -2,6 +2,22 @@
 
 [Getting started](../README.md) · [Running a room](OPERATIONS.md) · [Meeting API](MEETINGS-API.md)
 
+## Gravity Run · Windows 0.4.9
+
+These stills come from the Windows player in offline capture mode. The network layout in a live room varies with public activity.
+
+![A drop through the towers](gallery/049-Run910.jpg)
+
+| ![Loading platform](gallery/049-Platform.jpg) | ![Open carriage](gallery/049-Sled.jpg) |
+| --- | --- |
+| Upper platform | Ten open seats |
+| ![Core transit](gallery/049-Run2010.jpg) | ![Dark horizon](gallery/049-EventHorizon.jpg) |
+| Approach to a miner aperture | Outward view from the train |
+| ![Screening room](gallery/049-Cinema145.jpg) | ![Council](gallery/049-SkyCouncil.jpg) |
+| Projector and screen | Upper conference table |
+| ![Insignia](gallery/049-Pendant.jpg) | ![Departure](gallery/049-Departure.jpg) |
+| Zarazi's pendant | A passenger disconnects |
+
 ## Windows 0.4.7
 
 Unity Windows player captures from an offline test. The audience is a simulated load of 99 listeners and one host.

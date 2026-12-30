@@ -5,20 +5,29 @@ using static Fittings;
 
 public sealed partial class District {
  public const float RoundZ=-41.7f;
- public static bool IsRound(int n)=>n>=172&&n<=181;
+ public static bool IsRound(int n)=>n>=172&&n<=191;
  static readonly Vector3 RoundCentre=new(0,0,RoundZ);
- static float RoundAngle(int n)=>36*(n-172+.5f);
- static Vector3 RoundPosition(int n)=>roundPlaces[n-172];
+ static float RoundAngle(int n)=>36*((n-172)%10+.5f);
+ static Vector3 RoundPosition(int n)=>roundPlaces[(n-172)%10]+up*(n>=182?Deck:0);
  static readonly Vector3[] roundPlaces=RoundLayout();
  static Vector3[] RoundLayout(){
   var q=new Vector3[10];
   for(int i=0;i<10;i++)q[i]=new Vector3(0,0,RoundZ)+Quaternion.Euler(0,RoundAngle(172+i),0)*Vector3.forward*2.69f;
   return q;
  }
- public static float SeatDuration(int n)=>IsRound(n)?1.32f:.74f;
- public static float Lowering(int n,float progress)=>InverseLerp(IsRound(n)?.48f:.08f,1,progress);
+ public static bool RowSeat(int n)=>n>=1&&n<=100||IsCinema(n);
+ public static Vector3 Landing(int n)=>Chair(n)+Vector3.forward*(IsCinema(n)?.89f:.704f);
+ public static float SeatDuration(int n)=>IsRound(n)?1.32f:RowSeat(n)?.99f:.74f;
+ public static float Lowering(int n,float progress)=>InverseLerp(IsRound(n)?.48f:RowSeat(n)?.31f:.08f,1,progress);
  public static Vector3 SeatPath(int n,Vector3 approach,float progress){
   Vector3 seat=Chair(n);
+  if(RowSeat(n)){
+   // Knees extend over the front cushion before the feet step clear.
+   float k=SmoothStep(0,1,InverseLerp(.24f,.89f,progress));
+   float approachK=SmoothStep(0,1,progress/.28f);
+   var entryPoint=Vector3.Lerp(approach,Landing(n),approachK);
+   return Vector3.Lerp(entryPoint,seat,k);
+  }
   if(!IsRound(n))return Vector3.Lerp(approach,seat,SmoothStep(0,1,progress));
   // Walk around the seat back via the gap between two armchairs before sitting.
   Quaternion q=Quaternion.Euler(0,Facing(n),0);
@@ -33,8 +42,8 @@ public sealed partial class District {
   else pos=Vector3.Lerp(gap,Vector3.zero,SmoothStep(0,1,(progress-.54f)/.46f));
   return seat+q*pos;
  }
- void RoundSalon(Transform root,Workshop b,Mesh model){
-  var c=RoundCentre;
+ void RoundSalon(Transform root,Workshop b,Mesh model,bool upper=false){
+  float elevation=upper?Deck:0;var c=RoundCentre+up*elevation;
   // Floating black glass, concentric satin rims and a fluted pedestal.
   b.Disk(c+up*.003f,3.61f,3.6f,.013f,.19f,22,0,96);
   foreach(float r in new[]{3.58f,3.46f,2.04f})b.Ring(c+up*.018f,r,.015f,.009f,.34f,15,r>3.5f?.42f:.11f);
@@ -64,7 +73,7 @@ public sealed partial class District {
    b.Disk(p-up*.023f,.03f,.03f,.046f,.24f,15,1.24f,12);
   }
   for(int i=0;i<10;i++){
-   int n=172+i;var p=Chair(n);
+   int n=(upper?182:172)+i;var p=Chair(n);
    var seat=Part("Salon • "+(i+1),model,skin,root);
    var q=Quaternion.Euler(0,Facing(n),0);
    seat.transform.SetLocalPositionAndRotation(p,q);
@@ -87,8 +96,8 @@ public sealed partial class District {
    b.Ring(pos,r,.066f,.086f,.27f,4);
    b.Ring(pos-up*.046f,r,.049f,.014f,.38f,15,1.19f);
   }
-  b.Box(0,3.46f,-36.47f,4.38f,.478f,.087f,.12f,4);
-  Sign("AFT SALON     /     10",new(0,3.46f,-36.408f),.213f,180,root);
+  b.Box(0,3.46f+elevation,-36.47f,4.38f,.478f,.087f,.12f,4);
+  Sign(upper?"SKY COUNCIL    /    10":"AFT SALON     /     10",new(0,3.46f+elevation,-36.408f),.213f,180,root);
  }
  // Four distinct work tables plus two recording booths. Decorations stay within
  // the existing collision footprints so the usable aisles stay unobstructed.

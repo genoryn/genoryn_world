@@ -2,6 +2,16 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 public sealed partial class Weather {
  AudioSource breeze,brakes,departure,boarding,click,announcement;
+ AudioClip hallGreeting,serverGreeting;
+ public bool ServerArrival=>Announcing&&announcement&&announcement.clip==serverGreeting;
+ public void ServerWelcome(){
+  if(!announcement||!serverGreeting)return;
+  if(boarding)boarding.Stop();
+  arrivalStart=Time.time;
+  announcement.Stop();announcement.clip=serverGreeting;
+  announcement.priority=1;announcement.spatialBlend=0;announcement.volume=1;announcement.Play();
+  Debug.Log("Server arrival announcement");
+ }
  bool greeted;
  float lastClick=-1,lastBraking=-40,lastPull=-40;
  public int Departures{get;private set;}
@@ -43,7 +53,7 @@ public sealed partial class Weather {
    if(loop)a.Play();
    return a;
   }
-  breeze=Cue("Crosswind",true);brakes=Cue("Arrive");departure=Cue("PullAway");announcement=Cue("Assembly");
+  breeze=Cue("Crosswind",true);brakes=Cue("Arrive");departure=Cue("PullAway");announcement=Cue("Assembly");hallGreeting=announcement.clip;serverGreeting=Resources.Load<AudioClip>("Onboard");
   boarding=Cue("Boarding");boarding.priority=6;departure.priority=10;brakes.priority=10;MakeClick();
   announcement.priority=4;
   BuildFootfalls();
@@ -51,7 +61,7 @@ public sealed partial class Weather {
  }
  public void Welcome(float offset=0){
   arrivalStart=Time.time-offset;
-  announcement.volume=.97f;announcement.time=offset;announcement.Play();
+  announcement.clip=hallGreeting;announcement.volume=.97f;announcement.time=offset;announcement.Play();
   Debug.Log("Assembly arrival cue • "+announcement.clip.length+" s");
  }
  void MixFoley(float duck){
@@ -73,12 +83,12 @@ public sealed partial class Weather {
   float elapsed=Repeat(servicePhase-previous,600);
   bool passed(float at)=>previous>=0 && elapsed>0 && elapsed<12 && Repeat(at-previous,600)>0 && Repeat(at-previous,600)<=elapsed+.00001f;
   brakes.volume=.39f*duck;departure.volume=.44f*duck;
-  if(passed(504.65f)&&t-lastBraking>22){
-   lastBraking=t;BrakeCount++;brakes.time=Clamp(servicePhase-504.65f,0,5.35f);brakes.Play();
+  if((passed(504.65f)||passed(154.65f))&&t-lastBraking>22){
+   lastBraking=t;BrakeCount++;brakes.time=Clamp(servicePhase-(servicePhase<240?154.65f:504.65f),0,5.35f);brakes.Play();
    Debug.Log("Service brake • final approach");
   }
-  if(brakes.isPlaying)brakes.pitch=servicePhase<510?Clamp(pace,.72f,1.28f):1;
-  if(passed(0)&&t-lastPull>22){
+  if(brakes.isPlaying)brakes.pitch=servicePhase<160||servicePhase>=240&&servicePhase<510?Clamp(pace,.72f,1.28f):1;
+  if((passed(0)||passed(240))&&t-lastPull>22){
    lastPull=t;Departures++;departure.time=0;departure.Play();
    Debug.Log("Train departure • relay and traction");
   }

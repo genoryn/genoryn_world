@@ -39,7 +39,7 @@ public sealed partial class District {
   return null;
  }
  public static bool IsMeeting(int n)=>n>=110&&n<=Seats&&Suites.bySeat[n].room!=null;
- public static string SeatLabel(int n)=>IsRound(n)?"Round table   /   "+(n-171).ToString("00"):IsPanorama(n)?PanoramaLabel(n):IsMeeting(n)?Suites.bySeat[n].room.title:IsTerrace(n)?"Terrace":n>101?"Lounge":n.ToString("000");
+ public static string SeatLabel(int n)=>IsRide(n)?"Gravity Run   /   "+(n-199).ToString("00"):IsCinema(n)?"Screening room   /   "+(n-191).ToString("00"):n>=182&&n<=191?"Sky council   /   "+(n-181).ToString("00"):IsRound(n)?"Round table   /   "+(n-171).ToString("00"):IsPanorama(n)?PanoramaLabel(n):IsMeeting(n)?Suites.bySeat[n].room.title:IsTerrace(n)?"Terrace":n>101?"Lounge":n.ToString("000");
  static bool MeetingClear(Vector3 p,Vector3 before){
   if(p.y<4.36f)return true;
   foreach(var r in Suites.all){

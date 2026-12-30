@@ -4,7 +4,7 @@
 <p align="center"><strong>MERIDIAN &nbsp; / &nbsp; 01</strong> &nbsp; · &nbsp; A night train through the Genoryn network</p>
 <p align="center"><a href="https://github.com/genoryn/genoryn_world/releases/latest"><strong>Windows download</strong></a> &nbsp; · &nbsp; <a href="docs/FIELD-GUIDE.md">First journey</a> &nbsp; · &nbsp; <a href="docs/GALLERY.md">Gallery</a> &nbsp; · &nbsp; <a href="docs/DEVELOPER.md">Build</a> &nbsp; · &nbsp; <a href="SECURITY.md">Security</a></p>
 
-![Moonlight over the Highline terrace](docs/gallery/046-Storm.png)
+![Gravity Run over the mining district](docs/gallery/049-Run910.jpg)
 
 You board a two-level train above the clouds. At the center of the lower deck is a model of the landscape outside. Step up to the table, choose a block, and watch the miners who contributed to it light up. A tower in the model corresponds to a tower you can see through the glass.
 
@@ -12,7 +12,19 @@ The scenery follows public data from [Genoryn](https://genoryn.io/). A separate 
 
 | Build | Platform | Network view | Social features |
 | :--- | :--- | :--- | :--- |
-| **0.4.8** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
+| **0.4.9** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
+
+## Gravity Run
+
+On the upper deck, follow **R** to the platform door above the network model. Watch the countdown for Gravity Run. Once the doors open you have 30 seconds to board. Walk alongside the open car and press **E** beside an empty seat. There are five rows of two. Walk around the end of the car for the far side.
+
+| ![The platform and boarding arrows](docs/gallery/049-Platform.jpg) | ![The second miner opening](docs/gallery/049-Run2010.jpg) |
+| --- | --- |
+| **Launch** · An illuminated path leads out to the car. | **Descent** · Two passages take you through the mining structures. |
+| ![Round table upstairs](docs/gallery/049-SkyCouncil.jpg) | ![Cinema on the upper deck](docs/gallery/049-Cinema145.jpg) |
+| **Sky Council** · Ten chairs in the rear observation lounge upstairs. | **Screening room** · Eight seats at the front. Press **V** while seated for local sound. |
+
+If you prefer to avoid fast motion, stay on the platform and watch. Press **E** to step off before the bars lock. The ride runs for 30 seconds and returns to the same station. The server admits **100 players total**, including those riding. See the [field guide](docs/FIELD-GUIDE.md) for timings and film controls.
 
 ## Sound check
 
@@ -132,7 +144,7 @@ Press **Tab** for passengers and voice controls. Hold **F** to talk and release 
 | **Enter**, **Numpad Enter** or **Send** | Submit chat | **Esc** | Cancel chat or toggle menu |
 | **1 · 2 · 3** | Wave, thank or agree | **M** | Toggle music |
 | **Wheel · ← · →** | Browse history or schedule | **Home · End** | Oldest or latest block |
-| **R** | Show terrace guidance | **Mouse click** | Select a menu action |
+| **R** | Show platform guidance | **Mouse click** | Select a menu action |
 
 ## Inside the project
 

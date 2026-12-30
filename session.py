@@ -21,7 +21,7 @@ import carriage
 from identity import Accounts
 
 ROOT = Path(__file__).resolve().parent
-EXE = ROOT / 'Build/0.4.8/GenorynWorld.exe'
+EXE = ROOT / 'Build/0.4.9/GenorynWorld.exe'
 PORT = 47318
 RADIUS = 12.0
 CAPACITY = 100
@@ -42,6 +42,9 @@ def suite(x,y,z):
     return None
 
 def seat_location(number):
+    if number in carriage.COASTER:return carriage.COASTER[number]
+    if number in carriage.SKY_ROUND:return carriage.SKY_ROUND[number]
+    if number in carriage.CINEMA:return carriage.CINEMA[number]
     if number in carriage.ROUND:return carriage.ROUND[number]
     if number in carriage.PANORAMA:return carriage.PANORAMA[number]
     if number in MEETINGS:return MEETINGS[number]
@@ -195,7 +198,7 @@ class Guest:
         return (self is not sender and self.placed and sender.placed and
                 sender.ident not in self.muted and
                 (sender.announcing or (self.announcing and sender.in_assembly) or
-                 (abs(self.y-sender.y)<3.5 and
+                 ((self.hall in carriage.COASTER)==(sender.hall in carriage.COASTER) and abs(self.y-sender.y)<3.5 and
                  suite(self.x,self.y,self.z)==suite(sender.x,sender.y,sender.z) and
                  (self.x-sender.x)**2+(self.z-sender.z)**2+(self.y-sender.y)**2<RADIUS**2)))
 
@@ -210,6 +213,8 @@ class Room:
         self.counter = 0
         self.arrival=-100.
         self.last_rise=-100.
+        self.reel_start=time.monotonic()
+        self.last_reel=-100.
         self.state = None
         self.last_active = time.monotonic()
         # First run catches the final approach. All players share this service.
@@ -226,14 +231,16 @@ class Room:
         while elapsed>0:
             step=min(.25,elapsed)
             self.traction+=(self.target-self.traction)*(-math.expm1(-step/3.5))
-            if self.progress<TRAVEL:
-                driving=min(step,(TRAVEL-self.progress)/self.traction)
-                self.progress=min(TRAVEL,self.progress+driving*self.traction)
-                step_left=step-driving
-            else:step_left=step
-            self.progress+=step_left
-            if self.progress>=PERIOD:
-                self.progress=(self.progress-PERIOD)*self.traction
+            left=step
+            while left>1e-9:
+                boundary=160. if self.progress<160 else 240. if self.progress<240 else TRAVEL if self.progress<TRAVEL else PERIOD
+                rate=1. if boundary in (240.,PERIOD) else self.traction
+                remaining=(boundary-self.progress)/rate
+                if remaining>left:
+                    self.progress+=left*rate
+                    break
+                left-=remaining
+                self.progress=0. if boundary==PERIOD else boundary
             elapsed-=step
         self.last_tick=max(self.last_tick,now)
         return self.progress
@@ -252,7 +259,10 @@ class Room:
                 g.stand()
                 g.send(encode(dict(kind='result',hall=0,detail='Return to the carriage')))
 
-            if g.x>7.13 and not 512<phase<596:
+            if g.hall in carriage.COASTER and not 162<phase<223:
+                g.stand()
+                g.send(encode(dict(kind='result',hall=0,detail='Gravity Run  /  Return to the train')))
+            if g.x>7.13 and not (512<phase<596 or 162<phase<236):
                 g.stand()
                 g.x,g.y,g.z=6.68,4.4,-15.
                 g.correct(time.monotonic(),True)
@@ -270,7 +280,7 @@ class Room:
         cost=math.hypot(g.x-point[0],g.z-point[2])
         if cost>g.credit:return g.correct(now)
         phase=self.clock(now) if max(g.x,point[0])>7.12 else 0.
-        if phase>=584 and g.x<=7.12<point[0]:return g.correct(now)
+        if (phase>=584 or 224<=phase<236) and g.x<=7.12<point[0]:return g.correct(now)
         at=carriage.move((g.x,g.y,g.z),point,phase,WALK_CELLS)
         if at is None:return g.correct(now)
         g.x,g.y,g.z=at
@@ -343,17 +353,27 @@ class Room:
                 g.gestured=now
             return
         if msg['kind']=='leave':
+            if g.hall in carriage.COASTER and 192<=self.clock(now)<223:return reply('Restraints locked until arrival')
             g.stand()
             return reply('Released')
         if g.hall:return reply('Stand first')
         n=int(msg.get('seat',0))
+        if n in carriage.COASTER:
+            phase=self.clock(now)
+            if not 162<phase<192:return reply('Gravity Run boarding closed')
+            if abs(g.z+15)>5 or (g.x<18.3)!=(n%2==0):return reply('Board from the side aisle')
         if n==HOST_SEAT and not g.keeper:return reply('Reserved for Zarazi Sokani')
         if 146<=n<=153 and not 512<=self.clock(now)<584:return reply('Terrace closed')
         pos=seat_location(n)
         if n in MEETINGS and suite(g.x,g.y,g.z)!=suite(*pos):return reply('Enter the meeting room')
         if pos is None or math.dist((g.x,g.y,g.z),pos)>2.15:return reply('Move closer to the chair')
         if any(other.hall==n for other in self.clients.values()):return reply('Seat taken')
-        g.standing=(g.x,g.y,g.z)
+        # Store a per-seat front landing, never the possibly rearward click position.
+        if 1<=n<=100 or n in carriage.CINEMA:
+            g.standing=(pos[0],pos[1],pos[2]+(.704 if n<=100 else .89))
+        elif n in carriage.COASTER:
+            g.standing=(18.30+(-1.94 if n%2==0 else 1.94),4.4,pos[2])
+        else:g.standing=(g.x,g.y,g.z)
         g.hall=n
         g.x,g.y,g.z=pos
         reply('Seat confirmed')
@@ -387,6 +407,12 @@ class Room:
         g.meter=now
         g.tokens-=1 if kind in ('pose','voice') else 6
         if g.tokens<0:raise ValueError('Rate limit')
+        if kind=='project':
+            if not g.keeper or g.hall not in carriage.CINEMA or now-self.last_reel<4:return
+            self.last_reel=now
+            self.reel_start=now-(120 if (now-self.reel_start)%180<120 else 0)
+            self.broadcast(dict(kind='reel',train=int(now-self.reel_start)))
+            return
         if kind in ('kick','block','unblock','blocked'):
             return self.moderate(g,msg)
         if kind in ('sign','leave','sit','rise'):
@@ -436,7 +462,7 @@ class Room:
             if not isinstance(hello,dict) or hello['kind'] != 'join' or not secrets.compare_digest(self.code, hello['code']):
                 return
             if hello.get("revision")!=34:
-                writer.write(encode(dict(kind='removed',detail='Update to Meridian 0.4.8')))
+                writer.write(encode(dict(kind='removed',detail='Update to Meridian 0.4.9')))
                 return
             if len(self.clients) >= CAPACITY:
                 writer.write(encode(dict(kind='full')))
@@ -478,7 +504,12 @@ class Room:
             guest.alias=alias
             guest.lan_source=source
             self.clients[guest.ident] = guest
-            guest.send(encode(dict(kind='welcome', id=guest.ident, keeper=keeper,canRise=bool(keeper),alias=guest.alias,revision=34,x=guest.x,y=guest.y,z=guest.z)))
+            guest.send(encode(dict(kind='welcome', id=guest.ident, keeper=keeper,canRise=bool(keeper),alias=guest.alias,revision=34,x=guest.x,y=guest.y,z=guest.z,
+                                   train=int((time.monotonic()-self.reel_start)%180))))
+            if keeper:
+                arrival=encode(dict(kind='boarded',id=guest.ident))
+                for listener in self.clients.values():
+                    if listener is not guest:listener.send(arrival)
             if self.console:self.console.meetings.send(guest,join=True)
             if self.state:
                 guest.send(encode(self.state))

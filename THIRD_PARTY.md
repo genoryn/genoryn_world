@@ -1,5 +1,7 @@
 # Artwork, tools and runtime notices
 
+The two Genoryn films in StreamingAssets and gallery captures are project media outside the MIT code license. GravityRun and Squall are original generated sound effects. Onboard uses the project’s announcement recording.
+
 The original project code is released under the [MIT license](LICENSE). The official Meridian train is a Unity build. This source tree deliberately excludes Asset Store source packages, raw commercial models, textures, recorded music and animation clips from those packages. An installer embeds the required content inside the game. Do not extract it for redistribution. Screenshots illustrate play and stay outside the code license.
 
 * [Unity Asset Store terms](https://unity.com/legal/as-terms) govern the licensed assets. Each developer needs the appropriate licenses for their build. Check each package for additional or restricted terms. [StageLibrary.py](Tools/StageLibrary.py) lists the exact inputs, including Dublin Chair, Sci-fi Chair, Sci-Fi Construction Kit, Sci Fi Doors, Human Basic Motions, the American Sign Language animations, Cyber Box, the laptop and office props, Shapes FlowPath and the Cyberpunk Sci-Fi Vol. 1 music library. No purchase receipts or private Unity cache are included.

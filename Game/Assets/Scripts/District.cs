@@ -16,11 +16,13 @@ public sealed partial class District {
  static readonly Vector3 up=Vector3.up;
  const float Tau=PI*2, radius=330;
  public static float Travel(float seconds){
-  float u=Clamp(seconds,0,510);
-  // Integral of a smoothstep speed ramp. Zero acceleration at both ends
-  // of the braking and departure curves, with the original stopping mark.
-  float Ramp(float t){float f=t/26;return 26*f*f*f*(1-.5f*f);}
-  return Cruise*(u<26?Ramp(u):u>484?484-Ramp(510-u):u-13);
+  float Leg(float t,float duration,float length){
+   const float ramp=20;
+   float End(float dt){float f=dt/ramp;return ramp*f*f*f*(1-.5f*f);}
+   t=Clamp(t,0,duration);
+   return length*(t<ramp?End(t):t>duration-ramp?duration-ramp-End(duration-t):t-ramp*.5f)/(duration-ramp);
+  }
+  return seconds<160?Leg(seconds,160,GravityStop):GravityStop+Leg(seconds-240,270,4*Lap-GravityStop);
  }
  public Transform outside;Transform rails;
  static Transform Create()=>Node("Krypton • moving scenery").transform;
@@ -63,7 +65,7 @@ public sealed partial class District {
   miniDrone=Drone(null);
   miniDrone.localScale=Vector3.one*.061f;miniDrone.gameObject.SetActive(false);
   FlowTrack();station=Node("Highline",outside).transform;station.localPosition=new(-radius,58,0);
-  Balcony(station);Patrol();
+  Balcony(station);Patrol();Airlanes();GravityWorks();
   var bead=new Workshop();bead.Disk(new(0,-.32f,0),.61f,.61f,.64f,.21f,9,2.4f,8);
   var mesh=bead.Make("pulse");
   for(int i=0;i<signals.Length;i++)signals[i]=Part("Signals",mesh,skin,outside).transform;
@@ -235,9 +237,9 @@ public sealed partial class District {
  }
  int lastTenth=-1;
  public void Animate(){
-  float u=Clamp(phase,0,510),ramp=26;
+  float u=Clamp(phase,0,510);
   float distance=Travel(u);
-  velocity=pace*SmoothStep(0,1,Min(u,510-u)/ramp);
+  velocity=pace*(u<160?GravityStop/140*SmoothStep(0,1,Min(u,160-u)/20):(4*Lap-GravityStop)/250*SmoothStep(0,1,Min(u-240,510-u)/20))/Cruise;
   int tenth=RoundToInt(Speed*10);
   if(current!=null&&(tenth!=lastTenth||Time.frameCount%20==0)){
    lastTenth=tenth;
@@ -250,7 +252,7 @@ public sealed partial class District {
   UpdateSkylines();
   Doors();
   Shader.SetGlobalFloat("_AtStop",phase>=510?1:0);
-  Fly();DriveLifts();SettleLamps(distance);
+  Fly();Drift();RollerMotion();DriveLifts();SettleLamps(distance);
   for(int i=0;i<signals.Length;i++){
    signals[i].gameObject.SetActive(i<paths.Count);
    if(i<paths.Count){var p=paths[i];signals[i].localPosition=Point(p.a,p.b,Repeat(Time.time*.09f+i*.246f,1),p.sag);}

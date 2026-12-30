@@ -78,6 +78,24 @@ Open **Space**. Read the local date and UTC offset first. The clock in each card
 | Community and Operations | Continue farther toward the forward observation area |
 | Sky Terrace | Follow **R** to the upper door at the station |
 
+### Gravity Run · Upper platform
+
+The train visits two different stops. Press **R** for the door on the right above the network model. The timetable follows network speed between stations. The duration of the ride stays fixed.
+
+| Time after train stops | What to do |
+| --- | --- |
+| 0–2 s | Wait for the door to open. |
+| 2–32 s | Approach the left or right aisle and press **E** to board or leave. The server reserves the first valid request for each seat. |
+| 32–33 s | Restraints close. Once locked you stay seated until the car returns. |
+| 33–63 s | Look around with the mouse. The track climbs to 171 m above the local datum and dives to −52 m. Wind and camera angle follow the car. |
+| 63–80 s | Step onto the platform. Automatic guidance brings you back aboard before departure. |
+
+**Motion notice.** This optional sequence includes steep drops, banked turns, rapid acceleration, lightning and thunder. You can watch it from the train instead. A missed ride means waiting for the next circuit.
+
+### Sky Council and screening room
+
+On the upper deck walk toward the rear for the second ten-seat table. At the opposite end, use **E** at one of eight seats. The projector alternates between *The Next Block* and *Meridian*. **V** changes your local film audio. A seated host can press **P** to advance the shared programme. The room sends timing information. Each computer plays its installed videos, with no remote video URLs, file uploads or desktop sharing.
+
 ### 05 · The sky terrace
 
 ![Sheltered viewing platform](gallery/Tour-22-Canopy.jpg)

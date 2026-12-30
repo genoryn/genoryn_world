@@ -93,6 +93,7 @@ public sealed partial class Weather:MonoBehaviour{
  Transform bolt;
  public float flashAt=14,lastThunder=-100,oldSpeed;
 
+ AudioClip squall;float closeAt=64;bool heavyStrike;
  Vector3 flashDirection=Vector3.right;
  public void Strike(float side=1,float depth=0){
   if(bolt){Destroy(bolt.GetComponent<MeshFilter>().sharedMesh);Destroy(bolt.gameObject);}
@@ -107,8 +108,11 @@ public sealed partial class Weather:MonoBehaviour{
     Fork(mid,mid+new Vector3(R()*43,-11-11*R(),R()*61),w*.47f,depthLeft-2,false);
   }
   Fork(new(-23,128,21),new(12,-45,-17),.21f,7,true);
+  if(!squall)squall=Resources.Load<AudioClip>("Squall");
+  heavyStrike=!stormFrame&&Time.time>=closeAt;
+  if(heavyStrike)closeAt=Time.time+Random.Range(76,144);
   bolt=t.Build("Sheet lightning").transform;
-  bolt.position=new(side*184,0,depth);
+  bolt.position=new(side*(heavyStrike?112:184),0,depth);
   flashDirection=(bolt.position+Vector3.up*56).normalized;
  }
  AudioSource RoofRain(){
@@ -158,7 +162,7 @@ public sealed partial class Weather:MonoBehaviour{
   float inside=1-SmoothStep(0,1,InverseLerp(7.38f,9.25f,transform.position.x));
   cover=Lerp(cover,sheltered?1:inside,1-Exp(-Time.deltaTime*5));
   canopy=Lerp(canopy,sheltered?0:UnderRoof(transform.position),1-Exp(-Time.deltaTime*6));
-  float target=Announcing?.28f:talking?.30f:boarding.isPlaying?.51f:1;
+  float target=ServerArrival?.105f:Announcing?.28f:talking?.30f:boarding.isPlaying?.51f:1;
   ambienceLevel=Lerp(ambienceLevel,target,1-Exp(-Time.deltaTime*(target<ambienceLevel?28:4)));
   float duck=ambienceLevel;
   MixFoley(duck);DryTraces();
@@ -174,10 +178,15 @@ public sealed partial class Weather:MonoBehaviour{
   if(d>=0&&d<.22f&&!bolt){if(stormFrame)Strike(1,-97);else Strike(Random.value<.62f?1:-1,Random.Range(-136f,136f));}
   Shader.SetGlobalVector("_FlashDir",Shader.GetGlobalMatrix("_ToCity").MultiplyVector(flashDirection));
   if(bolt&&(d>=.22f||d<0)){Destroy(bolt.GetComponent<MeshFilter>().sharedMesh);Destroy(bolt.gameObject);bolt=null;}
-  if(d>.78f&&lastThunder<flashAt){sound.volume=(talking?.13f:.36f)*Lerp(1,.51f,cover)*(1-.29f*canopy);sound.Play();lastThunder=Time.time;}
-  if(d>2)flashAt=Time.time+Random.Range(16f,43f)/Max(.74f,burst);
+  if(d>(heavyStrike?.39f:.78f)&&lastThunder<flashAt){
+   bool near=heavyStrike&&squall;
+   sound.volume=(talking||Announcing?.115f:near?.69f:.32f)*Lerp(1,near?.69f:.51f,cover)*(1-.29f*canopy);
+   if(near)sound.PlayOneShot(squall);else sound.Play();
+   lastThunder=Time.time;
+  }
+  if(d>2)flashAt=Time.time+Random.Range(8f,21f)/Max(.74f,burst);
   float flash=d<0?0:Exp(-d*8)+.39f*Exp(-Abs(d-.275f)*13);
-  Shader.SetGlobalFloat("_Lightning",flash*.36f);
+  Shader.SetGlobalFloat("_Lightning",flash*(heavyStrike?.52f:.36f));
  }
  Camera mirror;
  RenderTexture reflection;

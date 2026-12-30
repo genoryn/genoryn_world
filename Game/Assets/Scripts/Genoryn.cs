@@ -49,6 +49,7 @@ public partial class Genoryn:MonoBehaviour {
   startup=Time.time;city.Animate();ready=true;
   if(intro)StartCoroutine(RevealTrain());
   if(Env("PERF")!=""&&Env("HOST")==""){benchmark=true;Application.runInBackground=true;StartCoroutine(RideBench());}
+  else if(review&&Env("ORBIT")=="1"&&Env("HOST")=="")StartCoroutine(OrbitReview());
   else if(review&&Env("STUDIO")=="1")StartCoroutine(StudioTest());
   else if(review)StartCoroutine(Env("SALON")=="1"?SalonReview():Env("OUTLOOK")=="2"?WindowReview():Env("OUTLOOK")=="1"?Outlook():Env("CAST")=="1"?Portraits():Env("LOAD")=="1"?LoadTrial():Env("FILM").Length!=0?Film():Survey());
   else{
@@ -78,7 +79,7 @@ public partial class Genoryn:MonoBehaviour {
   if(!focused){CancelPreview();PauseMic();CloseChat();}
   else if(eye&&!menu&&!writing)Lock(true);
  }
- void OnDestroy(){CloseMirrors();NetworkStop();Lock(false);}
+ void OnDestroy(){city.DisposeFilm();CloseMirrors();NetworkStop();Lock(false);}
  float Near(Vector3 q)=>Vector3.Distance(q,player);
  bool AtTable=>player.y<1&&Near(District.console)<5.77f;
  void Update(){
@@ -141,8 +142,8 @@ public partial class Genoryn:MonoBehaviour {
   position+=Quaternion.Euler(0,yaw,0)*Vector3.right*(.015f*stride*Sin(walk));
   position=Suspension(position,seatAmount,Min(.05f,Time.deltaTime));
   eye.transform.SetPositionAndRotation(position,Quaternion.Euler(pitch+foreTilt,yaw,inertialRoll+.16f*city.velocity*Sin(Time.time*1.17f)));
-  storm.Inspecting=exploring;
-  NetworkUpdate();
+  RideView();storm.Inspecting=exploring;
+  NetworkUpdate();city.UpdateFilm(Physical,storm.Announcing||storm.talking);
  }
  int seatFocus;
  void Move(Vector3 v){
@@ -203,11 +204,11 @@ public partial class Genoryn:MonoBehaviour {
    PassengerDeck(w,h,status);return;
   }
   TransitHUD(w,h);SocialHUD(w,h);ChatHUD(w,h);
-  if(storm.Announcing&&!menu){
+  if(storm.Announcing&&(!menu||storm.ServerArrival)){
    float f=storm.Ceremony;
    Plate(new(w*.5f-216,83,432,50),new Color(.049f,.018f,.024f,.91f*f));
    Plate(new(w*.5f-216,83,3,50),new Color(1,.1f,.074f,f));
-   Label("Zarazi Sokani has entered the assembly hall.",new(w*.5f-197,93,410,30),17,true,false,new Color(1,.88f,.85f,f));
+   Label(storm.ServerArrival?"Zarazi Sokani has joined the server.":"Zarazi Sokani has entered the assembly hall.",new(w*.5f-197,93,410,30),17,true,false,new Color(1,.88f,.85f,f));
   }
  }
  IEnumerator View(string name,Vector3 from,Vector3 to,float fov=60){

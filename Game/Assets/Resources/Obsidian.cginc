@@ -168,6 +168,28 @@ float3 stormSky(float3 d,float mip){
   sky+=float3(.197,.288,.379)*(halo+.38*rim)*smoothstep(.72,.85,facing);
   sky+=float3(.81,.925,1.)*disc*(.12+2.78*reveal)*(.59+.78*rock);
  }
+ // The outward sky is clear of the mining core. Trace the disc in a
+ // tangent plane so sky, wet floors and windows use the same angular radius.
+ float3 originBH=townPoint(float3(0.,0.,0.));
+ float3 poleBH=normalize(float3(originBH.x,0.,originBH.z)+float3(.0001,0.,0.));
+ float3 hole=normalize(poleBH+float3(0.,.186,0.));
+ if(dot(d,hole)>.91){
+  float3 across=normalize(cross(float3(0,1,0),hole));
+  float2 xy=float2(dot(d,across),dot(d,cross(hole,across)))/.063;
+  xy=mul(float2x2(.984,-.178,.178,.984),xy);
+  float rr=length(xy);
+  float field=1.-smoothstep(3.3,5.6,rr);
+  float arc=length(xy*float2(1.,1.1))-.99;
+  float lens=exp(-abs(arc)*28.)+.21*exp(-abs(arc)*6.);
+  float discY=xy.y-.14/(.19+xy.x*xy.x);
+  float discR=length(float2(xy.x,discY*6.3));
+  float stripe=noiseG(float2(discR*39.-_Time.y*.84,xy.x*1.6+_Time.y*.36));
+  float band=(.16+stripe*stripe)*exp(-abs(discY)*7.)*smoothstep(.67,1.13,discR);
+  float beams=exp(-abs(discY)*53.)*.65;
+  float glow=field*(lens*(.47+.46*veil)+band+beams+.074*exp(-abs(arc)*1.94));
+  float shadow=smoothstep(-.075,.015,arc);
+  sky=sky*lerp(.008,1.,shadow)+float3(1.,.68,.39)*glow*shadow*(1.26-.47*depth)*saturate(.86-.085*xy.x);
+ }
  return sky;
 }
 float3 sky(float3 ray){

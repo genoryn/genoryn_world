@@ -87,6 +87,14 @@ Shader "Meridian/Wayfarer" {
      c=lum*(.63*light+.26)*(.19+.63*l)*grain*(.62+.38*root)+.029*pow(spec,9.);
      c+=float3(.82,.88,1.)*.041*pow(saturate(1.-abs(refl.y-.19)*1.45),7.)*root;
     }
+    // The raised letter, enamel and the two fine concentric rings share this rest-space disk.
+    float coin=length(p.xy-float2(0,1.172));
+    if(coin<.061 && p.z>.23 && p.z<.269){
+     float pulse=.87+.13*sin(_Time.y*2.42);
+     float glyph=smoothstep(.248,.252,p.z);
+     float rimBand=1-smoothstep(.001,.004,abs(coin-.047));
+     c+=pulse*(float3(.46,1.,.81)*(glyph*2.91+rimBand*1.61)+float3(.012,.074,.057));
+    }
     c+=_DressingLight*(.26*c+.032*rim+.017*pow(saturate(n.y+.55),2.)+float3(.085,.097,.105)*pow(saturate(dot(n,normalize(v+float3(.74,.49,0)))),8.));
     return float4(c*occlusion,1);
    }

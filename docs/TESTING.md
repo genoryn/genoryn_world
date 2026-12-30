@@ -2,6 +2,12 @@
 
 [Field guide](FIELD-GUIDE.md) · [Source setup](DEVELOPER.md) · [Network policy](OPERATIONS.md)
 
+## Gravity Run in 0.4.9
+
+Run `python Tests/attractions.py` to check both boarding aisles, occupied seats, lock timing, server exit positions, hash-rate independence and film control. Run `python Tests/crowd.py` separately for the room limit. The room test uses loopback clients.
+
+For the offline Unity proof, set `GNRWORLD_CAPTURE` to an empty absolute output directory and `GNRWORLD_ORBIT` to `1` in a process with no room host. Run the Windows player directly. Inspect the log for the peak speed and zero failures, then review the station, track, projection, pendant and departure frames. Clear these test variables before interactive play.
+
 ## Audio and chat in 0.4.8
 
 On Windows, run `pwsh -NoProfile -File Tests/talk.ps1` to check input gain, PCM clipping, slow input startup, cancellation and repeated presses without a microphone. To test the Unity menu with a local room, use a dedicated player.
@@ -66,7 +72,7 @@ To replay the timing test on a built development player, use PowerShell from the
 ```powershell
 $env:GNRWORLD_PERF = "1"
 try {
-    Start-Process -FilePath ".\Build\0.4.8\GenorynWorld.exe" -ArgumentList "-screen-fullscreen 0 -screen-width 1600 -screen-height 900" -Wait
+    Start-Process -FilePath ".\Build\0.4.9\GenorynWorld.exe" -ArgumentList "-screen-fullscreen 0 -screen-width 1600 -screen-height 900" -Wait
 } finally {
     Remove-Item Env:GNRWORLD_PERF
 }
@@ -111,7 +117,7 @@ $env:GNRWORLD_PERF = '3'
 $env:GNRWORLD_FULLHALL = '1'
 $env:GNRWORLD_TIER = '3'
 $log = Join-Path $PWD 'work/graphics.log'
-Start-Process -FilePath '.\Build\0.4.8\GenorynWorld.exe' -ArgumentList @('-force-d3d11','-screen-fullscreen','0','-screen-width','1920','-screen-height','1080','-logFile',$log) -WindowStyle Hidden -Wait
+Start-Process -FilePath '.\Build\0.4.9\GenorynWorld.exe' -ArgumentList @('-force-d3d11','-screen-fullscreen','0','-screen-width','1920','-screen-height','1080','-logFile',$log) -WindowStyle Hidden -Wait
 Select-String -Path $log -Pattern 'STUDIO route|FAIL|Exception|Rendering stopped'
 ```
 

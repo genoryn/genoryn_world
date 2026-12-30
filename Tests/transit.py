@@ -34,8 +34,8 @@ class Transit(unittest.TestCase):
         for p in (0,46,509.5,510,599,600,662,1260):
             self.assertAlmostEqual(self.room.clock(self.room.departure+p),p%600)
             self.assertEqual(self.people[0].hall,101)
-        self.assertEqual(len({s.seat_location(i) for i in range(1,182)}),181)
-        self.assertFalse(s.seat_location(182))
+        self.assertEqual(len({s.seat_location(i) for i in range(1,210)}),209)
+        self.assertFalse(s.seat_location(210))
 
     def test_round_table(self):
         import math

@@ -8,13 +8,18 @@ public sealed partial class District {
  const int Sections=1024;
  static readonly float[] distanceTable=Measure();
  public static float Lap=>distanceTable[Sections];
- public static float Cruise=>Lap*4/484;
+ public static float Cruise=>Lap*4/390;
+ static float GravityStop=>Lap+distanceTable[Sections/2];
  static Vector3 Course(float t){
   float Turn(float n)=>.5f-.5f*Cos(t*n);
   float Rise(float centre,float power)=>Pow(.5f+.5f*Cos(t-centre),power);
   float r=radius+24*Turn(3)-28*Turn(2)+9*Turn(5);
   float y=58+33*Rise(PI,5)-38*Rise(1.24f,15)-42*Rise(4.74f,14);
   // A straight platform along the tangent lets the entire consist align at rest.
+  if(Abs(t-PI)<.63f){
+   float x=t-PI;
+   return Vector3.Lerp(new(SummitX,91,-SummitX*x),new(-Cos(t)*r,y,Sin(t)*r),SmoothStep(0,1,InverseLerp(.17f,.63f,Abs(x))));
+  }
   float near=t>Tau*.5f?t-Tau:t;
   float curve=SmoothStep(0,1,InverseLerp(.165f,.62f,Abs(near)));
   return Vector3.Lerp(new(-radius,58,radius*near),new(-Cos(t)*r,y,Sin(t)*r),curve);
