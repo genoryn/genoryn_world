@@ -8,14 +8,14 @@ def spawn(exe,port,nonce,ticket=""):
     if getattr(sys,'frozen',False):
         import ctypes
         ctypes.windll.kernel32.SetDllDirectoryW(None)
-    return subprocess.Popen([str(exe)],cwd=str(exe.parent),env=env)
+    return subprocess.Popen([str(exe),'-screen-fullscreen','1','-window-mode','borderless'],cwd=str(exe.parent),env=env)
 
 async def authenticate(endpoint,build,credentials):
     address=str(ipaddress.ip_address(endpoint['address']))
     ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     ctx.minimum_version=ssl.TLSVersion.TLSv1_3
     ctx.load_verify_locations(cadata=endpoint['certificate'])
-    r,w=await asyncio.wait_for(asyncio.open_connection(address,47319,ssl=ctx,server_hostname=address),10)
+    r,w=await asyncio.wait_for(asyncio.open_connection(address,endpoint.get('port',47319),ssl=ctx,server_hostname=address),10)
     try:
         w.write(json.dumps(dict(credentials,build=build)).encode()+b'\n')
         await w.drain()

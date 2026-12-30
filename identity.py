@@ -115,4 +115,3 @@ class Accounts:
         with self.connect() as c:
             row=c.execute('DELETE FROM tickets WHERE fingerprint=? AND expires>=? RETURNING name,keeper',(digest(ticket),time.time())).fetchone()
             return (row[0],bool(row[1])) if row else None
-

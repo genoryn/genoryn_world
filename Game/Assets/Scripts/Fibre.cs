@@ -8,8 +8,7 @@ public sealed partial class District{
  Material optic;
  // Extra spans are sampled from shared block membership only. The snapshot and
  // consensus remain unchanged. Keep primary links and bound both tower degree and cost.
- void SecondaryLinks(){
-  Release(web);web=null;
+ static void SecondaryLinks(Snapshot current,Dictionary<string,int> slots,Dictionary<string,Vector3> tops,List<(Vector3 a,Vector3 b,float sag)> paths,LoomMesh fibres){
   int primary=paths.Count;
   var connected=new HashSet<(int,int)>();
   var load=new Dictionary<int,int>();
@@ -43,7 +42,7 @@ public sealed partial class District{
    choices.Add((len/(1+.43f*Log(1+item.Value)),a,b));
   }
   choices.Sort();
-  var fibres=new LoomMesh();
+
   foreach(var p in choices){
    if(paths.Count-primary>=96)break;
    if(load[p.a]>=6||load[p.b]>=6)continue;
@@ -54,17 +53,14 @@ public sealed partial class District{
    paths.Add((a,b,sag));load[p.a]++;load[p.b]++;
    fibres.Add(a,b,sag,paths.Count,.341f);
   }
-  if(paths.Count>primary){
-   if(!optic)optic=Weather.Mat("Optical");
-   web=Part("Shared blocks • feeder pairs",fibres.Mesh(),optic,outside);
-  }
-  Debug.Log("Meridian cables • "+primary+" main / "+(paths.Count-primary)+" additional spans");
  }
  // Camera-facing twin fibres. Width is measured in metres, with a subpixel fade at distance.
  sealed class LoomMesh{
   readonly List<Vector3> points=new(),tangents=new();
   readonly List<Vector4> style=new();
   readonly List<int> indices=new();
+  public bool Empty=>points.Count==0;
+  public void Clear(){points.Clear();tangents.Clear();style.Clear();indices.Clear();}
   public void Add(Vector3 a,Vector3 b,float sag,int slot,float radius){
    float length=Vector3.Distance(a,b);
    int n=Clamp(CeilToInt(length/3.5f),16,128);

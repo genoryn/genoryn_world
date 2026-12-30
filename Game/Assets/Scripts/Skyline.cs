@@ -27,8 +27,8 @@ public sealed partial class District{
  }
  void DropTower(Transform tower){
   if(replicas.Remove(tower,out var copy))UnityEngine.Object.Destroy(copy.gameObject);
-  if(hoists.Remove(tower,out var hoist))Release(hoist.car.parent.GetChild(0).gameObject);
-  Release(tower.gameObject);
+  if(hoists.Remove(tower))UnityEngine.Object.Destroy(tower.gameObject);
+  else Release(tower.gameObject);
  }
  Texture2D cloudLights;
  const int Pixels=256;

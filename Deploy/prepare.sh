@@ -24,6 +24,7 @@ python3 -m venv /opt/genoryn-world/venv
 chgrp -R genoryn-world /opt/genoryn-world/venv
 chmod -R g+rX /opt/genoryn-world/venv
 install -m 0640 -g genoryn-world operator.json approved.sha256 /etc/genoryn-world/
+if test -f operator.crt; then install -m 0640 -g genoryn-world operator.crt /etc/genoryn-world/; fi
 printf '%s\n' "$2" >/etc/genoryn-world/operator.ip
 chown root:genoryn-world /etc/genoryn-world/operator.ip
 chmod 0640 /etc/genoryn-world/operator.ip

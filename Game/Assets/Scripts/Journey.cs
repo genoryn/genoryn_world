@@ -8,12 +8,16 @@ public partial class Genoryn{
  readonly HashSet<int> occupied=new();
  void Tell(string text){notice=text;noticeEnd=Time.time+2.5f;}
  void ReceiveClock(float phase){
-  clockError=Repeat(phase-city.phase+300,600)-300;
-  if(!sync||Abs(clockError)>1.5f){city.phase=phase;clockError=0;}
-  sync=true;
+  if(!float.IsFinite(phase)||phase<0||phase>=600)return;
+  if(!sync){city.phase=phase;clockError=0;sync=true;return;}
+  // A late TCP burst must not pull the track backwards. Discard stale samples.
+  float delta=Repeat(phase-city.phase+300,600)-300;
+  if(delta < -1.5f)return;
+  if(delta>2.5f){city.phase=phase;clockError=0;return;}
+  clockError=Lerp(clockError,delta,.22f);
  }
  void Service(){
-  float dt=Time.deltaTime,fix=clockError*(1-Exp(-dt*4));
+  float dt=Time.deltaTime,fix=Clamp(clockError*(1-Exp(-dt*1.1f)),-dt*.05f,dt*.05f);
   city.phase=Repeat(city.phase+dt*(city.phase<510?city.pace:1)+fix,600);clockError-=fix;
   if(District.IsTerrace(chair)&&(city.phase>=584||!city.Docked)){SendAction("leave");chair=0;}
   if(city.phase>=584&&city.phase<596&&player.x>7.12f)returning=true;

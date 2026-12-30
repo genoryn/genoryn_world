@@ -6,7 +6,7 @@ from public import PUBLIC
 import certifi
 REPO='https://github.com/genoryn/genoryn_world/releases/'
 PRODUCT='genoryn-world-win64'
-VERSION='0.4.0'
+VERSION='0.4.2'
 
 def number(v):
     if not re.fullmatch(r'[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}',v):raise ValueError('Version')
@@ -40,6 +40,25 @@ def integrity(root):
         raise ValueError('Files changed')
     return hashlib.sha256(data).hexdigest()
 
+def installed_room(root):
+    # Called only after validation of the publisher-signed installation inventory.
+    path=root/'room.crt'
+    if not path.exists():return None
+    return room_identity(path)
+
+def room_identity(path):
+    from cryptography import x509
+    from cryptography.hazmat.primitives import serialization
+    raw=path.read_bytes()
+    if not re.fullmatch(rb'-----BEGIN CERTIFICATE-----[A-Za-z0-9+/=\r\n]+-----END CERTIFICATE-----[\r\n]*',raw):
+        raise ValueError('Expected exactly one public certificate')
+    leaf=x509.load_pem_x509_certificate(raw)
+    cert=leaf.public_bytes(serialization.Encoding.PEM).decode('ascii')
+    if raw.replace(b'\r\n',b'\n').rstrip()!=cert.encode().rstrip():raise ValueError('Invalid certificate input')
+    names=leaf.extensions.get_extension_for_class(x509.SubjectAlternativeName).value.get_values_for_type(x509.IPAddress)
+    if len(names)!=1 or not names[0].is_global:raise ValueError('Invalid service certificate')
+    return dict(address=str(names[0]),certificate=cert,port=443)
+
 def get(url,seconds):
     return urllib.request.urlopen(url,timeout=seconds,context=ssl.create_default_context(cafile=certifi.where()))
 
@@ -67,4 +86,3 @@ def download(item,progress):
         tmp.rename(folder/name)
         return folder/name
     finally:tmp.unlink(missing_ok=True)
-

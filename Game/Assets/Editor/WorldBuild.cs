@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using System.IO;
@@ -10,10 +11,31 @@ public static class WorldBuild {
   EditorSceneManager.SaveScene(scene,"Assets/Genesis.unity");
   EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene("Assets/Genesis.unity",true)};
   PlayerSettings.companyName="Genoryn World Lab";PlayerSettings.productName="Genoryn World";
-  PlayerSettings.bundleVersion="0.4.0";PlayerSettings.defaultScreenWidth=1536;PlayerSettings.defaultScreenHeight=864;
-  PlayerSettings.fullScreenMode=FullScreenMode.Windowed;PlayerSettings.resizableWindow=true;
+  PlayerSettings.bundleVersion="0.4.2";
+  PlayerSettings.fullScreenMode=FullScreenMode.FullScreenWindow;
+  PlayerSettings.allowFullscreenSwitch=true;
+  PlayerSettings.resizableWindow=true;
+  PlayerSettings.SplashScreen.showUnityLogo=false;
+  PlayerSettings.SplashScreen.show=false;
+  const string path="Assets/Resources/GenorynMark.png";
+  AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceSynchronousImport);
+  var importer=(TextureImporter)AssetImporter.GetAtPath(path);
+  if(importer.textureCompression!=TextureImporterCompression.Uncompressed || importer.wrapMode!=TextureWrapMode.Clamp){
+   importer.textureCompression=TextureImporterCompression.Uncompressed;
+   importer.wrapMode=TextureWrapMode.Clamp;
+   importer.SaveAndReimport();
+  }
+  var icon=AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+  if(!icon)throw new BuildFailedException("Genoryn application icon missing");
+  foreach(var platform in new[]{NamedBuildTarget.Unknown,NamedBuildTarget.Standalone}){
+   var sizes=PlayerSettings.GetIconSizes(platform,IconKind.Application);
+   if(sizes.Length==0)continue;
+   PlayerSettings.SetIcons(platform,System.Array.ConvertAll(sizes,size=>icon),IconKind.Application);
+   Debug.Log("Genoryn icons "+platform.TargetName+" "+string.Join(",",sizes));
+  }
+  AssetDatabase.SaveAssets();
   PlayerSettings.runInBackground=true;PlayerSettings.forceSingleInstance=false;
-  var target=Path.GetFullPath("../Build/0.4.0");Directory.CreateDirectory(target);
+  var target=Path.GetFullPath("../Build/0.4.2");Directory.CreateDirectory(target);
   var rep=BuildPipeline.BuildPlayer(new[]{"Assets/Genesis.unity"},Path.Combine(target,"GenorynWorld.exe"),BuildTarget.StandaloneWindows64,BuildOptions.None);
   if(rep.summary.result!=BuildResult.Succeeded)EditorApplication.Exit(1);
  }

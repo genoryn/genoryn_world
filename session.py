@@ -19,7 +19,7 @@ import carriage
 from identity import Accounts
 
 ROOT = Path(__file__).resolve().parent
-EXE = ROOT / 'Build/0.4.0/GenorynWorld.exe'
+EXE = ROOT / 'Build/0.4.2/GenorynWorld.exe'
 PORT = 47318
 RADIUS = 12.0
 CAPACITY = 100
@@ -321,14 +321,14 @@ class Room:
                 if other.accepts(g):
                     other.send(packet)
 
-    async def connect(self, reader, writer, verified=None):
+    async def connect(self, reader, writer, pending_ticket=None):
         guest = None
         try:
-            hello = json.loads(await asyncio.wait_for(reader.readline(), 55 if verified else 5))
+            hello = json.loads(await asyncio.wait_for(reader.readline(), 55 if pending_ticket else 5))
             if not isinstance(hello,dict) or hello['kind'] != 'join' or not secrets.compare_digest(self.code, hello['code']):
                 return
             if hello.get("revision")!=34:
-                writer.write(encode(dict(kind='removed',detail='Update to Meridian 0.4.0')))
+                writer.write(encode(dict(kind='removed',detail='Update to Meridian 0.4.2')))
                 return
             if len(self.clients) >= CAPACITY:
                 writer.write(encode(dict(kind='full')))
@@ -338,8 +338,12 @@ class Room:
             if ticket and (not isinstance(ticket,str) or writer.get_extra_info('peername')[0]!=writer.get_extra_info('sockname')[0]):
                 writer.write(encode(dict(kind='denied')))
                 return
-            if verified and ticket:return
-            record=verified if verified is not None else self.accounts.redeem(ticket) if ticket else None
+            if pending_ticket is not None:
+                if ticket:return
+                # Redeem at join. Rename, deletion and bans invalidate outstanding tickets
+                # in the same transaction as the account change, even on name reuse.
+                ticket=pending_ticket
+            record=self.accounts.redeem(ticket) if ticket else None
             if record is None and (not self.code or ticket):
                 writer.write(encode(dict(kind='denied')))
                 await writer.drain()
@@ -476,4 +480,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-

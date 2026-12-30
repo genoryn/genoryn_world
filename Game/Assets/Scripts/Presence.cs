@@ -151,7 +151,7 @@ public partial class Genoryn {
   var active=new HashSet<int>();occupied.Clear();bool joined=false,left=false;
   foreach(var p in list){
    if(p.hall>0)occupied.Add(p.hall);
-   if(p.id==self)continue;
+   if(p.id==self){ownSign=p.gesture;continue;}
    active.Add(p.id);
    if(!guests.TryGetValue(p.id,out var g)){guests.Add(p.id,g=new Visitor(p));joined=true;}
    g.dest=new Vector3(p.x,p.y,p.z);g.yaw=p.yaw;g.gesture=p.gesture;g.hall=p.hall;
@@ -185,7 +185,7 @@ public partial class Genoryn {
    try{e=JsonUtility.FromJson<Envelope>(line);}catch(Exception){continue;}
    if(e==null)continue;
    switch(e.kind){
-    case "offline":ClearChat();self=chair=0;keeper=false;Crowd(Array.Empty<Person>());city.current.live=false;PauseMic();break;
+    case "offline":sync=false;ClearChat();self=chair=0;keeper=false;Crowd(Array.Empty<Person>());city.current.live=false;PauseMic();break;
     case "agenda":ReceiveAgenda(e);break;
     case "chat":ReadChat(e);break;
     case "slow":Tell(e.detail);break;
@@ -210,7 +210,7 @@ public partial class Genoryn {
     case "arrive":case "result":Acknowledge(e);break;
     case "world":
      var data=JsonUtility.FromJson<Snapshot>(line);
-     if(data.towers!=null&&data.history?.Length>0)city.Apply(data);
+     if(data.towers!=null&&data.history?.Length>0)city.QueueWorld(data);
      break;
     case "voice":
      if(guests.TryGetValue(e.id,out var g)){

@@ -1,16 +1,27 @@
-## Genoryn World 0.4.0 · Meridian
+# Genoryn World 0.4.2 · Meridian
 
-Ride the two-level night train, follow miner activity through the panoramic roof and step onto the terrace at the next stop. Press **Space** to see the route, network activity, voice controls and fellow passengers.
+**Windows x64** · [Player guide](https://github.com/genoryn/genoryn_world/blob/main/docs/FIELD-GUIDE.md) · [Gallery](https://github.com/genoryn/genoryn_world/blob/main/docs/GALLERY.md)
 
-### Windows x64
+- Open **Space** for the schedule. See the local clock, room, deck and invitation status. Open **Tab** for passengers and voice.
+- Turn toward either side of the train before reaching the network model. Two full-length mirrors reflect your current character.
+- Cable and model calculations now run off the rendering thread. Delayed time samples no longer drag the train backwards.
+- The game opens in borderless full screen with the Genoryn mark.
+- Operator access is separated from the public launcher. Internet players use a separate game profile. Register once if you previously played the local preview.
 
-1. Download **GenorynWorld-0.4.0-Setup.exe** below. Use the installer asset instead of GitHub's automatically generated source archives.
-2. Run setup for your Windows account. Open **Genoryn World** and register a separate game profile.
-3. Use **WASD**, **E** to sit or stand, **Y** for chat and **F** for push-to-talk. Use **Space → Meetings** for announcements. Press **Space** again to resume.
-4. Use [the illustrated guide](https://github.com/genoryn/genoryn_world#readme) for controls and [the full gallery](https://github.com/genoryn/genoryn_world/blob/main/docs/GALLERY.md) for the train and city.
+## Verify the Windows download
 
-Operators can schedule private or train-wide announcements and explicitly allow individual events into the optional [website feed](https://github.com/genoryn/genoryn_world/blob/main/docs/MEETINGS-API.md).
+Download **GenorynWorld-0.4.2-Setup.exe** from [Releases](https://github.com/genoryn/genoryn_world/releases). Check the exact filename, then run the following in the download folder.
 
-**Service status** — This initial release supports local play. Public hosting is pending independent host verification. Without a local node the city uses the labeled archive. A private local room can connect multiple players on one PC. The separate Internet gateway has been tested on loopback. Do not expose the local room to the Internet.
+```powershell
+Get-FileHash .\GenorynWorld-0.4.2-Setup.exe -Algorithm SHA256
+```
 
-The launcher checks a signed release channel at startup and verifies installed files. The installer has no Windows Authenticode publisher signature. See SHA256SUMS.txt and the [security guide](https://github.com/genoryn/genoryn_world/blob/main/SECURITY.md) for verification and limits. No wallet, mining key or payment is required.
+Expected SHA-256 from the build workstation
+
+```text
+fd4723d4ecb2816f57d216f99fb08df7e19dd3021301b78a7d3b29569f01ee17
+```
+
+The installer has no Authenticode publisher signature. Check the digest through a trusted independent channel before the first installation. Subsequent updates use the signed channel and signed file inventory. A valid installation does not grant administrative rights.
+
+The preview supports a limited-size room and a moving window of recent blocks. A slow data source can put the city into **SYNCING**. Website export requires a separate opt-in deployment.

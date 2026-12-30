@@ -9,6 +9,7 @@ Shader "Meridian/Wayfarer" {
    #pragma target 4.0
    #include "UnityCG.cginc"
    #include "Interior.cginc"
+   float _DressingLight;
    struct V{float4 pos:POSITION;float3 n:NORMAL;float3 dye:TEXCOORD0;float3 rest:TEXCOORD1;};
    struct F{float4 pos:SV_POSITION;float3 w:TEXCOORD0;float3 n:TEXCOORD1;float3 dye:TEXCOORD2;float3 rest:TEXCOORD3;};
    F vert(V v){
@@ -53,6 +54,7 @@ Shader "Meridian/Wayfarer" {
      float l=smoothstep(1.613,1.49,p.y);
      c=lum*(.65*light+.28)*(.21+.69*l)+.043*pow(spec,9.);
     }
+    c+=_DressingLight*(.26*c+.032*rim+.017*pow(saturate(n.y+.55),2.)+float3(.085,.097,.105)*pow(saturate(dot(n,normalize(v+float3(.74,.49,0)))),8.));
     return float4(c*occlusion,1);
    }
    ENDCG

@@ -22,6 +22,7 @@ public class Workshop {
  }
  readonly List<Vector3> points=new(),normals=new(),info=new();
  readonly List<int> faces=new();
+ public void Clear(){points.Clear();normals.Clear();info.Clear();faces.Clear();}
  public Mesh Make(string name){
   var m=new Mesh{name=name,indexFormat=points.Count>65000?IndexFormat.UInt32:IndexFormat.UInt16};
   m.SetVertices(points);m.SetNormals(normals);m.SetUVs(0,info);m.SetTriangles(faces,0,true);

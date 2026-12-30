@@ -1,0 +1,53 @@
+# Meridian field guide
+
+[Overview](../README.md) · [Gallery](GALLERY.md) · [Testing and troubleshooting](TESTING.md)
+
+## A first trip in five stops
+
+### 01 · The network gallery
+
+![Lower deck, looking toward the gallery](gallery/Live-042.png)
+
+Walk straight toward the circular table. Before reaching the first bank of server racks, turn toward either window. The tall white frames are mirrors. Stand two or three steps back to see the entire character. Turn slightly to see the model in the background. Try **1** for a greeting.
+
+### 02 · The last 96 blocks
+
+![Network table in the lower saloon](gallery/Tour-20-Miniature.jpg)
+
+Stop when the **E · Browse blocks** prompt appears. Use the wheel or the left and right arrows to change blocks. Compare the producer ID, shares and number of contributors. Press **Home** to visit the oldest block available. Press **End** for the latest. Exit using **E** before walking.
+
+The model uses a moving window. A tower leaving that window does not mean the miner has stopped working. The game does not publish names, balances or a list of peer addresses on the model.
+
+### 03 · The assembly hall
+
+![Seating in the assembly hall](gallery/Tour-03-Assembly.jpg)
+
+Walk around the table on either side. Continue down a side aisle past the stairway to reach the hall on the same deck. Aim toward a seat and use **E** to sit or stand. Each seat has a single occupant. Only the authenticated host can occupy the central chair. The host’s voice reaches the whole train only while seated there.
+
+### 04 · Find a meeting
+
+![The on-board schedule with demonstration events](gallery/Schedule-042.png)
+
+Open **Space**. Read the local date and UTC offset first. The clock in each card is the local start time. The tag at the right tells you who can see the meeting. A meeting marked **Started** remains visible for up to one hour after its start. Turn the page with the wheel or arrows. A calendar entry does not reserve a seat.
+
+| Destination | How to get there |
+| --- | --- |
+| Assembly Hall | Stay downstairs and walk around the central stairs |
+| Studio 01 and 02 | Climb the stairs and head toward the rear observation lounge |
+| Marketing and Engineering | Check the rooms directly ahead after the stairs |
+| Community and Operations | Continue farther toward the forward observation area |
+| Sky Terrace | Follow **R** to the upper door at the station |
+
+### 05 · The sky terrace
+
+![Sheltered viewing platform](gallery/Tour-22-Canopy.jpg)
+
+Watch the arrival countdown in the upper right corner. The train slows before the platform aligns. Only step out when the door opens. Toward departure, the return sequence guides passengers back inside. The interval between stops varies with the smoothed hash rate.
+
+## When the view looks wrong
+
+- **Archive** means the scene is using a recorded snapshot. Check the independent passenger status before assuming the network session ended.
+- **Syncing** means the data source still has blocks to process. Heights may advance rapidly during catch-up.
+- **No meetings scheduled** is a valid empty schedule. A private invitation only appears on the account selected by the host.
+- **No sound from another player** can mean another deck, a closed meeting area, distance, a muted player or a disabled voice service. Start by standing together and checking **Tab**.
+- A failed integrity check requires a clean copy from a verified release. Do not turn off signature verification.

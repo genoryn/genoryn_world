@@ -152,4 +152,3 @@ if __name__=='__main__':
         except Exception:sys.exit(3)
         sys.exit(0)
     Boarding(tk.Tk()).wait()
-

@@ -121,4 +121,3 @@ class Console:
                 return dict(ok=True)
             if msg.get('action')!='state':self.change(msg)
             return self.state(msg)
-

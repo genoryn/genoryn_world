@@ -1,6 +1,6 @@
 # Development, testing and local play
 
-Windows local preview 0.4.0 • Meridian at midnight
+Windows local preview 0.4.2 • Meridian at midnight
 
 All players start aboard a two-deck observation train. The environment uses a restrained polished graphite, porcelain, pearl white and mint palette. There is no monochrome post-process. The train stays in a stable coordinate system for player movement, seating and voice. The track and city move relative to the car.
 
@@ -9,9 +9,11 @@ All players start aboard a two-deck observation train. The environment uses a re
 Run **Start Genoryn World.cmd**. Select **Register**, choose an available player name using 3–16 Latin letters, digits or underscores starting with a letter, and enter a separate passphrase of 15–128 characters. **Generate** creates a 24-character password locally. Save the password before entering. **Remember me** is optional and stores the last player's details encrypted for the current Windows account. Only enable this on a private Windows login. Signing in with the box cleared removes the saved profile. **Create and enter** starts the game. To test two players on one PC, start two different accounts. Accounts belong to this installation under the current Windows login. Do not use a wallet password.
 
 
-The current player is in **Build/0.4.0**. Use the launchers so the correct version starts. The standalone executable without the launcher is an offline archive. It cannot join the authenticated room. Keep the launcher running while playing.
+The current player is in **Build/0.4.2**. Use the launchers so the correct version starts. The standalone executable without the launcher is an offline archive. It cannot join the authenticated room. Keep the launcher running while playing.
 
 ## Explore
+
+Use **Space** for the calendar and **Tab** for passengers. See the [walking guide](FIELD-GUIDE.md) and [test procedures](TESTING.md).
 
 Walk toward either end on either deck to reach the rounded observation rails. The upper glass sweeps overhead. White running lights mark the front and red lights mark the rear. The extra suspended cables and their miniature counterparts depict miners that shared a block in the available history. They do not indicate verified peer connections.
 
@@ -30,7 +32,6 @@ For an isolated visual check, run the standalone player with GNRWORLD_CAPTURE se
 - Walk straight up the staircase from the model for deck 02. Walk through either end of the lounge for the aft and forward views. The upper-level cabins have reading lamps, tables and seats. Laptop displays use a local snapshot of the Genoryn homepage. **Shift+E** by a laptop opens the live home page in the default browser.
 - Press **R** for directions. The terrace exit is on deck 02, to the right when facing forward, above the model. The first station approach takes about 46 seconds at the reference rate. The service runs four laps of a 2.125 km line per trip. The track rises from 17 to 91 metres and descends into the clouds twice on each lap. Travel time depends on the local node’s latest hash rate. Each stop lasts 90 seconds. The two door leaves open after braking. Walk through them and return before the countdown ends. Automatic boarding starts 16 seconds before departure, releasing terrace seats and guiding riders through the doorway. The last four seconds are reserved for the doors.
 - On deck 02, head forward from the stairs for **Marketing** on the right and **Engineering** on the left. **Community** and **Operations** are on the same respective sides farther forward. These rooms seat four each. Two two-person studios sit aft, beyond the terrace exit. Enter the open doorway to join a room’s conversation. Step back into the corridor to leave. These are voice routing zones, not secure channels.
-- As Zarazi, use **Tab** or **Esc** and choose **Kick** or **Block** next to a player. Check the name, then confirm. A kick ends the current connection. An account block survives a room restart until the host chooses **Blocked players** and **Unblock**. Anonymous LAN users have no account. Blocking one stops new anonymous joins from their network address until unblocked or the room ends. Others at the same address may be affected.
 - The large needle towers show miners. Floating ringed relays show observed nodes. The central monolith is the Genesis landmark. The perimeter contains no residential filler. Point at one from a window or the terrace for details. Cables and moving signals illustrate activity. A deployment drone appears in the city and over the model when a new miner appears in the 96-block window or the observed node count increases. The first snapshot seeds the city without playing every arrival.
 
 ## Network boundaries
@@ -43,7 +44,6 @@ One miner ID corresponds to one tower, including producers and share contributor
 
 The default social relay is loopback only. Its separate **Trusted LAN.cmd** mode is for a trusted private test network only. A host signs in locally. Remote invitees enter a room code as numbered LAN guests with no account privileges. Audio and position traffic is unencrypted. Clients predict movement. The room assigns each boarding position, limits distance by elapsed host time and checks the path against carriage geometry, deck changes, seating and the station clock. An invalid move receives the last accepted position. The room also caps input and audio rates. These checks constrain what peers can observe. They cannot protect an untrusted host or detect every modified client. The host can see relayed data. Do not expose this service to the internet.
 
-Passwords use Argon2id. Single-use account tickets expire in 75 seconds. Keeper authority is local to the operator's host. A third party can change its own copy of this open project. That does not grant access to this host. The private Windows account and machine are within the trust boundary. Do not share that account or include its local application data in a public repository. A public launch needs an independently deployed identity service, authenticated encrypted transport and additional abuse controls.
 
 ## Tools and checks
 
@@ -54,7 +54,7 @@ The installed copy is already built. On a separate development PC, download the 
 ## Weather and materials
 
 A shared wind field drives cloud advection, rain direction, moving beads on the panes and a variable window whistle. The motors, rail rhythm and air noise follow the speed of the car. The brake recording plays only once on the final approach. Footsteps follow distance travelled, with different pitch on stairs and outdoors. The arrival, rainfall, wind, shoe impacts and brakes use original Sound recordings mixed locally. The radio still uses the installed music pack.
-  
+
 A moving volume of cloud crosses the route. Its lighting follows miner sites, relay positions and the Genesis ring. Rain strength changes in long waves with shorter gusts, and the sound changes between the cabin, open deck and the two roofed bays. Rain on the canopies is a separate layer. The gallery includes weather comparisons, a staged flash, both sides of the cloud layer and two live test clients. Rebuild the density and lighting volume with python Tools/CloudField.py (NumPy and SciPy).
 
 Inspection drones dip through the cloud banks with downward lamps. Moving lift cars are exterior details, inaccessible from the train. Cables crossing the line dive into a trench, and the model follows the same curves. The existing built-in renderer uses a custom rain implementation without an extra screen copy. [RainyGlassShader](https://github.com/toadstorm/RainyGlassShader) was evaluated as a reference. No code or textures from that project are bundled.

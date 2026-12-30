@@ -1,0 +1,56 @@
+# Quality checks
+
+[Field guide](FIELD-GUIDE.md) · [Source setup](DEVELOPER.md) · [Network policy](OPERATIONS.md)
+
+## Measuring the recurring stall
+
+The original player rebuilt the cable loom and its tabletop copy on the rendering thread. The 0.4.2 player moves the geometry calculations to a worker, reuses tower meshes and retains only the newest waiting snapshot. The main thread commits completed geometry. A separate clock correction limits small speed adjustments and ignores delayed backward samples.
+
+| 12-second local replay | Original renderer | Updated renderer |
+| --- | ---: | ---: |
+| Frames observed | 1,068 | 1,080 |
+| Median frame interval | 11.11 ms | 11.11 ms |
+| 99th percentile interval | 11.53 ms | 11.59 ms |
+| Longest interval | 34.16 ms | 17.95 ms |
+
+Both tests used one Windows workstation, a 90 fps cap, a 1600 × 900 window and six updates from the same archive. Timings are wall-clock samples from [RideBench](../Game/Assets/Scripts/RideBench.cs). The difference was concentrated in the worst frame. The 99th percentile did not improve. The exercise excludes startup. It does not predict performance on every GPU or establish a latency guarantee for the Internet service.
+
+To replay the timing test on a built development player, use PowerShell from the project root.
+
+```powershell
+$env:GNRWORLD_PERF = "1"
+try {
+    Start-Process -FilePath ".\Build\0.4.2\GenorynWorld.exe" -ArgumentList "-screen-fullscreen 0 -screen-width 1600 -screen-height 900" -Wait
+} finally {
+    Remove-Item Env:GNRWORLD_PERF
+}
+```
+
+Read the lines beginning with **Perf** in the Unity player log. This test is restricted to an offline player. A separate visual fixture uses simulated characters and example events for the menu and mirror comparisons.
+
+## Local regression suites
+
+Use a temporary environment with Python, the gateway dependencies, cryptography, aiohttp and certifi. The following commands use isolated local fixtures.
+
+```powershell
+python Tests/accounts.py
+python Tests/online.py
+python Tests/dispatch.py
+python Tests/carriage_rules.py
+python Tests/transit.py
+python Tests/crowd.py
+python Tests/feed_test.py
+```
+
+| Check | Evidence to collect |
+| --- | --- |
+| Authentication | Missing device certificate, wrong IP, replay, wrong server certificate and unknown build are rejected |
+| Identity lifetime | Deleting an account before boarding prevents its pending connection from inheriting a replacement account |
+| Transport | Two passengers exchange chat and synthetic silence with TLS 1.3 |
+| Movement | Blocked areas, stair transitions, terrace closure, sitting and standing |
+| Crowd | 100 loopback passengers occupy unique seats. This does not measure 100 rendered clients or public capacity. |
+| Feed | Site certificate, address allowlist, stale documents, response limits, unexpected fields and duplicate events |
+| Mirrors | Inspect front and oblique views on each side, gesture, look away and check that no body clips into the main camera |
+| Calendar | Check empty state, a fourth event, long titles and several audience types |
+
+A synthetic voice packet checks delivery. Use two consenting participants and headphones to assess actual microphone quality. Never include live credentials, enrollment material or private messages in a public report.

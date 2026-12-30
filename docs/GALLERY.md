@@ -1,8 +1,25 @@
-# Meridian in 98 frames
+# Meridian gallery
 
 [Getting started](../README.md) · [Running a room](OPERATIONS.md) · [Meeting API](MEETINGS-API.md)
 
-The first section uses two local Unity players in 0.4.0. The browser views use disposable test accounts on a local encrypted test service. The Online Room label in those images identifies the gateway mode. It does not mean the public server has launched. The route collection includes earlier development captures. Character studies show Blender studio lighting. Select any image to open the full shot.
+## Windows 0.4.2
+
+![The online gallery during synchronization](gallery/Live-042.png)
+
+| Left mirror | Right mirror |
+| --- | --- |
+| ![Passenger](gallery/Passenger-042.png) | ![Host character](gallery/Zarazi-042.png) |
+| ![Four example meetings](gallery/Schedule-042.png) | ![Empty schedule](gallery/Empty-042.png) |
+
+The reflections and schedule use an offline comparison fixture in the actual Unity player. The schedule contains fictional events. The opening image uses the installed online player.
+
+## Windows 0.4.1
+
+![Genoryn World opening screen](gallery/Meridian-Launch.png)
+
+![Online session during node synchronization](gallery/Meridian-Online.png)
+
+Both images are native 1920 × 1080 captures from the installed player. The following 0.4.0 session and control panel examples use test accounts. Route captures include earlier builds. Character studies use Blender studio lighting.
 
 ## Passenger menu, meeting board and voice
 

@@ -1,4 +1,4 @@
-param([string]$Version="0.4.0",[string]$RoomCertificate="")
+param([string]$Version="0.4.2",[string]$RoomCertificate="")
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 $py="work/release-env/Scripts/python.exe"
@@ -11,9 +11,10 @@ if(!(Test-Path "Build/$Version/GenorynWorld.exe")){throw 'Build Unity first'}
 New-Item work/bundle -ItemType Directory -Force|Out-Null
 if(Get-ChildItem -LiteralPath work/bundle -Force){throw 'Archive the previous work/bundle, then start a clean package'}
 Copy-Item -LiteralPath "Build/$Version" -Destination work/bundle/Game -Recurse
+if($RoomCertificate){ & $py Tools/manifest.py certificate $RoomCertificate; Check-BuildStep }
 & $py Release/art.py
 Check-BuildStep
-& $py -m PyInstaller --clean --noconfirm --log-level WARN --onefile --name 'Genoryn World' --distpath work/bundle --workpath work/freeze --specpath work --paths "$PWD" --icon "$PWD/work/wizard/app.ico" --add-data "$PWD/Release/window.jpg;." --exclude-module signin --windowed Release/app.py
+& $py -m PyInstaller --clean --noconfirm --log-level WARN --onefile --name 'Genoryn World' --distpath work/bundle --workpath work/freeze --specpath work --paths "$PWD" --icon "$PWD/work/wizard/app.ico" --add-data "$PWD/Release/window.jpg;." --add-data "$PWD/work/wizard/app.ico;." --exclude-module signin --windowed Release/app.py
 Check-BuildStep
 if(Select-String -LiteralPath 'work/freeze/Genoryn World/warn-Genoryn World.txt' -SimpleMatch 'missing module named tkinter -' -Quiet){throw 'Tcl could not be packaged'}
 $notes='work/bundle/Notices'
@@ -26,11 +27,11 @@ foreach($d in Get-ChildItem work/release-env/Lib/site-packages -Directory -Filte
  }
 }
 Copy-Item -Path Game/Assets/Resources/*-OFL.txt -Destination $notes
-python Tools/manifest.py inventory
+& $py Tools/manifest.py inventory
 Check-BuildStep
 $check=Start-Process -FilePath "$PWD/work/bundle/Genoryn World.exe" -ArgumentList '--verify' -WindowStyle Hidden -PassThru -Wait
 if($check.ExitCode -ne 0){throw 'Packaged verifier failed'}
 & $compiler /Q "/DVersion=$Version" Release/Genoryn.iss
 Check-BuildStep
-if($RoomCertificate){python Tools/manifest.py channel $RoomCertificate}else{python Tools/manifest.py channel}
+if($RoomCertificate){& $py Tools/manifest.py channel $RoomCertificate}else{& $py Tools/manifest.py channel}
 Check-BuildStep

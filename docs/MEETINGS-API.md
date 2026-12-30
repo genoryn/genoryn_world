@@ -59,7 +59,7 @@ No attendee, count, username, chat text, voice sample or moderation information 
 ## Site and chat synchronization
 
 1. On the site host only, configure a directory readable by the dedicated site worker. Place a plain hostname without a port in `feed.host`, the trusted server CA in `feed-ca.crt`, the client certificate chain in `site.crt` and its private key in `site.key`. The example reader uses `/etc/genoryn-site`. Use separate keys for this integration and for administration. Keep the private key mode 0600 and the enclosing directory 0700.
-2. Use Python 3.11 or later. Import `poll` from [site_reader.py](../Tools/site_reader.py) and pass a Path to the configuration directory. Its command line example prints public data only. Never make the connection host configurable through a website request.
+2. Use Python 3.11 or later. Place [meeting_contract.py](../Tools/meeting_contract.py) alongside the reader. Import `poll` from [site_reader.py](../Tools/site_reader.py) and pass a Path to the configuration directory. Its command line example prints public data only. Never make the connection host configurable through a website request.
 3. On each valid snapshot replace the website's list atomically. Show the date, explicit time zone and destination. Track chat delivery by meeting ID and destination. For a first deployment decide whether to seed posted IDs to avoid replaying older entries. Use an idempotency key if supported. Recheck visibility immediately before any new chat post. Do not queue unbounded retries.
 4. On a later successful snapshot, remove missing IDs. If a future event disappears, mark its prior chat message cancelled where the chat platform supports editing. Expired entries can simply disappear. A changed time is a cancellation followed by a new ID. A transport error or invalid response is never a cancellation.
 5. Do not display a cached record after its expiry. Show a temporary unavailable message, suppress bot posts and retry with jitter. Keep minimal operational counters. Do not log key material or raw HTTP headers.
@@ -86,8 +86,8 @@ curl --fail --silent --show-error --max-time 4 --tlsv1.3 \
 
 Complete [game deployment](OPERATIONS.md) first. Keep the optional service disabled unless a site backend is ready. The example units require systemd. The production Linux installation is separate from the Windows loopback tests.
 
-1. In the provider firewall, deny inbound TCP 47443 except from the single fixed site egress IPv4. Prefer a private route. Keep 47319 for game traffic and restrict SSH to the operator. The consumer needs no SSH or database privileges.
-2. Create a separate system user and group `genoryn-feed` with no login shell. Install [feed.py](../feed.py) under `/opt/genoryn-feed` owned by root. Create `/opt/genoryn-feed/venv` with Python 3.11 or newer. Install a reviewed, patched aiohttp 3.x build and lock its dependencies for that deployment. Keep the code and virtual environment read-only for the service account. Do not add it to the game group.
+1. In the provider firewall, deny inbound TCP 47443 except from the single fixed site egress IPv4. Prefer a private route. Keep the game gateway separate on its own TLS port and restrict SSH to the operator. The consumer needs no SSH or database privileges.
+2. Create a separate system user and group `genoryn-feed` with no login shell. Install [feed.py](../feed.py) under `/opt/genoryn-feed` owned by root. Install [meeting_contract.py](../Tools/meeting_contract.py) at `/opt/genoryn-feed/Tools/meeting_contract.py` with the same ownership. Create `/opt/genoryn-feed/venv` with Python 3.11 or newer. Install a reviewed, patched aiohttp 3.x build and lock its dependencies for that deployment. Keep the code and virtual environment read-only for the service account. Do not add it to the game group.
 3. Request separate short-lived certificates from your trusted certificate authority. The feed server leaf needs a subjectAltName matching the site-configured hostname and the serverAuth use. The site reader needs clientAuth. Prefer a dedicated client CA. Generate private keys on their respective machines. Keep CA signing keys offline. Exchange public certificates and verify SHA-256 fingerprints independently.
 4. Create `/etc/genoryn-feed` owned by root with group `genoryn-feed` and mode 0750. Use mode 0640, root ownership and this group for these files. Each configuration value takes one line.
 
@@ -120,8 +120,17 @@ The setgid export directory at `/run/genoryn-feed` gives the reader group read a
 
 ## Validation and incident response
 
-Run `python Tests/feed_test.py` and `python Tests/control_panel.py` on a development machine with the test dependencies installed. The tests use disposable credentials and loopback connections. Verify the production connection separately before announcing availability. Confirm private and train-only titles are absent from the website. Confirm cancellation removes the published entry. Check a missing certificate, wrong IP and an expired export are rejected in staging.
+Run `python Tests/feed_test.py` and `python Tests/online.py` on a development machine with the test dependencies installed. The tests use disposable credentials and loopback connections. Verify the production connection separately before announcing availability. Confirm private and train-only titles are absent from the website. Confirm cancellation removes the published entry. Check a missing certificate, wrong IP and an expired export are rejected in staging.
 
 For rotation, provision the next client identity out of band, update the exact fingerprint and restart the feed during a short maintenance window. Restart breaks old TLS connections. Verify the old identity is refused and retire its key. A leaked certificate and key require immediate firewall closure, certificate revocation and replacement. There is no automatic revocation list download. For emergency shutdown stop and disable the feed unit, block the port and remove the export marker during an approved maintenance window. Restart the game service for that change to take effect. A published title may already have been copied by recipients.
 
 For implementation guidance see the [OWASP REST security guide](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html) and [OWASP transport guidance](https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html).
+
+
+## Reject invalid publications at both ends
+
+The [feed](../feed.py) and [website reader](../Tools/site_reader.py) both use the [same validator](../Tools/meeting_contract.py). Reject duplicate JSON keys, repeated meeting IDs, unexpected fields, unrecognized room names, unsupported characters and malformed UTC times. A failed check rejects the whole response. Do not display a partial response or reuse an expired list.
+
+Render every title as plain text using an escaping template or a DOM text node. Never insert a title as HTML, execute it as a command or interpret it as a URL or mention. The website worker needs only the dedicated read identity. It must not receive the game operator certificate, release key, player credentials or database access.
+
+An invitation sent to a selected account is private. Do not forward the in-game chat or build a website feed by scraping the passenger calendar. Mark a meeting for website publication only after checking the title and location for private information.

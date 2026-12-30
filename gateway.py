@@ -1,7 +1,7 @@
 """TLS-only public ingress. Keep the private LAN host out of the service unit."""
 import asyncio
 from management import Console
-import sqlite3
+import sqlite3,hmac
 from collections import OrderedDict,deque
 import ipaddress
 import json
@@ -18,6 +18,15 @@ class Gateway:
         self.context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self.context.minimum_version=ssl.TLSVersion.TLSv1_3
         self.context.load_cert_chain(settings/'server.crt',settings/'server.key')
+        # Only the issued workstation certificate may request a privileged role.
+        # Players do not need a certificate. Missing enrollment disables privileged requests.
+        self.device=None
+        enrollment=settings/'operator.crt'
+        if enrollment.is_file():
+            pem=enrollment.read_text('ascii')
+            self.device=ssl.PEM_cert_to_DER_cert(pem)
+            self.context.load_verify_locations(cadata=pem)
+            self.context.verify_mode=ssl.CERT_OPTIONAL
         self.admin=json.loads((settings/'operator.json').read_text())
         self.build=(settings/'approved.sha256').read_text().strip()
         if len(self.build)!=64 or any(c not in '0123456789abcdef' for c in self.build):
@@ -51,7 +60,7 @@ class Gateway:
             key=msg['otp']
             if not isinstance(key,str) or digest(key) not in self.admin['codes']:raise ValueError()
         elif action not in ('register','login') or not self.console.flags['admission'] or action=='register' and not self.console.flags['registration']:raise ValueError()
-        return self.accounts.redeem(self.accounts.enter(action,name,key))
+        return self.accounts.enter(action,name,key)
     async def accept(self,reader,writer):
         try:
             ip=ipaddress.ip_address(writer.get_extra_info('peername')[0])
@@ -59,7 +68,12 @@ class Gateway:
             self.waiting+=1
             try:
                 msg=json.loads(await asyncio.wait_for(reader.readline(),6))
-                if isinstance(msg,dict) and msg.get('kind')=='control':
+                if not isinstance(msg,dict):raise ValueError()
+                if msg.get('kind')=='control' or msg.get('mode')=='keeper':
+                    if ip!=self.ip or not self.device:raise ValueError()
+                    peer=writer.get_extra_info('ssl_object').getpeercert(binary_form=True)
+                    if not peer or not hmac.compare_digest(peer,self.device):raise ValueError()
+                if msg.get('kind')=='control':
                     answer=await self.console.call(ip,msg)
                     writer.write(encode(answer))
                     await writer.drain()
@@ -72,7 +86,7 @@ class Gateway:
                 writer.write(encode({'kind':'ready'}))
                 await writer.drain()
             finally:self.waiting-=1
-            await self.room.connect(reader,writer,verified=record)
+            await self.room.connect(reader,writer,pending_ticket=record)
         except (sqlite3.Error,ValueError,KeyError,TypeError,RecursionError,VerifyMismatchError,UnicodeError):
             if not writer.is_closing():writer.write(encode({'kind':'denied'}))
         except (TimeoutError,OSError):pass
@@ -90,4 +104,3 @@ if __name__=='__main__':
             await asyncio.sleep(.4)
             raise SystemExit(75)
     asyncio.run(main())
-

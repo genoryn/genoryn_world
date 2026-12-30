@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 public sealed partial class District {
  readonly Dictionary<Transform,(Transform car,float offset)> hoists=new();
- Mesh lift;
+ Mesh lift,gantry;
  void FitLifts(){
   if(!lift){
    var b=new Workshop();
@@ -30,8 +30,10 @@ public sealed partial class District {
    Vector3 p=tower.localPosition;p.y=0;
    var normal=p.normalized*(p.magnitude>330?-1:1);
    var frame=Node("Lift rails",tower).transform;
-   frame.localRotation=Quaternion.LookRotation(normal);
-   frame.localPosition=normal*13;
+   var turn=Quaternion.Inverse(tower.localRotation);
+   frame.localRotation=turn*Quaternion.LookRotation(normal);
+   frame.localPosition=turn*normal*13;
+   if(!gantry){
    var b=new Workshop();
    for(int s=-1;s<=1;s+=2){
     b.Box(1.48f*s,53,0,.22f,79,.55f,.19f,4);
@@ -44,7 +46,9 @@ public sealed partial class District {
     b.Box(-1.5f,y,.371f,.155f,.039f,.082f,.24f,9,j%4==0?1.32f:.26f);
    }
    b.Box(0,92.41f,0,3.39f,.51f,2.86f,.13f,4);
-   b.Build("Gantry",frame,glassCity);
+    gantry=b.Make("Gantry");
+   }
+   Part("Gantry",gantry,glassCity,frame);
    var car=Part("Express",lift,glassCity,frame).transform;
    hoists[tower]=(car,(uint)slots[pair.Key]*.618034f);
   }

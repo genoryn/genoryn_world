@@ -1,25 +1,17 @@
 """Site-to-site HTTPS reader. No import of or connection to the game or its account database."""
 from collections import deque
-from datetime import datetime
-import hashlib,hmac,ipaddress,json,re,ssl,time
+import sys
+import hashlib,hmac,ipaddress,re,ssl,time
 from pathlib import Path
 from aiohttp import web
+sys.path.insert(0,str(Path(__file__).resolve().parent/'Tools'))
+from meeting_contract import decode
 
 HEADERS={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}
 def projection(path,now):
     if path.is_symlink() or path.stat().st_size>24576:raise ValueError()
-    data=json.loads(path.read_bytes())
-    if set(data)!={'version','generated_at','expires_at','meetings'} or data['version']!=1:raise ValueError()
-    start,end=data['generated_at'],data['expires_at']
-    if type(start)!=int or type(end)!=int or not start-5<=now<end or end-start!=90:raise ValueError()
-    if not isinstance(data['meetings'],list) or len(data['meetings'])>24:raise ValueError()
-    for m in data['meetings']:
-        if set(m)!={'id','starts_at','title','room'}:raise ValueError()
-        if not re.fullmatch('[0-9a-f]{24}',m['id']):raise ValueError()
-        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z',m['starts_at']):raise ValueError()
-        datetime.fromisoformat(m['starts_at'])
-        if not isinstance(m['title'],str) or not 2<=len(m['title'])<=48 or not re.fullmatch('[A-Za-z0-9 ]{1,30}',m['room']):raise ValueError()
-    return data
+    with path.open('rb') as stream:
+        return decode(stream.read(24577),now)
 
 def create(config,source):
     allowed=ipaddress.ip_address((config/'site.ip').read_text().strip())

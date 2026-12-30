@@ -46,4 +46,3 @@ shot("Both",(.52,-4.51,1.16),(0,0,1.015),63,1960,1960)
 shot("Monolith",(1.02,-1.91,1.71),(.585,-.13,1.533),62,1950,2040)
 shot("Guest",(-1.46,-1.79,1.59),(-.59,-.051,1.391),70,1890,2025)
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'Art/Wayfarers-Studio.blend'))
-

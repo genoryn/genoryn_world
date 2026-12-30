@@ -79,6 +79,18 @@ class CalendarTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('Renamed',str(self.console.meetings.rows))
         self.console.change(dict(action='delete',name='Renamed',confirm='Renamed'))
         self.assertNotIn('Private briefing',str(self.console.meetings.rows))
+    def test_strict_contract(self):
+        from Tools.site_reader import decode
+        self.add('website','Project news')
+        data=json.loads(self.file.read_bytes())
+        for key,value in [('room','Unknown'),('title','<script>'),('title','one\nline'),('invited',['User']),('starts_at','tomorrow')]:
+            broken=dict(data,meetings=[dict(data['meetings'][0],**{key:value})])
+            with self.assertRaises(ValueError):decode(json.dumps(broken).encode(),int(time.time()))
+        data['meetings']*=2
+        with self.assertRaises(ValueError):decode(json.dumps(data).encode(),int(time.time()))
+        with self.assertRaises(ValueError):decode(b'{"version":1,"version":1}',int(time.time()))
+        with self.assertRaises(ValueError):decode(b' '*24577,int(time.time()))
+
     async def test_mtls(self):
         p=self.path
         root=cert(p,'site-ca')

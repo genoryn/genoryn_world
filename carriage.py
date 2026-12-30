@@ -100,4 +100,3 @@ def move(old,point,phase,cells):
         y=DECK if upper else 0.
         if not clear(x,z,upper,phase,cells):return None
     return (x1,y,z1) if abs(y-claimed)<.025 else None
-

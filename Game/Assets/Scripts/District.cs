@@ -82,7 +82,7 @@ public sealed partial class District {
   p.y=Lerp(p.y,Min(p.y,-12f),trench);
   return p;
  }
- void Cable(Workshop w,Vector3 a,Vector3 b,float width){
+ static void Cable(Workshop w,Vector3 a,Vector3 b,float width,List<(Vector3 a,Vector3 b,float sag)> paths){
   float length=Vector3.Distance(a,b),sag=Min(35,length*.16f);
   paths.Add((a,b,sag));
   int steps=Clamp(CeilToInt(length/5),16,94);
@@ -102,39 +102,39 @@ public sealed partial class District {
    prev=q;side=strand;
   }
  }
- public void Apply(Snapshot state){
+ readonly Mesh[] facades=new Mesh[6];
+ // Only the mesh upload and object references belong on the Unity thread.
+ void Commit(Layout next){
+  Snapshot state=next.state;
   bool initial=current==null||(!current.live&&state.live);
-  bool changed=current==null||current.hash!=state.hash||current.nodes!=state.nodes;
   int pinned=selected>0?current.history[selected].height:0;
-  current=state;if(!changed)return;
+  current=state;
   selected=pinned>0?Clamp(state.height-pinned,0,state.history.Length-1):0;
-  var ids=new HashSet<string>();foreach(var miner in state.towers)ids.Add(miner.id);
-  foreach(var key in new List<string>(sites.Keys))if(!ids.Contains(key)){
-   DropTower(sites[key]);sites.Remove(key);slots.Remove(key);tops.Remove(key);
+  foreach(var key in new List<string>(sites.Keys))if(!next.index.ContainsKey(key)){
+   DropTower(sites[key]);sites.Remove(key);
   }
-  var occupied=new HashSet<int>(slots.Values);
+  slots.Clear();tops.Clear();
   foreach(var t in state.towers){
-   uint seed=Convert.ToUInt32(t.id.Substring(0,8),16);
-   bool created=!slots.TryGetValue(t.id,out int n);
-   if(created){n=(int)(seed%58);while(!occupied.Add(n))n++;slots[t.id]=n;}
-   float a=n*2.399963f,r=n<58?78+166*Sqrt((n+.3f)/58):415+(n/48)*45;
-   if(n%5==0)r=406+n%4*14;
-   Vector3 at=new(Cos(a)*r,Footing,Sin(a)*r);
-   if(Abs(at.z)<42 && at.x<0)at.z=Sign(at.z)*51;
+   slots[t.id]=next.index[t.id];tops[t.id]=next.crowns[t.id];
    float h=MinerHeight(t.shares,t.wins);
-   if(created){
-    var batch=new Workshop();Beacon(batch,seed);
-    var structure=sites[t.id]=batch.Build("Miner "+t.id.Substring(0,10),outside,glassCity).transform;
+   if(!sites.TryGetValue(t.id,out var structure)){
+    uint seed=Convert.ToUInt32(t.id.Substring(0,8),16);int style=(int)(seed%6);
+    if(!facades[style]){
+     var shape=new Workshop();Beacon(shape,(uint)style*37);
+     facades[style]=shape.Make("Spire "+style);
+    }
+    structure=sites[t.id]=Part("Miner "+t.id.Substring(0,10),facades[style],glassCity,outside).transform;
+    var at=next.bases[t.id];
     structure.localPosition=at;
+    structure.localRotation=Quaternion.Euler(0,-360f*(seed%37)/37,0);
     if(!initial)Attach(structure,at+up*h);
    }
-   sites[t.id].localScale=new(1,h/100,1);tops[t.id]=at+up*(h*.973f);
+   var scale=structure.localScale;scale.y=h/100;structure.localScale=scale;
   }
   int count=Clamp(state.nodes,0,256);
   while(relays.Count>count){DropTower(relays[^1]);relays.RemoveAt(relays.Count-1);}
   while(relays.Count<count){
-   int n=relays.Count;float a=n*2.399963f,r=255-n/25*11;
-   Vector3 p=new(-Cos(a)*r,45+n%5*3.9f,Sin(a)*r);
+   int n=relays.Count;Vector3 p=RelayAt(n);
    var w=new Workshop();
    w.Disk(new(0,-3.7f,0),.71f,5.5f,3.7f,.19f,4,0,24);
    w.Disk(Vector3.zero,5.5f,3.1f,1.45f,.24f,2,0,24);
@@ -145,15 +145,15 @@ public sealed partial class District {
    relays.Add(t);if(!initial)Attach(t,p+up*4);
   }
   FitLifts();
-  Release(lights);var c=new Workshop();paths.Clear();
-  foreach(var edge in current.edges)if(tops.TryGetValue(edge.a,out var a)&&tops.TryGetValue(edge.b,out var b)&&Vector3.Distance(a,b)<287)Cable(c,a,b,.32f);
-  foreach(var relay in relays){
-   Vector3 p=relay.localPosition;float best=float.MaxValue;Vector3 q=default;
-   foreach(var v in tops.Values)if((v-p).sqrMagnitude<best&&v.magnitude<300){best=(v-p).sqrMagnitude;q=v;}
-   if(best<float.MaxValue)Cable(c,p,q,1.71f);
+  paths.Clear();paths.AddRange(next.connections);
+  Release(lights);lights=next.trunks.Build("Network umbilicals",outside);
+  Release(web);web=null;
+  if(!next.strands.Empty){
+   if(!optic)optic=Weather.Mat("Optical");
+   web=Part("Network fibres",next.strands.Mesh(),optic,outside);
   }
-  lights=c.Build("Network umbilicals",outside);SecondaryLinks();LightClouds();
-  Map();Debug.Log("Genoryn World | "+state.height+" | "+sites.Count+" miners | live "+state.live);
+  Release(mapLines);mapLines=next.lines.Build("Network model • fibres");
+  LightClouds();Map();
  }
  Transform Drone(Transform parent){
   var drone=Node("Maintenance drone",parent).transform;
@@ -175,8 +175,8 @@ public sealed partial class District {
  }
  public float arrival=-90;
  public void Map(){
-  Release(model);
-  var b=current.history[selected];var w=new Workshop();var active=new HashSet<string>(b.ids);
+  Release(model);markers.Clear();
+  var b=current.history[selected];var w=markers;var active=new HashSet<string>(b.ids);
   for(int k=0;k<signs.Count;k++)signs[k].text=(k%3) switch{
    0=>current.towers.Length+"   MINERS",
    1=>(current.live?Hashrate:"ARCHIVE")+"    /    "+Speed.ToString("0.0")+" km/h",
@@ -196,10 +196,6 @@ public sealed partial class District {
   foreach(var r in relays){
    Replica(r,false);
    w.Ring(MapAt(r.localPosition)+up*.04f,.113f,.012f,.01f,.16f,15,.64f,20);
-  }
-  foreach(var path in paths){
-   Vector3 Mini(float f)=>MapAt(Point(path.a,path.b,f,path.sag));
-   for(int i=0;i<24;i++)w.Beam(Mini(i/24f),Mini((i+1)/24f),.007f,.006f,.25f,9,.62f);
   }
   for(int i=0;i<current.history.Length;i++){
    float a=Tau*i/current.history.Length;

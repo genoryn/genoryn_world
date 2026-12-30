@@ -14,7 +14,7 @@ public partial class Genoryn:MonoBehaviour {
  public const float WalkingSpeed=3.15f;
  float yaw,pitch=2,walk,stride;
  Vector3 walking;
- bool menu,review,exploring;
+ bool menu,review,exploring,benchmark;
  string reviewDir;
  Font title,mono;
  float startup;
@@ -24,16 +24,19 @@ public partial class Genoryn:MonoBehaviour {
  partial void NetworkStop();
  partial void SocialHUD(float w,float h);
  partial void PauseMic();
- void Start(){
+ IEnumerator Start(){
   Application.targetFrameRate=90;QualitySettings.vSyncCount=0;QualitySettings.antiAliasing=4;
   reviewDir=Env("CAPTURE");review=reviewDir.Length>0;
   eye=Object<Camera>("First person");eye.tag="MainCamera";eye.fieldOfView=65;
   eye.gameObject.AddComponent<AudioListener>();storm=eye.gameObject.AddComponent<Weather>();
   title=Resources.Load<Font>("Grotesk");mono=Resources.Load<Font>("Plex");
   coachPhoto=Resources.Load<Texture2D>("Meridian");
-  city.Build();city.Apply(JsonUtility.FromJson<Snapshot>(Resources.Load<TextAsset>("Archive").text));
-  startup=Time.time;city.Animate();
-  if(review)StartCoroutine(Env("OUTLOOK")=="2"?WindowReview():Env("OUTLOOK")=="1"?Outlook():Env("CAST")=="1"?Portraits():Env("LOAD")=="1"?LoadTrial():Env("FILM").Length!=0?Film():Survey());
+  yield return Opening();
+  city.Build();InstallMirrors();city.Apply(JsonUtility.FromJson<Snapshot>(Resources.Load<TextAsset>("Archive").text));
+  startup=Time.time;city.Animate();ready=true;
+  if(intro)StartCoroutine(RevealTrain());
+  if(Env("PERF")!=""&&Env("HOST")==""){benchmark=true;Application.runInBackground=true;StartCoroutine(RideBench());}
+  else if(review)StartCoroutine(Env("OUTLOOK")=="2"?WindowReview():Env("OUTLOOK")=="1"?Outlook():Env("CAST")=="1"?Portraits():Env("LOAD")=="1"?LoadTrial():Env("FILM").Length!=0?Film():Survey());
   else{
    NetworkStart();Lock(true);
    if(Env("WALKTEST")=="1")StartCoroutine(Walktest());
@@ -47,19 +50,19 @@ public partial class Genoryn:MonoBehaviour {
   Cursor.lockState=active?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!active;
  }
  void OnApplicationFocus(bool focused){if(!focused){PauseMic();CloseChat();}else if(eye&&!menu&&!writing)Lock(true);}
- void OnDestroy(){NetworkStop();Lock(false);}
+ void OnDestroy(){CloseMirrors();NetworkStop();Lock(false);}
  float Near(Vector3 q)=>Vector3.Distance(q,player);
  bool AtTable=>player.y<1&&Near(District.console)<5.77f;
  void Update(){
-  if(review||removal!=null)return;
-  Service();city.Animate();storm.servicePhase=city.phase;storm.speed=0;
-  bool composing=ChatKeys();
+  if(!ready||review||removal!=null)return;
+  city.PublishWorld();Service();city.Animate();storm.servicePhase=city.phase;storm.speed=0;
+  bool composing=benchmark||ChatKeys();
   if(!composing&&(Input.GetKeyDown(KeyCode.Space)||Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.Tab))){
    if(exploring){exploring=false;city.selected=0;city.Map();}
-   else{menu=!menu;PauseMic();Lock(!menu);if(menu){deckOpened=Time.unscaledTime;voicePage=0;}}
+   else{menu=!menu;PauseMic();Lock(!menu);if(menu){deckOpened=Time.unscaledTime;voicePage=0;agendaPage=0;agendaOpen=Input.GetKeyDown(KeyCode.Space);}}
    PauseMic();
   }
-  if(!composing&&!menu&&Application.isFocused&&!returning){
+  if(!intro&&!composing&&!menu&&Application.isFocused&&!returning){
    if(Input.GetMouseButtonDown(0))Lock(true);
    TransitKeys();
    yaw+=Input.GetAxisRaw("Mouse X")*1.61f;
@@ -111,7 +114,8 @@ public partial class Genoryn:MonoBehaviour {
  }
  static readonly Color dark=new(.024f,.024f,.024f,.89f),green=new(.975f,.975f,.975f),silver=new(.73f,.73f,.73f);
  void OnGUI(){
-  if(review||city.current==null)return;
+  if(intro){OpeningFrame();return;}
+  if(!ready||review||city.current==null)return;
   float s=Min(Screen.width/1440f,Screen.height/810f);
   if(!menu&&removal==null)s=Min(s,Max(.86f,s*.81f));GUI.matrix=Matrix4x4.Scale(new(s,s,1));
   float w=Screen.width/s,h=Screen.height/s;var live=city.current.live;
@@ -128,10 +132,11 @@ public partial class Genoryn:MonoBehaviour {
     var inspect=city.Inspect(eye);
     if(inspect!=null){Plate(new(29,103,351,37),dark);Label(inspect,new(43,107,330,28),14,false,false,green);}
    }
-   Plate(new(23,23,308,43),dark);
+   Plate(new(23,23,346,43),dark);
    Plate(new(23,23,2,43),live?activeMint:silver);
-   Label(status+"  #"+city.current.height,new(37,29,185,30),14,false,false,live?green:silver);
-   Label(self==0?"OFFLINE":(1+guests.Count)+" ONLINE",new(210,29,107,30),14,false,true);
+   GUI.DrawTexture(new Rect(35,30,29,29),brand);
+   Label(status+"  #"+city.current.height,new(75,29,185,30),14,false,false,live?green:silver);
+   Label(self==0?"OFFLINE":(1+guests.Count)+" ONLINE",new(248,29,107,30),14,false,true);
    Plate(new(w*.5f-1,h*.5f-1,3,3),new Color(1,1,1,.64f));
    string prompt=Hint();
 

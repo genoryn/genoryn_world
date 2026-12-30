@@ -383,4 +383,3 @@ for host in (False,True):
   if host:o.scale=(1.08,)*3
 bpy.context.scene.render.engine='CYCLES'
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'Art'/'Wayfarers.blend'))
-

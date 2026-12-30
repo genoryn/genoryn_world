@@ -29,8 +29,9 @@ public partial class Genoryn{
   GUI.BeginGroup(new(w/2-646,h/2-371+(1-enter)*10,1292,742));
   Plate(new(0,0,1292,742),stroke);Plate(new(1,1,1290,740),ink);
   Plate(new(0,0,190,3),signal);
-  Words("Genoryn",32,16,150,31,true);
-  Words("World",168,16,130,31,true,mutedText);
+  GUI.DrawTexture(new Rect(31,18,37,37),brand);
+  Words("Genoryn",79,16,150,31,true);
+  Words("World",215,16,118,31,true,mutedText);
   Words("MERIDIAN   /   ORBITAL LINE   01",342,26,365,13,false,mutedText);
   Words((self==0?"OFFLINE":(guests.Count+1)+" ONLINE")+"    /    "+status,952,25,311,14,false,signal,true);
   Plate(new(32,75,1228,1),stroke);
@@ -66,13 +67,13 @@ public partial class Genoryn{
   }
   Key(32,0,"WASD","Walk");Key(32,1,"MOUSE","Look around");Key(32,2,"E","Use or sit");Key(32,3,"R","Terrace route");
   Key(253,0,"F","Hold to talk");Key(253,1,"Y","World chat");Key(253,2,"M",storm.muted?"Enable music":"Mute music");Key(253,3,"1 2 3","Gestures");
-  Key(485,0,"SHIFT E","Laptop website");Key(485,1,"SPACE","Toggle menu");Key(485,2,"TAB","Toggle menu");Key(485,3,"ESC","Back");
+  Key(485,0,"SHIFT E","Laptop website");Key(485,1,"SPACE","Schedule");Key(485,2,"TAB","Voice & crew");Key(485,3,"ESC","Back");
   Plate(new(728,97,532,557),card);
   if(agendaOpen)Calendar();else VoiceDeck();
   Plate(new(32,670,1228,1),stroke);
   Words("GENORYN WORLD    /    "+Application.version,32,689,325,13,false,mutedText);
   Words(storm.muted?"RADIO OFF":"RADIO ON",346,689,121,13,false,mutedText);
-  if(DeckButton(new(490,682,217,45),agendaOpen?"Voice & passengers":"Meetings   /   "+agenda.Length/4)){PauseMic();btnTalk=false;agendaOpen=!agendaOpen;}
+  if(DeckButton(new(490,682,217,45),agendaOpen?"Voice & passengers":"Schedule   /   "+agenda.Length/4)){PauseMic();btnTalk=false;agendaOpen=!agendaOpen;}
   if(DeckButton(new(748,682,199,45),"Leave world"))Application.Quit();
   if(DeckButton(new(961,682,299,45),"Resume     /     Space",true)){PauseMic();menu=false;Lock(true);}
   GUI.EndGroup();

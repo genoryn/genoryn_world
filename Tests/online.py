@@ -12,7 +12,24 @@ from session import encode
 from gateway import Gateway
 import relay,trust
 
+def enroll(root):
+    k=ec.generate_private_key(ec.SECP256R1())
+    name=x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME,'Test operator')])
+    now=dt.datetime.now(dt.timezone.utc)
+    signed=(x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(k.public_key())
+        .serial_number(x509.random_serial_number()).not_valid_before(now-dt.timedelta(minutes=1))
+        .not_valid_after(now+dt.timedelta(hours=1)).add_extension(x509.BasicConstraints(ca=False,path_length=None),True)
+        .add_extension(x509.ExtendedKeyUsage([x509.oid.ExtendedKeyUsageOID.CLIENT_AUTH]),True).sign(k,hashes.SHA256()))
+    (root/'operator.crt').write_bytes(signed.public_bytes(serialization.Encoding.PEM))
+    (root/'operator.key').write_bytes(k.private_bytes(serialization.Encoding.PEM,serialization.PrivateFormat.PKCS8,serialization.NoEncryption()))
+def workstation(root):
+    verify=ssl.SSLContext.load_verify_locations
+    def configure(ctx,*a,**kw):
+        verify(ctx,*a,**kw)
+        if ctx.protocol==ssl.PROTOCOL_TLS_CLIENT:ctx.load_cert_chain(root/'operator.crt',root/'operator.key')
+    return patch.object(ssl.SSLContext,'load_verify_locations',configure)
 def prepare(root):
+    enroll(root)
     k=ec.generate_private_key(ec.SECP256R1())
     name=x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME,'Temporary room')])
     now=dt.datetime.now(dt.timezone.utc)
@@ -43,7 +60,9 @@ class RoomTests(unittest.IsolatedAsyncioTestCase):
         await self.server.wait_closed()
         self.tmp.cleanup()
     async def join(self,name='Zarazi',mode='keeper',otp='unit-otp',build='a'*64,password='unit-test-passphrase'):
-        r,w=await relay.authenticate(self.endpoint,build,dict(name=name,mode=mode,password=password,otp=otp))
+        import contextlib
+        with workstation(Path(self.tmp.name)) if mode=='keeper' else contextlib.nullcontext():
+            r,w=await relay.authenticate(self.endpoint,build,dict(name=name,mode=mode,password=password,otp=otp))
         self.sockets.append(w)
         self.assertEqual(w.get_extra_info('ssl_object').version(),'TLSv1.3')
         w.write(encode(dict(kind='join',revision=34,code='',ticket='',keeper=True)))
@@ -70,6 +89,21 @@ class RoomTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(result['announcement'])
         hw.write(encode(dict(kind='chat',detail='Welcome')))
         self.assertTrue(json.loads(await asyncio.wait_for(r.readline(),2))['keeper'])
+    async def test_operator_needs_enrolled_device(self):
+        with self.assertRaises(ValueError):
+            await relay.authenticate(self.endpoint,'a'*64,dict(name='Zarazi',mode='keeper',password='unit-test-passphrase',otp='unit-otp'))
+    async def test_deleted_login_cannot_inherit_new_owner(self):
+        r,w=await relay.authenticate(self.endpoint,'a'*64,dict(mode='register',name='Seat001',password='synthetic-phrase'))
+        self.sockets.append(w)
+        self.g.console.change(dict(action='delete',name='Seat001',confirm='Seat001'))
+        self.g.accounts.enter('register','Seat001',secrets.token_urlsafe(21))
+        w.write(encode(dict(kind='join',revision=34,code='',ticket='')))
+        await w.drain()
+        self.assertEqual(json.loads(await r.readline())['kind'],'denied')
+    async def test_mixed_certificate_input(self):
+        path=Path(self.tmp.name)/'server.crt'
+        path.write_bytes(path.read_bytes()+(path.parent/'server.key').read_bytes())
+        with self.assertRaises(ValueError):trust.room_identity(path)
     async def test_wrong_certificate(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(ssl.SSLCertVerificationError):
@@ -111,4 +145,3 @@ class Updates(unittest.TestCase):
             with self.assertRaises(InvalidSignature):trust.verify(json.dumps(obj),'inventory')
 
 if __name__=='__main__':unittest.main()
-
