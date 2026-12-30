@@ -28,6 +28,7 @@ def decode(raw,now):
     if not isinstance(data['meetings'],list) or len(data['meetings'])>24:
         raise ValueError('Invalid meeting count')
     seen = set()
+    last_stamp = ''
     for m in data['meetings']:
         if type(m) is not dict or m.keys() != {'id','starts_at','room','title'} or not all(isinstance(v,str) for v in m.values()):
             raise ValueError('Unexpected event')
@@ -37,6 +38,9 @@ def decode(raw,now):
         stamp = m['starts_at']
         if not re.fullmatch('[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z',stamp):
             raise ValueError('Invalid UTC date')
+        if stamp < last_stamp:
+            raise ValueError('Out-of-order event')
+        last_stamp = stamp
         t = datetime.fromisoformat(stamp.replace('Z','+00:00')).timestamp()
         if t <= now-3600 or t > start+366*86400+5:
             raise ValueError('Outside publishing period')

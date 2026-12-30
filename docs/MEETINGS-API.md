@@ -19,9 +19,9 @@ Accept: application/json
 ```
 
 * Use HTTPS with TLS 1.3 and mutual certificate authentication. The consumer must validate the service certificate chain and host name. The server requires a client certificate signed by its configured client CA, an exact SHA-256 fingerprint of the DER leaf and the configured source IPv4. The site egress address is distinct from the administrator allowlist. Proxies that terminate TLS or change the source address are unsupported.
-* No API token, operator password, request body, cookies, query string, redirects or identity headers are required. Do not add credentials to URLs. Do not disable certificate checks. No browser CORS policy is enabled.
+* The service rejects authorization headers, cookies, request bodies and query strings. It ignores forwarded identity headers. Do not add credentials to URLs. Do not disable certificate checks. No browser CORS policy is enabled.
 * Call at most once per 30 seconds from one shared backend worker. One reader is supported. Supply site pages and chat from that worker. The service allows 30 authenticated requests per rolling minute. Enforce an upstream firewall and connection limits before the TLS handshake.
-* Use a four-second timeout, no automatic redirects and an upper bound of 24,576 bytes. Keep both system clocks synchronized. Compare the timestamp against the current time before use.
+* Use a four-second socket timeout, a separate deadline for each worker job, no automatic redirects and an upper bound of 24,576 bytes. The reader requires one Content-Length and a single application/json media type. It rejects transfer and content encodings, duplicate length headers and incomplete bodies. The service sends uncompressed, fixed-length JSON. Keep both system clocks synchronized. Compare the timestamp against the current time before use.
 
 ## Successful response
 
@@ -58,7 +58,7 @@ No attendee, count, username, chat text, voice sample or moderation information 
 
 ## Site and chat synchronization
 
-1. On the site host only, configure a directory readable by the dedicated site worker. Place a plain hostname without a port in `feed.host`, the trusted server CA in `feed-ca.crt`, the client certificate chain in `site.crt` and its private key in `site.key`. The example reader uses `/etc/genoryn-site`. Use separate keys for this integration and for administration. Keep the private key mode 0600 and the enclosing directory 0700.
+1. On the site host only, configure a directory readable by the dedicated site worker. Place a fully qualified DNS name or canonical IPv4 address matching a certificate subjectAltName, without a port in `feed.host`, the trusted server CA in `feed-ca.crt`, the client certificate chain in `site.crt` and its private key in `site.key`. The example reader uses `/etc/genoryn-site`. Use separate keys for this integration and for administration. Keep the private key mode 0600 and the enclosing directory 0700.
 2. Use Python 3.11 or later. Place [meeting_contract.py](../Tools/meeting_contract.py) alongside the reader. Import `poll` from [site_reader.py](../Tools/site_reader.py) and pass a Path to the configuration directory. Its command line example prints public data only. Never make the connection host configurable through a website request.
 3. On each valid snapshot replace the website's list atomically. Show the date, explicit time zone and destination. Track chat delivery by meeting ID and destination. For a first deployment decide whether to seed posted IDs to avoid replaying older entries. Use an idempotency key if supported. Recheck visibility immediately before any new chat post. Do not queue unbounded retries.
 4. On a later successful snapshot, remove missing IDs. If a future event disappears, mark its prior chat message cancelled where the chat platform supports editing. Expired entries can simply disappear. A changed time is a cancellation followed by a new ID. A transport error or invalid response is never a cancellation.
@@ -129,7 +129,7 @@ For implementation guidance see the [OWASP REST security guide](https://cheatshe
 
 ## Reject invalid publications at both ends
 
-The [feed](../feed.py) and [website reader](../Tools/site_reader.py) both use the [same validator](../Tools/meeting_contract.py). Reject duplicate JSON keys, repeated meeting IDs, unexpected fields, unrecognized room names, unsupported characters and malformed UTC times. A failed check rejects the whole response. Do not display a partial response or reuse an expired list.
+The [feed](../feed.py) and [website reader](../Tools/site_reader.py) both use the [same validator](../Tools/meeting_contract.py). Reject events out of start order, duplicate JSON keys, repeated meeting IDs, unexpected fields, unrecognized room names, unsupported characters and malformed UTC times. A failed check rejects the whole response. Do not display a partial response or reuse an expired list.
 
 Render every title as plain text using an escaping template or a DOM text node. Never insert a title as HTML, execute it as a command or interpret it as a URL or mention. The website worker needs only the dedicated read identity. It must not receive the game operator certificate, release key, player credentials or database access.
 

@@ -91,6 +91,39 @@ class CalendarTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):decode(b'{"version":1,"version":1}',int(time.time()))
         with self.assertRaises(ValueError):decode(b' '*24577,int(time.time()))
 
+    def test_reader_contract(self):
+        from Tools.site_reader import response_data,endpoint
+        from email.message import Message
+        from io import BytesIO
+        for name in ('http://example.invalid','host:80','x..org','127.1','bad@host.org','a/route','-.invalid'):
+            with self.assertRaises(ValueError):endpoint(name)
+        self.assertEqual(endpoint('meetings.example.invalid'),'meetings.example.invalid')
+        self.add('website','Valid title')
+        data=json.loads(self.file.read_bytes())
+        def response(record, length=None):
+            body=json.dumps(record).encode()
+            r=BytesIO(body)
+            r.status=200
+            r.headers=Message()
+            r.headers['Content-Type']='application/json'
+            r.headers['Content-Length']=length or str(len(body))
+            return r
+        self.assertEqual(response_data(response(data)),data)
+        for length in ('24577','9999','0','-1','1'):
+            with self.assertRaises(ValueError):response_data(response(data,length))
+        for name,value in [('Content-Type','text/html'),('Content-Length','30'),('Transfer-Encoding','chunked'),('Content-Encoding','gzip')]:
+            r=response(data)
+            r.headers[name]=value
+            with self.assertRaises(ValueError):response_data(r)
+        for shift in (-120,60):
+            wrong=dict(data,generated_at=data['generated_at']+shift,expires_at=data['expires_at']+shift)
+            with self.assertRaises(ValueError):response_data(response(wrong))
+        record=data['meetings'][0]
+        for alt in [dict(record,invited=['First']),dict(record,scope='selected'),dict(record,title='@everyone')]:
+            with self.assertRaises(ValueError):response_data(response(dict(data,meetings=[alt])))
+        moved=dict(record,id='0'*24,starts_at=dt.datetime.fromtimestamp(int(time.time())+500,dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))
+        with self.assertRaises(ValueError):response_data(response(dict(data,meetings=[record,moved])))
+
     async def test_mtls(self):
         p=self.path
         root=cert(p,'site-ca')
@@ -121,6 +154,22 @@ class CalendarTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual((await r.json())['meetings'][0]['title'],'Event')
                     self.assertEqual((await s.get(url,ssl=client('other'))).status,403)
                     with self.assertRaises((ClientError,OSError,asyncio.TimeoutError)):await s.get(url,ssl=client(''),timeout=3)
+                    from Tools import site_reader
+                    from unittest.mock import patch
+                    import shutil
+                    (p/'feed.host').write_text('127.0.0.1')
+                    for old,new in [('site-ca.crt','feed-ca.crt'),('reader.crt','site.crt'),('reader.key','site.key')]:
+                        shutil.copyfile(p/old,p/new)
+                    def loopback(host,port,**kw):
+                        self.assertEqual((host,port),('127.0.0.1',47443))
+                        return original(host,runner.addresses[0][1],**kw)
+                    original=site_reader.HTTPSConnection
+                    with patch.object(site_reader,'HTTPSConnection',loopback):
+                        result=await asyncio.to_thread(site_reader.poll,p)
+                        self.assertEqual([m['title'] for m in result['meetings']],['Event'])
+                    for h in ('Cookie','Authorization'):
+                        self.assertEqual((await s.get(url,ssl=ctx,headers={h:'ignored'})).status,400)
+                    self.assertEqual((await s.head(url,ssl=ctx)).status,405)
                     self.assertEqual((await s.post(url,ssl=ctx)).status,405)
                     self.assertEqual((await s.get(url+'?user=x',ssl=ctx)).status,400)
                     self.assertEqual((await s.get(url+'/admin',ssl=ctx)).status,404)

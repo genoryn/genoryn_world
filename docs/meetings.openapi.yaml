@@ -36,9 +36,10 @@ paths:
                         id: {type: string, pattern: '^[a-f0-9]{24}$'}
                         starts_at: {type: string, format: date-time, pattern: 'Z$'}
                         title: {type: string, minLength: 2, maxLength: 48}
-                        room: {type: string, maxLength: 30}
-        '400': {description: Malformed path or request}
+                        room: {type: string, enum: ['Assembly Hall', 'Marketing', 'Engineering', 'Operations', 'Community', 'Studio 01', 'Studio 02', 'Sky Terrace']}
+        '400': {description: Malformed path, unexpected credentials or request body}
         '403': {description: Source IP or client fingerprint rejected}
+        '405': {description: Only GET is available}
         '429': {description: Too many requests. Honor Retry-After.}
         '503': {description: Unavailable or expired projection}
 components:
