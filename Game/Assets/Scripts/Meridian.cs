@@ -228,6 +228,7 @@ public sealed partial class District {
    }
   }
   var host=Chair(101); b.Disk(host,1.27f,1.13f,.145f,.26f,4);b.Ring(host+up*.066f,1.235f,.056f,.025f,.27f,9,.84f);
+  FitMicrophone(b,host);
   Put("Throne",t,host+up*.149f,1.91f,90,"Hide");
   for(int k=0;k<4;k++)b.Ring(host+up*.016f,1.47f+.161f*k,.027f,.02f,.31f,15,.34f);
   for(int j=0;j<8;j++){

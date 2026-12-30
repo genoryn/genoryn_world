@@ -15,7 +15,7 @@ mats={}
 for k,lum,kind,glow in [
  ('Midnight wool',.044,0,0),('Rain twill',.066,1,0),('Lining',.012,0,0),('Piping',.102,1,0),
  ('Carbon',.014,2,0),('Graphite',.042,2,0),('Silk',.094,0,0),('Void',.0003,3,0),('Onyx',.002,4,0),
- ('Silver',.44,5,0),('Pewter',.16,5,0),('Treads',.021,6,0),('Thread',.158,0,0),
+ ('Satin',.142,1,0),('Titanium',.105,5,0),('Silver',.44,5,0),('Pewter',.16,5,0),('Treads',.021,6,0),('Thread',.158,0,0),
  ('Jade glass',.23,5,.48),('Dark',.061,7,0),('Iron',.147,7,0),('Ash',.31,7,0),('Pearl',.53,7,0),('Frost',.78,7,0)]:
  m=bpy.data.materials.new(k)
  ink=lum*(.106 if kind<=2 else 1.)
@@ -86,6 +86,96 @@ def unit(x):return max(0,min(1,x))
 def smooth(x):return unit(x)**2*(3-2*unit(x))
 def curve(n,m,pts,r=.002,N=6):
  return pipes(n,m,[[(*p,r) for p in pts]],N)
+def cut_visor():
+ # Single, opaque faceplate. Broader across the brow, with a chamfered jaw.
+ rings=[(1.464,.031,.133,.031),(1.479,.06,.132,.046),(1.516,.09,.12,.074),
+        (1.563,.108,.114,.091),(1.618,.115,.105,.096),(1.667,.115,.105,.093),
+        (1.692,.109,.102,.088),(1.724,.09,.097,.075),(1.749,.048,.081,.045)]
+ def point(a,j,e=0):
+  z,w,y,d=rings[j];u=sin(a);v=cos(a)
+  return .007+(w+e)*u,y+(d+e)*v+.012*v*u*u,z-.011*max(0,v)**2
+ def mask(x,y,z,a,j):return point(a,j)
+ loft('Head_Visor','Onyx',[(z,.007,y,w,d) for z,w,y,d in rings],0,64,2,mask)
+ for side in (-1,1):
+  for a,metal,t in [(1.02,'Titanium',.0026),(1.11,'Carbon',.0039)]:
+   curve('Head_Frame',metal,[point(a*side,j,.003) for j in range(1,len(rings))],t)
+  curve('Head_Fibre','Jade glass',[point(side*1.015,j,.005) for j in (2,3,4)],.0014)
+def trim_jacket(profile,line):
+ # The yoke, binding, placket and gussets share the cut of the jacket.
+ def fit(i,a,push=.008):
+  z,y,w,d=profile[i]
+  k=1+.056*(.45*sin(13*a+z*3)+.36*sin(8*a-z*5)+.18*cos(22*a+z*4))
+  return line((k*w+push)*sin(a),y+(k*d+push)*cos(a),z,a%tau,i)
+ def between(r,a,lift):
+  j=int(r);t=r-j
+  return V(fit(j,a,lift)).lerp(V(fit(j+1,a,lift)),t)
+ def panel(name,mat,rows,cols,fn):
+  vs=[fn(i/rows,j/cols) for i in range(rows+1) for j in range(cols+1)]
+  mesh('Body_'+name,mat,vs,[(a,a+1,a+cols+2,a+cols+1) for i in range(rows) for a in range(i*(cols+1),i*(cols+1)+cols)],1)
+ for s in [-1,1]:
+  # Contrasting cut on the shoulder, tapering into the side seam.
+  def yoke(u,v):
+   a=.086+v*1.54
+   return between(13.63+1.18*v+u*3.44,s*a,.007)
+  panel('StormYoke','Satin',9,36,yoke)
+  curve('Body_YokeEdge','Titanium',[yoke(0,j/36) for j in range(37)],.0025)
+  curve('Body_YokeEdge','Carbon',[yoke(.074,j/36) for j in range(37)],.003)
+  curve('Body_Seam','Piping',[fit(j,s*.173) for j in range(2,17)],.0035)
+  curve('Body_Binding','Pewter',[fit(j,s*.072) for j in range(1,16)],.0014)
+  for j in range(3):
+   t=j*.115
+   curve('Body_Reflex','Silver',[between(14.38+t+u*.41,s*(.34+u*.25),.015) for u in [0,.33,.67,1]],.002)
+  # Offset waist welt. A zipper pull and hand topstitching.
+  def slit(t):return between(4.41+6.26*t,s*(.88-.46*t),.013)
+  curve('Body_Welt','Graphite',[slit(j/30) for j in range(31)],.008)
+  curve('Body_Welt','Titanium',[slit(j/30)+V((0,.006,0)) for j in range(31)],.00155)
+  x,y,z=slit(.82)
+  rounded('Body_Pull','Pewter',x,y+.009,z-.012,.009,.007,.036,.002)
+ # Double hem and seam tape across the lower back.
+ for j,m,r in [(1,'Titanium',.0025),(2,'Graphite',.006),(12,'Piping',.0035)]:
+  a0=1.19 if j==12 else .055
+  curve('Body_Trim',m,[fit(j,a0+(tau-a0*2)*i/100) for i in range(101)],r)
+ for i in range(41):
+  t=i/40
+  z=.804+t*.48
+  j=next(n for n in range(1,len(profile)) if profile[n][0]>z)
+  start=profile[j-1];end=profile[j]
+  y=V(start[:3]).lerp(V(end[:3]),(z-start[0])/(end[0]-start[0]))[1]
+  y+=start[3]+(end[3]-start[3])*(z-start[0])/(end[0]-start[0])
+  x=.0021*(-1 if i%2 else 1)
+  curve('Body_Stitches','Titanium',[(x-.005,y+.012,z),(x+.005,y+.012,z)],.00185,5)
+ rounded('Body_Clasp','Pewter',0,.216,1.249,.023,.014,.048,.005)
+ rounded('Body_Inset','Carbon',0,.226,1.248,.012,.006,.034,.002)
+ rounded('Body_Filament','Jade glass',0,.231,1.259,.008,.003,.005,.001)
+def robe_inlay(surf):
+ # Velvet stole with two metal selvedges and quiet, repeated lozenges.
+ for s in (-1,1):
+  def trim(j,u,e=.014):
+   a=s*(.167+.171*u+.23*smooth((j-10)/4))
+   return V(surf(j,a,e))
+  vs=[trim(j,u/10) for j in range(16) for u in range(11)]
+  fs=[(k,k+1,k+12,k+11) for j in range(15) for k in range(11*j,11*j+10)]
+  mesh('Robe_Stole','Satin',vs,fs,2)
+  for u,m,w in [(0,'Titanium',.0031),(.11,'Graphite',.0024),(.9,'Titanium',.0017),(1,'Pewter',.0032)]:
+   pipes('Robe_Edge',m,[[(*trim(j,u,.018),w) for j in range(16)]],6,2)
+  for i in range(4,14):
+   a=trim(i,.5,.022)
+   b=trim(i+1,.5,.022)
+   p=trim(i,.14,.022).lerp(trim(i+1,.14,.022),.5)
+   q=trim(i,.86,.022).lerp(trim(i+1,.86,.022),.5)
+   curve('Robe_Embroidered','Titanium',[a.lerp(b,.16),p,a.lerp(b,.84),q,a.lerp(b,.16)],.00124,5)
+  for j in (5,8,11):
+   x,y,z=trim(j,.5,.025)
+   oval('Robe_Pin','Jade glass',x,y,z,.003,.003,.005,8)
+def finish_cuffs(q,s,dx,dy,dz,host):
+ for z,tone,r in [(.887,'Carbon',.011),(.898,'Titanium',.003),(.876,'Titanium',.002)]:
+  curve(q+'Arm_Rim',tone,[(s*.291+dx+.057*cos(i*tau/36),.044+dy+.06*sin(i*tau/36),z+dz) for i in range(37)],r)
+ if s<0:
+  x=s*.29+dx
+  rounded(q+'Arm_Dial','Pewter',x,.105+dy,.888+dz,.041,.012,.032,.005)
+  rounded(q+'Arm_Dial','Onyx',x,.112+dy,.888+dz,.036,.005,.027,.003)
+  rounded(q+'Arm_Dial','Jade glass',x,.115+dy,.888+dz,.023,.002,.003,.0008)
+
 def hood(host):
  # Outer cloth returns inside the brim. The cut is asymmetric and flares
  # at both cheeks. The hood is recessed above the eyes.
@@ -98,10 +188,12 @@ def hood(host):
   rho=.003*sin(5*a+j*.43)+.0018*sin(11*a-j*.67)+.0016*sin(3*a+j)
   rho+=.0045*sin(9*a+j*.36)*max(0,1-c*c)+.007*sin(14*a+.45*j)*max(0,-c)
   y=f+rim*(.053*c-.028*max(0,-c)+.009*sin(5*a+.3))+.004*sin(a*2-.61*j)
-  y+=.018*max(0,c)*rim if host else 0
+  y+=.018*max(0,c)*rim if host else .007*rim
+  if not host:h-=.019*max(0,c)**2
   x=(w+rho+extra)*s*(1-.154*c)+.008*sin(c*4+j*.29)
   Z=z+(h+rho+extra)*c+.009*sin(a*3)*rim-.013*rim*max(0,c)**2+.009*max(0,c)*cos(2*a)
   if host:Z-=.153*max(0,c)**1.37*rim+.034*max(0,c)*smooth((j-1)/5)+.008*rim
+  if host:Z+=.011*rim*max(0,c)
   return .007+S*x,.051+S*y,1.618+(Z-1.618)*S
  N=96
  vs=[pt(i*tau/N,j) for j in range(len(loops)) for i in range(N)]
@@ -117,6 +209,11 @@ def hood(host):
  for j,sz,col in [(10,.0035,'Carbon'),(11,.00125,'Pewter' if host else 'Piping'),(8,.0017,'Piping')]:
   curve('Head_Welt',col,[pt(tau*i/160,j,.001) for i in range(161)],sz)
  for s in [-1,1]:
+  curve('Head_Piping','Titanium',[pt(s*(.54+j*.023),9,.0033) for j in range(84)],.0021)
+  if host:
+   for i in range(5):
+    a=.39+i*.198
+    curve('Head_Pattern','Titanium',[pt(s*(a+t*.139),j,.004) for t,j in [(0,9),(.5,8),(1,9)]],.0014)
   for a in (.69,.73):
    curve('Head_Panel','Piping' if a==.69 else 'Carbon',[pt(s*a+.07*sin(j*.33),j,.001) for j in range(1,11)],.00139)
  stitches=[]
@@ -124,7 +221,7 @@ def hood(host):
  pipes('Head_Stitches','Thread',stitches,4)
  # No eyes or inset facial features. The visitors have one seamless smoked visor.
  oval('Head_Recess','Void',.007,.061,1.602,.13*S,.115,.17)
- if not host:oval('Head_Visor','Onyx',.007,.094,1.614,.114,.086,.154,48)
+ if not host:cut_visor()
  if host:beard()
 def beard():
  # Bell-shaped cut, white at the tips. Each wisp follows a guide curl and
@@ -174,9 +271,25 @@ def sleeve(s,host):
  (.919,.291,.042,.069,.069),(.928,.293,.042,.077,.079),(.943,.296,.039,.073,.083),(.954,.3,.034,.063,.077),(.973,.298,.026,.073,.083),(.985,.294,.026,.071,.079),(.995,.294,.026,.063,.071),(1.03,.299,.02,.079,.089),(1.104,.301,-.004,.08,.097),(1.125,.301,-.007,.083,.089),(1.137,.301,-.009,.067,.082),(1.147,.301,-.011,.086,.108),(1.165,.299,-.013,.091,.097),(1.182,.294,-.012,.075,.092),(1.202,.295,-.01,.086,.106),(1.253,.284,-.003,.087,.098),(1.314,.266,.004,.102,.111),(1.37,.246,.018,.101,.115),(1.425,.222,.025,.087,.098),(1.454,.206,.023,.045,.061),(1.459,.2,.021,.017,.034)]
  def fabric(x,y,z,a,i):
   f=smooth((i-2)/2)*smooth((23-i)/2)
-  return x+.004*f*sin(6*a+z*57),y+.003*f*sin(9*a+z*36),z+f*(.019*sin(a+z*31)+.014*cos(a*2-z*28)+.013*sin(5*a+z*17))
- rings=[(z+dz,s*x+dx,y+dy,w,d) for z,x,y,w,d in profile]
- loft(q+'Arm_Sleeve','Midnight wool' if host else 'Rain twill',rings,.048,44,2,fabric)
+  tuck=.55+.4*smooth((1.28-z)*5)
+  return x+.003*f*sin(6*a+z*57),y+.003*f*sin(9*a+z*36),z+f*tuck*(.013*sin(a+z*31)+.009*cos(a*2-z*28)+.007*sin(5*a+z*17))
+ # Ease out the repeated ridges around the elbow and taper toward the cuff.
+ rings=[]
+ for j,(z,x,y,w,d) in enumerate(profile):
+  if j in range(4,20):
+   w=.6*w+.2*(profile[j-1][3]+profile[j+1][3])
+   d=.6*d+.2*(profile[j-1][4]+profile[j+1][4])
+  rings.append((z+dz,s*x+dx,y+dy,w*.936,d*.955))
+ def seam(j,a):
+  z,x,y,w,d=rings[j]
+  return fabric(x+(w+.004)*sin(a),y+(d+.004)*cos(a),z,a,j)
+ if not host:
+  for j,m,w in [(16,'Piping',.005),(17,'Titanium',.0022)]:
+   curve(q+'Arm_Seam',m,[seam(j,i*tau/32) for i in range(33)],w)
+  for m,delta,r in [('Carbon',0,.006),('Titanium',.059,.00152)]:
+   curve(q+'Arm_Panel',m,[seam(j,s*(1.07+delta+.12*sin(j*.24))) for j in range(3,21)],r)
+ loft(q+'Arm_Sleeve','Midnight wool' if host else 'Rain twill',rings,.032,44,2,fabric)
+ finish_cuffs(q,s,dx,dy,dz,host)
  # Gathered wrist, recessed side seam, bound cuff.
  for z,col in [(.873,'Piping'),(.884,'Lining'),(.907,'Piping')]:
   curve(q+'Arm_Cuff',col,[(s*.291+dx+.054*cos(i*tau/40),.044+dy+.056*sin(i*tau/40),z+dz) for i in range(41)],.002)
@@ -210,6 +323,10 @@ def trousers(s):
   f=smooth((j-1)/3)
   return x,y+.007*sin(z*39+a*4)*f,z+f*(.008*sin(a*2+z*19)+.015*cos(a*2-z*31))
  loft(q+'_Trouser','Midnight wool',[(z,*pos(z),w,w*1.12) for z,w in profile],.074,36,2,wrinkle)
+ # Discreet ankle-facing reflective inserts sit above the heel seam.
+ for i in (3,4):
+  z,w=profile[i];x,y=pos(z)
+  curve(q+'_Tape','Titanium',[(x+(w+.003)*sin(a),y+(1.12*w+.005)*cos(a),z+.004*sin(a)) for a in (s*(.35+k*.108) for k in range(18))],.0023)
  # Rounded heel, lifted toe, double-stitched welt and contoured vamp.
  shoe='LeftFoot' if s<0 else 'RightFoot'
  def shaped(x,y,z,a,j):
@@ -248,6 +365,7 @@ def torso(host):
     path.append((.222*sin(a),-.008+.162*cos(a),z,.006 if k==0 else .003))
    pipes('Body_Pocket','Carbon' if not k else 'Piping',[path])
  pipes('Body_Zip','Silver' if host else 'Pewter',[[(0,y+d+.009,z+.019*smooth((7-i)/7),.0036 if host else .0017) for i,(z,y,w,d) in enumerate(profile)]],8,2)
+ trim_jacket(profile,line)
  # Folded collar with distinct cotton lining.
  for i in range(3 if host else 2):
   def drape(x,y,z,a,j):return x,y,z-.059*cos(a+i*.36)+.012*sin(4*a+.93*i)
@@ -285,6 +403,7 @@ def vestment():
  def surf(j,a,b=.004):
   z,w,d=profile[j]
   return drape((w+b)*sin(a),.005+(d+b)*cos(a),z,a,j)
+ robe_inlay(surf)
  for a in [-.083,-.057,0,.057,.083]:
   pipes('Robe_Border','Piping' if abs(a)==.083 else 'Lining',[[(*surf(j,a,.008),.0028 if a else .006) for j in range(len(profile))]],8,2)
  for j in (1,3):

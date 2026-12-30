@@ -89,6 +89,38 @@ class RoomTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(result['announcement'])
         hw.write(encode(dict(kind='chat',detail='Welcome')))
         self.assertTrue(json.loads(await asyncio.wait_for(r.readline(),2))['keeper'])
+    async def test_call_and_pa_on_room_transport(self):
+        # No live credentials or network peers. Position both test users next to
+        # seats as a fixture, then go through the actual TLS message handlers.
+        from session import seat_location
+        async def receive(reader):
+            return json.loads(await asyncio.wait_for(reader.readline(),2))
+        h,hw,host=await self.join()
+        r,w,passenger=await self.join('UpperRidge','register')
+        self.assertTrue(host['canRise'])
+        self.assertFalse(passenger['canRise'])
+        for desc,reader,writer,n in [(host,h,hw,101),(passenger,r,w,1)]:
+            g=self.g.room.clients[desc['id']]
+            x,y,z=seat_location(n)
+            g.x,g.y,g.z=x,y,z-.4
+            writer.write(encode(dict(kind='sit',seat=n)))
+            self.assertEqual((await receive(reader))['hall'],n)
+        w.write(encode(dict(kind='rise',keeper=True,seat=101)))
+        silent=base64.b64encode(bytes(640)).decode()
+        w.write(encode(dict(kind='voice',pcm=silent,announcement=True)))
+        self.assertTrue((await receive(h))['question'])
+        self.assertEqual(self.g.room.clients[passenger['id']].hall,1)
+        hw.write(encode(dict(kind='voice',pcm=silent)))
+        self.assertTrue((await receive(r))['announcement'])
+        hw.write(encode(dict(kind='rise')))
+        self.assertEqual((await receive(r))['hall'],0)
+        self.assertEqual((await receive(h))['hall'],101)
+        hw.write(encode(dict(kind='leave')))
+        self.assertEqual((await receive(h))['hall'],0)
+        hw.write(encode(dict(kind='voice',pcm=silent,announcement=True)))
+        hw.write(encode(dict(kind='chat',detail='test marker')))
+        self.assertEqual((await receive(r))['kind'],'chat')
+
     async def test_operator_needs_enrolled_device(self):
         with self.assertRaises(ValueError):
             await relay.authenticate(self.endpoint,'a'*64,dict(name='Zarazi',mode='keeper',password='unit-test-passphrase',otp='unit-otp'))

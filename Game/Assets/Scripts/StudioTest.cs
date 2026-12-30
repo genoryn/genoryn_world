@@ -40,6 +40,7 @@ public partial class Genoryn{
    if(storm.LoadingMaps||storm.GlassRain!=2||Shader.GetGlobalFloat("_WetGlass")<1.54f||storm.Tier!=grade||res!=(grade>=2?4096:2048)||storm.Motion||storm.Stops!=.25f)Debug.LogError("FAIL graphics transition "+grade);
    else Debug.Log("STUDIO async "+grade+" res "+res+" frames "+wait);
   }
+  if(Env("SOUNDTEST")=="1")yield return AssemblyAudioChecks();
   Debug.Log("STUDIO finished");Application.Quit();
  }
 }

@@ -49,20 +49,43 @@ Shader "Meridian/Wayfarer" {
     if(k<=2){
      float pattern=cos(2180*p.y+1371*(p.x+p.z))*sin(1820*(p.z-p.x)+230*p.y);
      c*=1+.08*pattern*(1.-smoothstep(.00029,.0011,length(fwidth(p))));
-     c*=.22;
-     c+=float3(.86,.94,1.)*.096*pow(saturate(dot(refl,normalize(float3(-.41,.84,-.37)))),17.);
+     // Distinguish woven wool, bias-cut satin, waterproof twill and glove leather.
+     float satin=k==1&&lum>.14?1.:0.;
+     float shell=k==2?.79:k==1?.48:.31;
+     float weave=saturate(1.-length(fwidth(p))*290.);
+     float bias=sin((p.x-p.y+p.z)*1380.)*sin((p.x+p.y*.34)*1470.);
+     float seams=pow(.5+.5*sin(315.*p.y+89.*p.x+25.*sin(4.*p.z)),9.);
+     c*=(.34+.58*satin)*(.97+weave*(.085*bias+.042*seams));
+     c+=float3(.86,.94,1.)*(.023+.051*shell)*pow(saturate(dot(refl,normalize(float3(-.41,.84,-.37)))),14.);
      float velvet=pow(1.-saturate(dot(n,v)),2.)*saturate(.54+.46*cos(3.1*n.y+1.1*n.z));
      c+=float3(.065,.071,.081)*velvet;
-     float sheen=.26+.075*k;
-     c+=rim*fresnel+sheen*(.72*pow(spec,35.)+.11*pow(spec,6.))+(.055+.04*k)*ceiling+mint*.12*strip;
+     float sheen=.12+.12*shell;
+     float ribbon=pow(saturate(1.-abs(refl.y+.04*cos(19.*p.x)-.27)*4.),4.);
+     float keyline=pow(saturate(1.-abs(abs(refl.x)-.62)*8.),5.)*saturate(refl.y+.42);
+     c+=float3(.72,.84,.94)*(.015+.04*shell+.083*satin)*(keyline+.51*ribbon);
+     c+=.018*pow(saturate(dot(normalize(key+v),n)),5.);
+     c*=.78+.22*saturate(n.y+.4);
+     c+=rim*fresnel*.66+sheen*(.72*pow(spec,32.)+.11*pow(spec,6.))+(.028+.027*k)*ceiling+mint*.064*strip;
      c+=.047*pow(saturate(dot(refl,normalize(float3(-.94,.42,-.27)))),20.);
      if(lum<.011)c*=.28;
     }else if(k==3)c=.00041;
-    else if(k==4)c=.0019+mint*(.065*strip+fresnel*.015)+.032*ceiling+.073*pow(spec,43.);
+    else if(k==4){
+     // Smoked faceplate. The visor has no facial features.
+     float band=abs(refl.y-.28-.07*refl.x);
+     float softLine=exp(-band*29.);
+     float catchLight=exp(-abs(band-.034)*181.)*smoothstep(.07,.87,abs(refl.x));
+     float sideWindow=pow(saturate(1.-abs(abs(refl.x)-.73)*4.2),6.);
+     c=.002+mint*(.031*strip+.05*fresnel+.039*softLine)
+       +float3(.61,.79,.88)*(.044*ceiling+.084*pow(spec,56.)+.18*catchLight+.049*sideWindow);
+     c*=.67+.55*smoothstep(1.49,1.72,p.y);
+    }
     else if(k==5)c=lum*(.35+.34*light+1.45*ceiling+1.06*strip+2.6*pow(spec,22.))+mint*f.dye.z;
     else if(k==7){
      float l=smoothstep(1.613,1.49,p.y);
-     c=lum*(.65*light+.28)*(.21+.69*l)+.043*pow(spec,9.);
+     float grain=.917+.083*sin(417.*p.x+17.*sin(26.*p.y));
+     float root=smoothstep(1.608,1.493,p.y);
+     c=lum*(.63*light+.26)*(.19+.63*l)*grain*(.62+.38*root)+.029*pow(spec,9.);
+     c+=float3(.82,.88,1.)*.041*pow(saturate(1.-abs(refl.y-.19)*1.45),7.)*root;
     }
     c+=_DressingLight*(.26*c+.032*rim+.017*pow(saturate(n.y+.55),2.)+float3(.085,.097,.105)*pow(saturate(dot(n,normalize(v+float3(.74,.49,0)))),8.));
     return float4(c*occlusion,1);

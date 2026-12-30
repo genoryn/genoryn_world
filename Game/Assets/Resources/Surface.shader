@@ -7,6 +7,7 @@ SubShader { Tags {"RenderType"="Opaque"} Cull Off Pass {
  #pragma target 4.0
  #include "Obsidian.cginc"
  #include "Finishes.cginc"
+ float _LecternState;
  sampler2D _Water;
  float4x4 _RefVP; float _MirrorY;
  float4 frag(interp i):SV_Target{
@@ -160,6 +161,21 @@ SubShader { Tags {"RenderType"="Opaque"} Cull Off Pass {
      col*=.09+.91*shade;
     }
    }
+  }
+  // A separate fine wire weave for the PA capsule, filtered at distance.
+  if(mat==36){
+   float3 axis=normalize(float3(.82,.32,.57));
+   float3 side=normalize(cross(float3(0,1,0),axis));
+   float3 q=p-float3(-.262,1.53,30.009);
+   float2 crossSection=float2(dot(q,side),dot(q,cross(axis,side)));
+   float2 net=float2(atan2(crossSection.y,crossSection.x+.000001)*11.46,dot(q,axis)*283.);
+   float fade=1.-smoothstep(.21,.87,max(fwidth(net.x),fwidth(net.y)));
+   float2 thread=cos(6.283185*(net.xy+net.yx*float2(.44,-.47)));
+   float wire=saturate(.49+.48*max(thread.x,thread.y)*fade);
+   col=(.011+wire*wire*.083+sheen*(.49+.73*wire))*(.49+.51*saturate(n.y));
+  }
+  if(mat==35){
+   col=_LecternState>1.5?float3(.21,2.71,1.39):_LecternState>.5?float3(.37,.42,.45):float3(.018,.021,.023);
   }
   float signal=arrivalMask(p);
   if(mat==26)col=float3(1.,.021,.006)*e;

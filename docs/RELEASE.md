@@ -1,33 +1,34 @@
-# Genoryn World 0.4.6 · Meridian after dark
+# Genoryn World 0.4.7 · Assembly service
 
-**Windows x64** · [Player guide](https://github.com/genoryn/genoryn_world/blob/main/docs/FIELD-GUIDE.md) · [Gallery](https://github.com/genoryn/genoryn_world/blob/main/docs/GALLERY.md#windows-046)
+The passenger and host outfits have been rebuilt in Blender. Look for the smoked visor, cut shoulder panels, cuff hardware, woven stole and enamel pendant. The freestanding hall microphone lights up during an address. See [player captures](GALLERY.md#windows-047) and the [test report](RENDERING-047.md).
 
-## Inside the train
+| Control | Action |
+| --- | --- |
+| W A S D | Walk at 2.15 m/s forward. Backward travel and strafing are slower. |
+| Hold either Shift | Walk briskly at 2.52 m/s forward. Stairs use 1.28 and 1.46 m/s. |
+| Shift + E | Open the site at a laptop. |
+| E | Sit or stand. The head chair is reserved for Zarazi. |
+| Hold F | Speak. Release to stop transmitting. |
+| G | After sitting down as Zarazi, ask the main hall to rise. |
 
-- Walk to the front windows to see the compass inlaid on both decks. Visit the server gallery to see the new perforated faces, vent grilles, handles and cabinet indicators. The lights are decorative. Select a block in the model to see miner contributions.
-- Visit a meeting suite for a closer look at the stationery and table settings. Walk outside during a stop and follow the covered terrace to the warm reading lamps. Rain runs off the curved eaves into drain grates and ripples across the stone.
-- Look past the Genesis ring to see aerials, service galleries and diagonal braces. The six tower profiles still represent the same network activity. The model and distant towers use simpler shared geometry.
-- Daylight controls have been retired. An old time-of-day preference is cleared on a normal startup. Other graphics settings remain available. Use Space → Graphics → Rain on glass to change the droplets.
-- Chat, proximity audio, seat permissions and the train schedule retain their previous rules.
+## Speaking on the train
 
-## Rendering and scope
+People in the same space hear your normal voice at full level through 4 m. Sound fades to zero at 12 m. Muted people stay muted. Nearby footfalls use one distance curve, reach up to 10 m and duck during speech.
 
-The Unity Built-in pipeline uses HDR buffers, screen-space bounce and contact shading, projected reflections and an art-directed lunar sky. Drops sample a single extra opaque color copy per camera on High and Ultra. Very thin surfaces and objects outside the image may have incomplete reflections. The build uses rasterization. The [performance report](RENDERING-046.md) records the initial and repeat runs, including slow frames.
+At the head chair the microphone indicator is pale when ready and green while transmitting. Hold F to address every deck. A question from the assembly goes to the host and nearby passengers. A spectator elsewhere cannot receive the dedicated question feed. The host uses ordinary proximity voice after standing. The voice level in the passenger menu remains adjustable.
 
-Materials include [Metal Plate 02](https://polyhaven.com/a/metal_plate_02) and [Granite Tile 02](https://polyhaven.com/a/granite_tile_02) from Poly Haven. Third-party assets require their respective licenses for source builds.
+G releases occupied audience seats 1 through 100. The host, meeting suites, round table, lounges, terrace and people already standing stay in place. The server checks the role and seat, returns each listener to their saved approach point and limits successful calls to one every eight seconds. There is no lockout on sitting down again.
 
-## Windows release candidate
+## Rollout
 
-Only use the installer from the approved release channel when available. The source snapshot may be ahead of the public release. Verify the exact filename and digest before installing.
+Update the room service before enabling the signed 0.4.7 client build. The welcome message includes the optional canRise flag. The client sends a rise request only on updated rooms. The server checks its own session and seat data on every call. It never takes a passenger list or destination from the player. Older clients follow the existing seat result and crowd messages. Voice continues to use 16 kHz mono PCM in 20 ms packets.
 
-```powershell
-Get-FileHash .\GenorynWorld-0.4.6-Setup.exe -Algorithm SHA256
-```
+## Local candidate
 
-Expected SHA-256 from the build workstation
+The Windows setup file is **GenorynWorld-0.4.7-Setup.exe**. This build does not carry an Authenticode signature. The update channel and inventory have their own publisher signatures. Obtain published installers from the approved channel and verify the file digest before installation.
 
-```text
-835723466c13979b97f8760bb1a6b78d4e1c91c0c88bdcbd9664fca0faf2f4c3
-```
+SHA-256
 
-The installer has no Authenticode publisher signature. Updates use a signed channel and a signed file inventory. The direct Windows preview runs from the bundled archive offline.
+~~~text
+be1ed2d5718d53d3f87c335a7cdee7db9005ffc39e3bb207bc39357543b9f280
+~~~

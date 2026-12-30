@@ -21,7 +21,7 @@ import carriage
 from identity import Accounts
 
 ROOT = Path(__file__).resolve().parent
-EXE = ROOT / 'Build/0.4.6/GenorynWorld.exe'
+EXE = ROOT / 'Build/0.4.7/GenorynWorld.exe'
 PORT = 47318
 RADIUS = 12.0
 CAPACITY = 100
@@ -209,6 +209,7 @@ class Room:
         self.lan_blocks={}
         self.counter = 0
         self.arrival=-100.
+        self.last_rise=-100.
         self.state = None
         self.last_active = time.monotonic()
         # First run catches the final approach. All players share this service.
@@ -323,6 +324,18 @@ class Room:
         def reply(status):
             g.send(encode(dict(kind='result',detail=status,hall=g.hall)))
         if not g.placed:return
+        if msg['kind']=='rise':
+            # Never trust a client-provided role, seat list or return position.
+            if not g.announcing:return
+            if now-self.last_rise<8:return reply('Wait before calling the hall again')
+            audience=[p for p in self.clients.values() if p is not g and p.placed
+                      and 1<=p.hall<=100 and p.standing is not None]
+            if not audience:return reply('No one is seated in the hall')
+            self.last_rise=now
+            for p in audience:
+                p.stand()
+                p.send(encode(dict(kind='result',hall=0,detail='All rise  /  Assembly hall')))
+            return reply(f'All rise  /  {len(audience)} stood up')
         if msg['kind']=='sign':
             n=int(msg.get('seat',0))
             if 1<=n<=3 and now-g.gestured>=1.5:
@@ -376,7 +389,7 @@ class Room:
         if g.tokens<0:raise ValueError('Rate limit')
         if kind in ('kick','block','unblock','blocked'):
             return self.moderate(g,msg)
-        if kind in ('sign','leave','sit'):
+        if kind in ('sign','leave','sit','rise'):
             return self.action(g,msg,now)
         if self.console and kind in ('voice','chat') and not self.console.flags[kind]:return
         if kind=='chat':return self.chat(g,msg.get('detail'),now)
@@ -421,7 +434,7 @@ class Room:
             if not isinstance(hello,dict) or hello['kind'] != 'join' or not secrets.compare_digest(self.code, hello['code']):
                 return
             if hello.get("revision")!=34:
-                writer.write(encode(dict(kind='removed',detail='Update to Meridian 0.4.6')))
+                writer.write(encode(dict(kind='removed',detail='Update to Meridian 0.4.7')))
                 return
             if len(self.clients) >= CAPACITY:
                 writer.write(encode(dict(kind='full')))
@@ -463,7 +476,7 @@ class Room:
             guest.alias=alias
             guest.lan_source=source
             self.clients[guest.ident] = guest
-            guest.send(encode(dict(kind='welcome', id=guest.ident, keeper=keeper,alias=guest.alias,revision=34,x=guest.x,y=guest.y,z=guest.z)))
+            guest.send(encode(dict(kind='welcome', id=guest.ident, keeper=keeper,canRise=bool(keeper),alias=guest.alias,revision=34,x=guest.x,y=guest.y,z=guest.z)))
             if self.console:self.console.meetings.send(guest,join=True)
             if self.state:
                 guest.send(encode(self.state))

@@ -62,17 +62,23 @@ public partial class Genoryn{
   return result;
  }
  void TransitKeys(){
+  if(OnAir&&Input.GetKeyDown(KeyCode.G)&&!Input.GetKeyDown(KeyCode.E)){
+   if(!assemblyControl)Tell("Room update required for All rise");
+   else if(blend<.99f)Tell("Wait until seated");
+   else SendAction("rise");
+   return;
+  }
   if(Input.GetKeyDown(KeyCode.R))route=!route;
   if(Input.GetKeyDown(KeyCode.M)){storm.muted=!storm.muted;Tell(storm.muted?"Music muted":"Music on");}
   for(int i=0;i<3;i++)if(Input.GetKeyDown(KeyCode.Alpha1+i)){SendAction("sign",i+1);Tell(new[]{"Hello","Thank you","Yes"}[i]);}
   if(returning||!Input.GetKeyDown(KeyCode.E))return;
   if(exploring){exploring=false;city.selected=0;city.Map();return;}
   if(chair>0){
-   if(AtLaptop&&Input.GetKey(KeyCode.LeftShift))Application.OpenURL("https://genoryn.io/");
+   if(AtLaptop&&ShiftHeld)Application.OpenURL("https://genoryn.io/");
    else SendAction("leave");return;
   }
   if(AtTable){exploring=true;return;}
-  if(AtLaptop&&Input.GetKey(KeyCode.LeftShift)){Application.OpenURL("https://genoryn.io/");return;}
+  if(AtLaptop&&ShiftHeld){Application.OpenURL("https://genoryn.io/");return;}
   int n=Nearby();
   if(n==101&&!keeper){Tell("Reserved for Zarazi Sokani");return;}
   if(n!=0){SendAction("sit",n);return;}
@@ -91,7 +97,7 @@ public partial class Genoryn{
  }
  string Hint(){
   if(returning)return "Returning to the train";
-  if(OnAir)return "F   Address all passengers     E   Stand up";
+  if(OnAir)return assemblyControl?"F  All decks    G  All rise    E  Stand":"F   Address all passengers     E   Stand up";
   if(chair>0)return AtLaptop?"E  Stand   Shift+E  Website":"E   Stand up";
   if(AtTable)return "E   Browse blocks";
   if(AtLaptop)return Nearby()>0?"E  Sit    Shift+E  Website":"E   Open genoryn.io";

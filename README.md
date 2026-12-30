@@ -12,7 +12,13 @@ The scenery follows public data from [Genoryn](https://genoryn.io/). A separate 
 
 | Build | Platform | Network view | Social features |
 | :--- | :--- | :--- | :--- |
-| **0.4.6** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
+| **0.4.7** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
+
+## Assembly service
+
+![Zarazi and a passenger](docs/gallery/047-Encounter.png)
+
+Hold **F** in the host chair to address the whole train. Only the authenticated host can use **G** from that chair. Everyone in seats 1–100 stands up. Passengers in other rooms remain seated.
 
 ## Light and weather aboard Meridian
 
@@ -29,7 +35,7 @@ Press **Space → Graphics** or **Tab → Graphics**. Meridian stays in perpetua
 
 Adjust exposure by a quarter stop at a time. Motion blur can be disabled on High and Ultra. Reset restores High, Natural rain, neutral exposure and motion blur. If you see **Streaming surfaces**, you can keep walking while maps load. Hardware and available graphics memory affect performance.
 
-[View the new journey in pictures](docs/GALLERY.md#windows-046) · [Read the build notes](docs/RELEASE.md) · [Frame times](docs/RENDERING-046.md)
+[View the new journey in pictures](docs/GALLERY.md#windows-047) · [Read the build notes](docs/RELEASE.md) · [Frame times](docs/RENDERING-047.md)
 
 ## Speaking on board
 
@@ -111,6 +117,7 @@ Press **Tab** for passengers and voice controls. Hold **F** to talk and release 
 | Input | Action | Input | Action |
 | :--- | :--- | :--- | :--- |
 | **W A S D** | Walk and climb stairs | **Mouse** | Look around |
+| **Hold Shift** | Walk faster | **G** | Call the hall to rise from the host chair |
 | **Space** | Schedule or resume | **Tab** | Voice and passengers |
 | **E** | Inspect, sit, stand or finish | **Shift + E** | Open genoryn.io at a laptop |
 | **F** | Hold to talk | **Y** | Open chat |

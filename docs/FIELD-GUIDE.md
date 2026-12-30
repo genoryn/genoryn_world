@@ -17,8 +17,10 @@ Press **Space → Graphics** or **Tab → Graphics**. Meridian stays in perpetua
 
 Adjust exposure by a quarter stop at a time. Motion blur can be disabled on High and Ultra. Reset restores High, Natural rain, neutral exposure and motion blur. If you see **Streaming surfaces**, you can keep walking while maps load. Hardware and available graphics memory affect performance.
 
-[View the new journey in pictures](GALLERY.md#windows-046) · [Read the build notes](RELEASE.md)
+[View the new journey in pictures](GALLERY.md#windows-047) · [Read the build notes](RELEASE.md)
 
+
+Hold either **Shift** while walking for a quicker pace. Release to slow down. **Shift + E** still opens the site by a laptop.
 
 ## A first trip in six stops
 
@@ -41,6 +43,12 @@ The model uses a moving window. A tower leaving that window does not mean the mi
 ![Seating in the assembly hall](gallery/Tour-03-Assembly.jpg)
 
 Walk around the table on either side. Continue down a side aisle past the stairway to reach the hall on the same deck. Aim toward a seat and use **E** to sit or stand. Each seat has a single occupant. Only the authenticated host can occupy the central chair. The host’s voice reaches the whole train only while seated there.
+
+#### Calling the hall
+
+![Host microphone](gallery/047-Mic.png)
+
+Once seated as Zarazi, hold **F** to use the green-lit microphone. Press **G** to call the audience to its feet. This affects seats 1–100 only. Everyone else keeps their seat. The action has an eight-second cooldown. If G is absent, check that both the server and player are updated.
 
 #### Asking a question
 

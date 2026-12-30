@@ -76,7 +76,7 @@ public partial class Genoryn{
   }
   Key(32,0,"WASD","Walk");Key(32,1,"MOUSE","Look around");Key(32,2,"E","Use or sit");Key(32,3,"R","Terrace route");
   Key(253,0,"F","Hold to talk");Key(253,1,"Y","World chat");Key(253,2,"M",storm.muted?"Enable music":"Mute music");Key(253,3,"1 2 3","Gestures");
-  Key(485,0,"SHIFT E","Laptop website");Key(485,1,"SPACE","Schedule");Key(485,2,"TAB","Voice & crew");Key(485,3,"ESC","Back");
+  if(OnAir&&assemblyControl)Key(485,0,"G","Hall · All rise");else if(AtLaptop)Key(485,0,"SHIFT E","Laptop website");else Key(485,0,"SHIFT","Walk faster");Key(485,1,"SPACE","Schedule");Key(485,2,"TAB","Voice & crew");Key(485,3,"ESC","Back");
   Plate(new(728,97,532,557),card);
   if(displayOpen)DisplayControls();else if(agendaOpen)Calendar();else VoiceDeck();
   Plate(new(32,670,1228,1),stroke);

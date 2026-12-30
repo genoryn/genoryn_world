@@ -11,7 +11,14 @@ public partial class Genoryn:MonoBehaviour {
  readonly District city=new();
  Camera eye;Weather storm;
  Vector3 player=District.spawn;
- public const float WalkingSpeed=2.02f;
+ public const float WalkingSpeed=2.15f,BriskSpeed=2.52f;
+ static bool ShiftHeld=>Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift);
+ static Vector3 WalkTarget(Vector3 axis,float heading,bool stair,bool brisk){
+  float speed=stair?(brisk?1.46f:1.28f):(brisk?BriskSpeed:WalkingSpeed);
+  speed*=axis.z<0?.73f:axis.z==0?.82f:1f;
+  return Quaternion.Euler(0,heading,0)*axis.normalized*speed;
+ }
+ public static float StepLength(float metresPerSecond)=>.765f+.088f*SmoothStep(0,1,InverseLerp(2.03f,BriskSpeed,metresPerSecond));
  float yaw,pitch=2,walk,stride;
  Vector3 walking;
  bool menu,review,exploring,benchmark;
@@ -84,12 +91,9 @@ public partial class Genoryn:MonoBehaviour {
    }
    Vector3 axis=new((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),0,(Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
    bool stair=Abs(player.z)<4.82f&&Abs(player.x)<1.76f;
-   float speed=stair?1.21f:WalkingSpeed;
-   if(axis.z<0)speed*=.73f;
-   else if(axis.z==0)speed*=.82f;
    if(exploring||chair>0||returning||blend>.01f)axis=Vector3.zero;
    float dt=Min(.05f,Time.deltaTime);
-   var demand=Quaternion.Euler(0,yaw,0)*axis.normalized*speed;
+   var demand=WalkTarget(axis,yaw,stair,ShiftHeld);
    bool slowing=Vector3.Dot(walking,demand)<=0;
    float grip=player.x>8.15f?Lerp(.93f,.79f,Clamp01(storm.RainLevel)):1;
    float acceleration=(slowing?11.65f:stair?6.83f:8.39f)*grip;
@@ -101,7 +105,8 @@ public partial class Genoryn:MonoBehaviour {
    if(Abs(v.z)>.00001f&&prior.z==player.z)walking.z=0;
    float step=Vector3.Distance(prior,player);
    int heel=FloorToInt(walk/PI);
-   walk+=step*PI/(stair?.44f:.765f);storm.speed=step/Max(.001f,Time.deltaTime);
+   storm.speed=step/Max(.001f,Time.deltaTime);
+   walk+=step*PI/(stair?.44f:StepLength(walking.magnitude));
    if(FloorToInt(walk/PI)!=heel){
     storm.Shoe(heel,player,eye.transform.right,player.x>8,player.y>.01f&&player.y<4.39f,false);
     storm.PrintStep(heel,player,v);landing=stair?.016f:.009f;
@@ -177,7 +182,7 @@ public partial class Genoryn:MonoBehaviour {
    }else if(prompt!=""){
     Plate(new(w*.5f-203,h-84,406,46),dark);Label(prompt,new(w*.5f-183,h-77,368,30),16);
    }else if(Time.time-startup<9){
-    Plate(new(w*.5f-212,h-84,424,46),dark);Label("WASD  Walk   Y Chat   F Talk   SPACE Menu",new(w*.5f-194,h-76,404,30),14);
+    Plate(new(w*.5f-276,h-84,552,46),dark);Label("WASD Walk   SHIFT Faster   Y Chat   F Talk   SPACE Menu",new(w*.5f-263,h-76,536,30),14);
    }
   }else{
    PassengerDeck(w,h,status);return;

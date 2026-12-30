@@ -48,8 +48,11 @@ public sealed partial class Weather {
   for(int i=0;i<4;i++)for(int j=0;j<2;j++)contact[i,j]=Strike(i,j);
   for(int i=0;i<PoolCount;i++){
    var a=soleBus[i]=Workshop.Object<AudioSource>("Footfall");
-   a.playOnAwake=false;a.spatialBlend=1;a.rolloffMode=AudioRolloffMode.Linear;
-   a.minDistance=1.7f;a.maxDistance=10;a.dopplerLevel=0;a.priority=189;
+   a.playOnAwake=false;a.spatialBlend=i<2?1:.86f;a.dopplerLevel=0;
+   // Use exactly one distance curve. Reserve the first two channels for the listener.
+   a.minDistance=1.7f;a.maxDistance=10;a.priority=i<2?127:155;
+   a.rolloffMode=AudioRolloffMode.Custom;
+   a.SetCustomCurve(AudioSourceCurveType.CustomRolloff,AnimationCurve.Linear(0,1,1,1));
   }
  }
  public void CheckFootfalls(){
@@ -72,16 +75,31 @@ public sealed partial class Weather {
  public void Step(int index,bool wet,bool stair){
   Shoe(index,transform.position-Vector3.up*1.59f,transform.right,wet,stair,false);
  }
+ public static float FootGain(Vector3 listenerEye,Vector3 source){
+  var feet=listenerEye-Vector3.up*1.55f;
+  var d=feet-source;
+  if(Abs(d.y)>2.4f||d.sqrMagnitude>=100)return 0;
+  // Avoid transmitting sound through the wall of a private meeting suite.
+  if(District.Meeting(feet)!=District.Meeting(source))return 0;
+  float t=InverseLerp(1.7f,10,d.magnitude);
+  return .092f*(1-SmoothStep(0,1,t))/(1+.049f*d.sqrMagnitude);
+ }
  public void Shoe(int index,Vector3 pos,Vector3 right,bool wet,bool stair,bool remote){
-  Vector3 delta=transform.position-pos;
-  if(remote&&(delta.sqrMagnitude>88||Abs(delta.y-1.53f)>2.46f))return;
+  float level=remote?FootGain(transform.position,pos):.077f;
+  if(level<.0004f)return;
   int surface=wet?1:stair?2:pos.z< -34||pos.y>4&&Abs(pos.x)>3.5f?3:0;
-  int bus=remote?2+(nextFoot++ & 0x7fffffff)%(PoolCount-2):index&1;
+  int bus=index&1;
+  if(remote){
+   int left=PoolCount-2;
+   do{
+    bus=2+nextFoot;nextFoot=(nextFoot+1)%(PoolCount-2);
+   }while(soleBus[bus].isPlaying&&--left>0);
+   if(soleBus[bus].isPlaying)return;
+  }
   var a=soleBus[bus];
-  if(remote&&a.isPlaying)return;
   a.transform.position=pos+right*((index&1)==0?-.127f:.127f)+Vector3.up*.08f;
   a.pitch=(stair?1.07f:wet?.94f:1)+.038f*Sin(index*4.38f);
-  float gain=(Announcing||talking?.43f:1)*(remote?.031f/(1+.042f*delta.sqrMagnitude):.077f);
+  float gain=(Announcing||talking?.40f:1)*level;
   a.PlayOneShot(contact[surface,index&1],gain*(wet?.87f:.73f));
   if(foot[index%4])a.PlayOneShot(foot[index%4],gain*(surface==3?.31f:.59f));
  }

@@ -2,6 +2,20 @@
 
 [Getting started](../README.md) · [Running a room](OPERATIONS.md) · [Meeting API](MEETINGS-API.md)
 
+## Windows 0.4.7
+
+Unity Windows player captures from an offline test. The audience is a simulated load of 99 listeners and one host.
+
+![Updated passenger and Zarazi](gallery/047-Encounter.png)
+
+![Host microphone](gallery/047-Address.png)
+
+![View from seat 101](gallery/047-Mic.png)
+
+![Before the call](gallery/047-Seated.png)
+
+![The same assembly after the call](gallery/047-Standing.png)
+
 ## Windows 0.4.6
 
 Captured in the Unity Windows player using archive data. The rain and clouds move even during a stop.

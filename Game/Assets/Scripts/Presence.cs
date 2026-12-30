@@ -10,7 +10,7 @@ using static UnityEngine.Mathf;
 
 [Serializable] public class Person {public int id,gesture,hall;public float x,y,z,yaw;public bool keeper;public string alias;}
 [Serializable] public class Envelope {
- public string kind,pcm,code,ticket,alias,detail;public bool keeper,muted,announcement,question;public string[] names;public int id,seat,hall,train,revision;public Person[] people;
+ public string kind,pcm,code,ticket,alias,detail;public bool keeper,muted,announcement,question,canRise;public string[] names;public int id,seat,hall,train,revision;public Person[] people;
  public float x,y,z,yaw,phase,pace,rate;
  public Envelope(string k){kind=k;}
 }
@@ -101,7 +101,8 @@ public sealed class Visitor {
  public void Destroy(){
   actor?.Dispose();if(audio){Stop();UnityEngine.Object.Destroy(audio.clip);}if(body)UnityEngine.Object.Destroy(body.gameObject);
  }
- public void Stop(){audio.Stop();audio.clip.SetData(silence,0);heard=voicePower=0;}
+ readonly AddressVoice channel=new();
+ public void Stop(){channel.Clear();audio.Stop();audio.clip.SetData(silence,0);heard=voicePower=0;}
  public bool broadcast,question;
  public static float ListeningLevel=1;
  public bool Speaking=>!muted&&heard>0&&Time.time-heard<.2f&&voicePower>.04f;
@@ -123,12 +124,7 @@ public sealed class Visitor {
    audio.clip.SetData(silence,0);
    write=(audio.timeSamples/320*320+960)%16000;
   }
-  for(int i=0;i<320;i++){
-   float v=(short)(pcm[i*2]|pcm[i*2+1]<<8)/32768f*ListeningLevel;
-   // Extra local gain is optional. Round the peaks instead of hard clipping.
-   float over=Abs(v)-.8f;
-   sample[i]=over>0?Sign(v)*(.8f+.16f*over/(over+.16f)):v;
-  }
+  channel.Decode(pcm,sample,broadcast,ListeningLevel);
   float energy=0;for(int i=0;i<320;i++)energy+=sample[i]*sample[i];
   voicePower=Lerp(voicePower,Clamp01(Sqrt(energy/320)*10),.42f);
   audio.clip.SetData(sample,write);write=(write+320)%16000;heard=Time.time;
@@ -164,15 +160,15 @@ public sealed class Visitor {
   if(!muted&&hall==0&&settle<=0&&movement>.2f&&movement<4.1f){
    bool ramp=body.position.y>.01f&&body.position.y<4.39f;
    travelled+=Vector3.Distance(body.position,prior);
-   float length=ramp?.441f:.765f;
+   float length=ramp?.44f:Genoryn.StepLength(velocity);
    if(travelled>=length){
     travelled-=length;
     if(Weather.Listener)Weather.Listener.Shoe(++strike,body.position,body.right,body.position.x>8,ramp,true);
    }
-  }
+  }else if(hall>0||settle>0||muted)travelled=0;
   Appear();
   float spoken=!muted&&heard>0&&Time.time-heard<.18f?voicePower:0;
-  float range=Vector3.Distance(me,dest);
+  float range=Vector3.Distance(me,body.position);
   if(Ready){
    // Only cull across an unbroken portion of the opaque mezzanine. Keep voices live.
    Vector3 p=body.position;
@@ -190,7 +186,7 @@ public sealed class Visitor {
 
 public partial class Genoryn {
  RoomConnection room;
- int self;bool keeper,btnTalk;
+ int self;bool keeper,btnTalk,assemblyControl;
  readonly Dictionary<int,Visitor> guests=new();
  int voicePage;
  float voiceMixLevel=1;
@@ -249,7 +245,7 @@ public partial class Genoryn {
    try{e=JsonUtility.FromJson<Envelope>(line);}catch(Exception){continue;}
    if(e==null)continue;
    switch(e.kind){
-    case "offline":sync=false;ClearChat();self=chair=0;keeper=false;Crowd(Array.Empty<Person>());city.current.live=false;PauseMic();break;
+    case "offline":assemblyControl=false;District.MicLight(false,false);sync=false;ClearChat();self=chair=0;keeper=false;Crowd(Array.Empty<Person>());city.current.live=false;PauseMic();break;
     case "agenda":ReceiveAgenda(e);break;
     case "chat":ReadChat(e);break;
     case "slow":Tell(e.detail);break;
@@ -259,7 +255,7 @@ public partial class Genoryn {
      Debug.Log("Route corrected");break;
     case "welcome":
      if(e.revision!=34){removal="Please restart the room with Meridian "+Application.version+".";room.Dispose();Lock(false);menu=true;return;}
-     self=e.id;keeper=e.keeper;alias=e.alias??"Visitor";rosterReady=false;storm.Greet();
+     self=e.id;keeper=e.keeper;assemblyControl=keeper&&e.canRise;alias=e.alias??"Visitor";rosterReady=false;storm.Greet();
      player=new(e.x,e.y,e.z);walking=Vector3.zero;
      Debug.Log("Room connected as "+(keeper?"Zarazi":"visitor"));break;
     case "removed":case "full":
@@ -300,7 +296,8 @@ public partial class Genoryn {
    if(g.broadcast)address=true;
    else if(g.question||Vector3.Distance(Physical,g.dest)<8)speakers++;
   }
-  float mix=(address?.26f:1)/Sqrt(Max(1,speakers));
+  float mix=(address?.21f:1)/Sqrt(Max(1,speakers));
+  District.MicLight(OnAir||occupied.Contains(101),address||OnAir&&recording);
   voiceMixLevel=Lerp(voiceMixLevel,mix,1-Exp(-Time.deltaTime*(mix<voiceMixLevel?35:5)));
   foreach(var g in guests.Values){
    g.Tick(Physical,OnAir,voiceMixLevel);var p=g.body.position;

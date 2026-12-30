@@ -43,6 +43,28 @@ public partial class Genoryn {
   Debug.Log("Assembly trial • frame ms median "+times[120].ToString("0.00")+" p95 "+times[227].ToString("0.00")+" at "+Screen.width+"x"+Screen.height+" on "+SystemInfo.graphicsDeviceName);
   storm.Welcome(1.74f);
   yield return View("59-AssemblyTest",eye.transform.position,new(0,1.51f,30.5f),68);
+  // Mirror the first crowd snapshot after a server-authorized assembly call.
+  for(int i=1;i<people.Length;i++){
+   var person=people[i];person.hall=0;person.z+=.61f;
+  }
+  Crowd(people);
+  float elapsed=0,maximum=0;
+  while(elapsed<1.35f){
+   foreach(var guest in guests.Values){
+    var prior=guest.body.position;
+    guest.Tick(eye.transform.position);
+    maximum=Mathf.Max(maximum,Vector3.Distance(prior,guest.body.position));
+   }
+   yield return null;elapsed+=Time.deltaTime;
+  }
+  int standing=0;
+  foreach(var guest in guests.Values){
+   if(!guest.keeper&&guest.hall==0&&Vector3.Distance(guest.body.position,guest.dest)<.015f)standing++;
+  }
+  if(standing!=99||guests[1].hall!=101||maximum>.4f)Debug.LogError("FAIL all rise");
+  Debug.Log("ASSEMBLY standing "+standing+" / 99, largest step "+maximum);
+  yield return View("60-Standing",new(.35f,1.78f,9.68f),new(0,1.51f,30.5f),68);
+  yield return View("61-AllRise",new(.78f,1.83f,28.89f),new(0,1.42f,14),73);
   foreach(var g in guests.Values)g.Destroy();guests.Clear();Application.Quit();
  }
 }

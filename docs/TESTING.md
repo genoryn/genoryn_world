@@ -12,7 +12,7 @@ $env:GNRWORLD_PERF = '3'
 $env:GNRWORLD_FULLHALL = '1'
 $env:GNRWORLD_TIER = '3'
 $log = Join-Path $PWD 'work/graphics.log'
-Start-Process -FilePath '.\Build\0.4.6\GenorynWorld.exe' -ArgumentList @('-force-d3d11','-screen-fullscreen','0','-screen-width','1920','-screen-height','1080','-logFile',$log) -WindowStyle Hidden -Wait
+Start-Process -FilePath '.\Build\0.4.7\GenorynWorld.exe' -ArgumentList @('-force-d3d11','-screen-fullscreen','0','-screen-width','1920','-screen-height','1080','-logFile',$log) -WindowStyle Hidden -Wait
 Select-String -Path $log -Pattern 'STUDIO route|FAIL|Exception|Rendering stopped'
 ```
 
@@ -72,7 +72,7 @@ To replay the timing test on a built development player, use PowerShell from the
 ```powershell
 $env:GNRWORLD_PERF = "1"
 try {
-    Start-Process -FilePath ".\Build\0.4.6\GenorynWorld.exe" -ArgumentList "-screen-fullscreen 0 -screen-width 1600 -screen-height 900" -Wait
+    Start-Process -FilePath ".\Build\0.4.7\GenorynWorld.exe" -ArgumentList "-screen-fullscreen 0 -screen-width 1600 -screen-height 900" -Wait
 } finally {
     Remove-Item Env:GNRWORLD_PERF
 }
@@ -106,3 +106,8 @@ python Tests/feed_test.py
 | Calendar | Check empty state, a fourth event, long titles and several audience types |
 
 A synthetic voice packet checks delivery. Use two consenting participants and headphones to assess actual microphone quality. Never include live credentials, enrollment material or private messages in a public report.
+
+
+## Assembly call
+
+Run `python -B Tests/assembly_call.py` and `python -B Tests/online.py` from the source root. For the Unity audio check set GNRWORLD_SOUNDTEST=1 as well as GNRWORLD_STUDIO=1 with an empty GNRWORLD_CAPTURE directory and no room host. Search the player log for ASSEMBLY and FAIL. The test uses synthetic audio and samples the source buses. Run a separate capture with GNRWORLD_LOAD=1 and no studio flag for the crowd transition.

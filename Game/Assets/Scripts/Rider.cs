@@ -108,7 +108,8 @@ public sealed class Rider {
   if(delta.sqrMagnitude>.000001f&&stride>.01f)
    direction=Vector3.Slerp(direction,delta.normalized,1-Exp(-dt*14)).normalized;
   bool stairs=Abs(transform.position.x)<1.85f&&Abs(transform.position.z)<4.8f;
-  float stepLength=stairs?.40f:.765f;
+  float stepLength=stairs?.40f:Genoryn.StepLength(speed);
+  float brisk=stairs?0:SmoothStep(0,1,InverseLerp(Genoryn.WalkingSpeed,Genoryn.BriskSpeed,speed));
   if(stride>.01f)step=Repeat(step+Min(delta.magnitude,dt*2.55f)/(2*stepLength),1);
   if(gesture!=lastSign){
    lastSign=gesture;int token=gesture%4;
@@ -148,7 +149,7 @@ public sealed class Rider {
   float height=Lerp(stature*(hipRest-.017f+walk*(-.026f-.023f*Cos(2*t)))+rise,sittingHeight+.068f,sit);
   hips.position=transform.position+up*height+right*(-.027f*shift)+f*(.103f*hover+.009f*speech);
   hips.rotation=transform.rotation*Quaternion.Euler(0,swing*5*lead,-2.05f*shift)*pelvis;
-  chest.rotation=Quaternion.AngleAxis(3.4f*walk*lead+14f*hover+sit*2.1f+.58f*breathe+incline,right)
+  chest.rotation=Quaternion.AngleAxis((3.4f+1.93f*brisk)*walk*lead+14f*hover+sit*2.1f+.58f*breathe+incline,right)
       *Quaternion.AngleAxis(-bank,f)
       *Quaternion.AngleAxis(-8.1f*swing*lead+speech*3.4f*Sin(talk*.69f),up)*chest.rotation;
   head.rotation=Quaternion.AngleAxis(-2.2f*walk-.66f*incline-.31f*breathe+speech*(2.84f*Sin(talk*1.76f)+1.47f*Sin(talk*.92f)),right)
@@ -156,7 +157,7 @@ public sealed class Rider {
   for(int i=0;i<2;i++){
    var l=limbs[i];int side=i==0?-1:1;
    var outer=right*side;
-   float armSwing=side*swing*lead;
+   float armSwing=side*swing*lead*(.87f+.17f*brisk);
    float emphasize=speech*(.5f+.5f*Sin(talk+side*1.61f));
    Vector3 arm=-up+outer*(.165f+.046f*emphasize)+f*(-.109f+.33f*armSwing+.018f*breathe+.17f*emphasize);
    Vector3 forearm=-up+f*(.262f+.37f*armSwing+.42f*emphasize)-outer*.022f;
@@ -172,7 +173,7 @@ public sealed class Rider {
    float lift=Sin(PI*swingPhase);
    var foot=transform.position+up*(l.ankleY*stature+.003f)+outer*.115f*stature+f*l.ankleZ;
    foot+=direction*(reach*walk)+outer*(Abs(strafe)*.08f*walk);
-   foot+=up*(lift*walk*(stairs?.165f:.095f));
+   foot+=up*(lift*walk*(stairs?.165f:.095f+.012f*brisk));
    if(stairs){
     float tread=(foot.z+4.8f)/.4f;
     float top=Floor(tread)+1-SmoothStep(0,1,InverseLerp(.13f,0,Repeat(tread,1)));
