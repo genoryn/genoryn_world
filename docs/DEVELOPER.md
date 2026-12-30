@@ -1,6 +1,6 @@
 # Development, testing and local play
 
-Windows local preview 0.4.10 • Meridian at midnight
+Windows local preview 0.4.11 • Meridian at midnight
 
 All players start aboard a two-deck observation train. The environment uses a restrained polished graphite, porcelain, pearl white and mint palette. There is no monochrome post-process. The train stays in a stable coordinate system for player movement, seating and voice. The track and city move relative to the car.
 
@@ -9,7 +9,7 @@ All players start aboard a two-deck observation train. The environment uses a re
 Run **Start Genoryn World.cmd**. Select **Register**, choose an available player name using 3–16 Latin letters, digits or underscores starting with a letter, and enter a separate passphrase of 15–128 characters. **Generate** creates a 24-character password locally. Save the password before entering. **Remember me** is optional and stores the last player's details encrypted for the current Windows account. Only enable this on a private Windows login. Signing in with the box cleared removes the saved profile. **Create and enter** starts the game. To test two players on one PC, start two different accounts. Accounts belong to this installation under the current Windows login. Do not use a wallet password.
 
 
-The current player is in **Build/0.4.10**. Use the launchers so the correct version starts. The standalone executable without the launcher is an offline archive. It cannot join the authenticated room. Keep the launcher running while playing.
+The current player is in **Build/0.4.11**. Use the launchers so the correct version starts. The standalone executable without the launcher is an offline archive. It cannot join the authenticated room. Keep the launcher running while playing.
 
 ## Explore
 
@@ -37,7 +37,7 @@ For an isolated visual check, run the standalone player with GNRWORLD_CAPTURE se
 
 ## Network boundaries
 
-The top-right instrument shows the reported hash rate and the train's speed. The host checks the node about every two seconds, even between blocks. At the reference 17 GH/s the train cruises at about 63.2 km/h. A bounded curve limits the cruise range to 45.5–80.9 km/h, with a 3.5-second smoothing time. The room shares one integrated travel position with all riders. The countdown updates as the speed changes. The train brakes to zero at the terrace, then accelerates after the doors close. Archive mode returns to reference timing and labels the ride as offline.
+The top-right instrument shows the reported hash rate and the train's speed. The host checks the node about every two seconds, even between blocks. At the reference 17 GH/s the two cruise legs differ in length and duration. The speed factor is bounded between 0.72 and 1.28, with a 3.5-second smoothing time. The room shares one integrated travel position with all riders. The countdown updates as the speed changes. The train brakes to zero at the terrace, then accelerates after the doors close. Archive mode returns to reference timing and labels the ride as offline.
 
 The host reads only GET /v1/info and GET /v1/block/{height} from the installed node at 127.0.0.1 port 30334. Chain ID, genesis and block linkage are checked. It never starts mining or opens a wallet. No credentials, voice or movement are written to the chain. The offline snapshot ends at block 78837.
 

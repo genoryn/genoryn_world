@@ -1,4 +1,4 @@
-param([string]$Version="0.4.10",[string]$RoomCertificate="")
+param([string]$Version="0.4.11",[string]$RoomCertificate="")
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 $py="work/release-env/Scripts/python.exe"

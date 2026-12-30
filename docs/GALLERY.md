@@ -2,24 +2,32 @@
 
 [Getting started](../README.md) · [Running a room](OPERATIONS.md) · [Meeting API](MEETINGS-API.md)
 
-## Gravity Run · Windows 0.4.10
+## Gravity Run · Windows 0.4.11
 
 These stills come from the Windows player in offline capture mode. The network layout in a live room varies with public activity.
 
-![The front fairing at night](gallery/0410-Nose.jpg)
+![The front fairing at night](gallery/0411-Nose.jpg)
 
-| ![Front view](gallery/0410-Board200.jpg) | ![Boarding with a full train](gallery/0410-FullTrain.jpg) |
+| ![Front view](gallery/0411-Board200.jpg) | ![Boarding with a full train](gallery/0411-FullTrain.jpg) |
 | --- | --- |
 | Seat 01, restraints open | Seat 10, nine offline test passengers |
-| ![Articulated coachwork](gallery/0410-Loaded.jpg) | ![Descending in the last car](gallery/0410-FullDescent.jpg) |
+| ![Articulated coachwork](gallery/0411-Loaded.jpg) | ![Descending in the last car](gallery/0411-FullDescent.jpg) |
 | Upper station | First drop |
 
-![A drop through the towers](gallery/0410-Run910.jpg)
+![Individual sprung cushions](gallery/0411-Shells.jpg)
 
-| ![Loading platform](gallery/0410-Platform.jpg) | ![Open carriage](gallery/0410-Sled.jpg) |
+| ![Entering the spiral](gallery/0411-Run3190.jpg) | ![Over the cloud deck](gallery/0411-Run3950.jpg) |
+| --- | --- |
+| Second crest | Lower turn |
+| ![Lights through fog](gallery/0411-Run2521.jpg) | ![Descending through the bank](gallery/0411-Run4228.jpg) |
+| First low pass | Storm light in the spiral |
+
+![A drop through the towers](gallery/0411-Run910.jpg)
+
+| ![Loading platform](gallery/0411-Platform.jpg) | ![Open carriage](gallery/0411-Sled.jpg) |
 | --- | --- |
 | Upper platform | Ten open seats |
-| ![Core transit](gallery/0410-Run2010.jpg) | ![Open cloud deck](gallery/0410-OuterSky.jpg) |
+| ![Core transit](gallery/0411-Run2010.jpg) | ![Open cloud deck](gallery/0411-OuterSky.jpg) |
 | Approach to a miner aperture | Outward view from the train |
 | ![Screening room](gallery/049-Cinema145.jpg) | ![Council](gallery/049-SkyCouncil.jpg) |
 | Projector and screen | Upper conference table |

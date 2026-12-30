@@ -84,7 +84,7 @@ public partial class Genoryn:MonoBehaviour {
  bool AtTable=>player.y<1&&Near(District.console)<5.77f;
  void Update(){
   if(!ready||review||removal!=null)return;
-  city.PublishWorld();Service();city.Animate();storm.servicePhase=city.phase;storm.speed=0;
+  city.PublishWorld();Service();city.SetRideLoad(occupied,chair,blend);city.Animate();storm.servicePhase=city.phase;storm.speed=0;
   bool composing=benchmark||ChatKeys();
   if(!composing&&(Input.GetKeyDown(KeyCode.Space)||Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.Tab))){
    if(exploring){exploring=false;city.selected=0;city.Map();}

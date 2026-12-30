@@ -22,7 +22,7 @@ public sealed partial class District {
    t=Clamp(t,0,duration);
    return length*(t<ramp?End(t):t>duration-ramp?duration-ramp-End(duration-t):t-ramp*.5f)/(duration-ramp);
   }
-  return seconds<160?Leg(seconds,160,GravityStop):GravityStop+Leg(seconds-240,270,4*Lap-GravityStop);
+  return seconds<160?Leg(seconds,160,GravityStop):GravityStop+Leg(seconds-270,240,4*Lap-GravityStop);
  }
  public Transform outside;Transform rails;
  static Transform Create()=>Node("Krypton • moving scenery").transform;
@@ -239,7 +239,7 @@ public sealed partial class District {
  public void Animate(){
   float u=Clamp(phase,0,510);
   float distance=Travel(u);
-  velocity=pace*(u<160?GravityStop/140*SmoothStep(0,1,Min(u,160-u)/20):(4*Lap-GravityStop)/250*SmoothStep(0,1,Min(u-240,510-u)/20))/Cruise;
+  velocity=pace*(u<160?GravityStop/140*SmoothStep(0,1,Min(u,160-u)/20):(4*Lap-GravityStop)/220*SmoothStep(0,1,Min(u-270,510-u)/20))/Cruise;
   int tenth=RoundToInt(Speed*10);
   if(current!=null&&(tenth!=lastTenth||Time.frameCount%20==0)){
    lastTenth=tenth;

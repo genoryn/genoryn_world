@@ -80,15 +80,15 @@ Open **Space**. Read the local date and UTC offset first. The clock in each card
 
 ### Gravity Run · Upper platform
 
-The train visits two different stops. Press **R** for the door on the right above the network model. The timetable follows network speed between stations. The duration of the ride stays fixed.
+The train visits two different stops. Press **R** for the door on the right above the network model. The timetable follows network speed between stations. The one-minute ride follows a 3.08 km course. After the second miner opening, the train banks twice around the cloud spiral and climbs out on the return leg.
 
 | Time after train stops | What to do |
 | --- | --- |
 | 0–2 s | Wait for the door to open. |
 | 2–32 s | Approach the left or right aisle and press **E** to board or leave. The server reserves the first valid request for each seat. |
 | 32–33 s | Restraints close. Once locked you stay seated until the car returns. |
-| 33–63 s | Look around with the mouse. The track climbs to 171 m above the local datum and dives to −52 m. Wind and camera angle follow the car. |
-| 63–80 s | Step onto the platform. Automatic guidance brings you back aboard before departure. |
+| 33–93 s | Look around with the mouse. The track climbs to 171 m above the local datum and dives to −73 m. Wind and camera angle follow the car. |
+| 93–110 s | Step onto the platform. Automatic guidance brings you back aboard before departure. |
 
 **Motion notice.** This optional sequence includes steep drops, banked turns, rapid acceleration, lightning and thunder. You can watch it from the train instead. A missed ride means waiting for the next circuit.
 

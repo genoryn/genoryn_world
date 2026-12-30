@@ -8,7 +8,7 @@ public sealed partial class District {
  void BuildInduction(){
   var arch=new AeroMesh();
   // Open, staggered fins on the lift, dive and brake runs. Keep the sky unobstructed.
-  foreach(var set in new[]{(1.76f,5,5.2f),(8.96f,6,9.9f),(14.3f,4,9.2f),(19.08f,5,10f),(26.04f,6,6f)}){
+  foreach(var set in new[]{(1.76f,5,5.2f),(8.96f,6,9.9f),(14.3f,4,9.2f),(19.08f,5,10f),(24.83f,4,7f),(30.13f,4,6f),(34.65f,6,10f),(40.57f,5,12f),(44.2f,6,11f),(49.5f,5,10f),(56.04f,6,6f)}){
    float start=TickDistance(set.Item1);
    for(int k=0;k<set.Item2;k++){
     float time=TrackTime(start+k*set.Item3);

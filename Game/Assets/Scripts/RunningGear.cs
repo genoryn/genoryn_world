@@ -3,7 +3,7 @@ using static UnityEngine.Mathf;
 using static AeroMesh;
 
 public sealed partial class District {
- const int ArcCount=1800;
+ const int ArcCount=3600;
  readonly float[] arc=new float[ArcCount+1];
  Camera coachProbe;
  RenderTexture envCube;
@@ -26,7 +26,7 @@ public sealed partial class District {
    var v=RunPoint(i/60f,out _);arc[i]=arc[i-1]+(v-last).magnitude;last=v;
   }
   // Constant spatial pitch keeps the cross ties evenly spaced through both drops.
-  const int sections=12,steps=128;
+  const int sections=26,steps=128;
   float span=arc[ArcCount]/sections;
   for(int i=0;i<sections;i++){
    var mesh=new AeroMesh();
@@ -69,7 +69,7 @@ public sealed partial class District {
  }
  void AlignCars(float t){
   float travel=TickDistance(t);
-  float locked=SmoothStep(0,1,InverseLerp(191.96f,192.85f,phase))*SmoothStep(0,1,InverseLerp(222.96f,222.3f,phase));
+  float locked=SmoothStep(0,1,InverseLerp(191.96f,192.85f,phase))*SmoothStep(0,1,InverseLerp(252.96f,252.3f,phase));
   for(int j=0;j<cars.Length;j++){
    // Every axle uses its own distance, including the two portions of the track
    // on opposite sides of the launch seam. No time-delay approximation.
@@ -78,7 +78,7 @@ public sealed partial class District {
    cars[j].SetLocalPositionAndRotation(RunPoint(u,out _),RunOrientation(u));
    lapBars[j].localRotation=Quaternion.Euler(Lerp(42,0,locked),0,0);
   }
-  if(phase>154&&phase<242)CaptureSteel();
+  if(phase>154&&phase<272)CaptureSteel();
   else metal.SetFloat("_CaptureWeight",0);
  }
  void CaptureSteel(){

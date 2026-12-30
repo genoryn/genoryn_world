@@ -22,6 +22,7 @@ Shader "Meridian/Brushed coachwork" {
   float m=round(i.data.x);
   if(m==3.)return float3(.08,2.78,1.92);
   if(m==4.)return float3(3.9,4.51,4.72);
+  if(m==10.)return float3(.123,.157,.162)*(.66+.31*step(.38,frac(i.data.y*26.)));
   if(m==9.)return float3(3.8,.064,.016);
   float3 n=normalize(i.normal);
   if(dot(n,d)<0)n=-n;
@@ -65,8 +66,13 @@ Shader "Meridian/Brushed coachwork" {
   float3 reflection=env+shine*(soft?.13:.87);
   float3 result;
   if(soft){
-   float seam=sin(uv.x*881.)*sin(uv.y*951.);
-   result=cool*(m==2?.021:.009)*diffuse*(1.+detail*seam*.13)+reflection*(.049+edge*.18);
+   float2 pores=uv*131.;
+   pores.x+=.5*frac(.5*floor(pores.y))*2.;
+   float aa=1.-smoothstep(.19,.52,length(fwidth(pores)));
+   float cut=(1.-smoothstep(.09,.21,length(frac(pores)-.5)))*aa;
+   float nap=.96+.09*brushed-.46*cut;
+   result=cool*(m==2?.031:.009)*diffuse*nap+reflection*(.038+.14*edge);
+   result+=cool*pow(edge,.66)*.026*diffuse;
   }else if(dark){
    result=(m==5?float3(.003,.009,.011):float3(.011,.016,.022))*diffuse+reflection*(fresnel+(m==5?.17:.07));
   }else{
@@ -80,7 +86,7 @@ Shader "Meridian/Brushed coachwork" {
   float3 toEye=_WorldSpaceCameraPos-i.world;
   float dist=max(.001,length(toEye));float3 d=toEye/dist;
   float3 lit=paint(i,d,dist);
-  if(dist>25.)lit=gulf(lit,_WorldSpaceCameraPos,-d,dist);
+  if(dist>8.)lit=lerp(lit,gulf(lit,_WorldSpaceCameraPos,-d,dist),smoothstep(8.,26.,dist));
   return float4(lit,1.);
  }
  ENDCG

@@ -20,16 +20,18 @@ public partial class Genoryn {
   var velocity=Vector3.zero;
   if(District.IsRide(n)&&(aboard||blend>0)){
    var roll=city.CarAttitude(n);
-   float rideTime=Clamp(city.phase-193,0,30);
+   float rideTime=Clamp(city.phase-193,0,60);
    float weight=onRide||review?1:SmoothStep(0,1,InverseLerp(.09f,.89f,blend));
+   float settle=aboard&&!onRide?.026f*Sin(PI*InverseLerp(.46f,1,blend)):0;
    float lean=(n%2==0?-1:1)*(n<202?.052f:.234f);
-   var pos=city.PassengerPoint(n)+roll*new Vector3(lean+.005f*k*Sin(rideTime*33),(n<202?1.407f:1.516f)+.007f*k*Sin(rideTime*51),.138f);
+   var pos=city.PassengerPoint(n)+roll*new Vector3(lean+.005f*k*Sin(rideTime*33),(n<202?1.434f:1.537f)-settle+.007f*k*Sin(rideTime*51),.138f);
    var turn=Quaternion.Euler(pitch+(n<202?6.1f:3.6f)+.18f*k*Sin(rideTime*39),yaw,.19f*k*Cos(rideTime*16));
    eye.transform.SetPositionAndRotation(Vector3.Lerp(eye.transform.position,pos,weight),Quaternion.Slerp(eye.transform.rotation,roll*turn,weight));
    eye.fieldOfView=Lerp(eye.fieldOfView,70+15*k,weight);
    velocity=roll*Vector3.forward*city.RideSpeed;
   }
   Shader.SetGlobalVector("_CoasterWind",velocity);
+  Shader.SetGlobalFloat("_RideSpray",onRide?k:0);
   if(!onRide){
    if(chain&&slipstream.isPlaying){chain.Stop();slipstream.Stop();}
    return;

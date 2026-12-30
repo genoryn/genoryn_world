@@ -29,7 +29,7 @@ public sealed partial class District {
   if(p.x< -7.15f||!EndClear(x,Abs(z),top))return false;
   if(p.x>7.12f){
    if(RideDocked){
-    if(!top||phase>=224&&before.x<=7.12f||p.x>22.7f||Abs(z+15)>7.19f)return false;
+    if(!top||phase>=254&&before.x<=7.12f||p.x>22.7f||Abs(z+15)>7.19f)return false;
     if(Min(before.x,p.x)<8.81f&&Abs(z+15)>1.28f)return false;
     return Abs(p.x-18.3f)>1.64f||Abs(z+15)>4.19f;
    }
@@ -85,7 +85,7 @@ public sealed partial class District {
  }
  void Doors(){
   float f=SmoothStep(0,1,InverseLerp(510.3f,512,phase))*SmoothStep(0,1,InverseLerp(599,596,phase));
-  f=Max(f,SmoothStep(0,1,InverseLerp(160.3f,162,phase))*SmoothStep(0,1,InverseLerp(239,236,phase)));
+  f=Max(f,SmoothStep(0,1,InverseLerp(160.3f,162,phase))*SmoothStep(0,1,InverseLerp(269,266,phase)));
   for(int k=0;k<2;k++)if(panels[k])panels[k].localPosition=offsets[k]+Vector3.forward*(k==0?1:-1)*1.56f*f;
  }
  void Interior(){

@@ -20,10 +20,10 @@ public partial class Genoryn{
   float dt=Time.deltaTime,fix=Clamp(clockError*(1-Exp(-dt*1.1f)),-dt*.05f,dt*.05f);
   city.phase=Repeat(city.phase+dt*(city.Stopped?1:city.pace)+fix,600);clockError-=fix;
   if(District.IsTerrace(chair)&&(city.phase>=584||!city.Docked)){SendAction("leave");chair=0;}
-  if(District.IsRide(chair)&&(!city.RideDocked||city.phase>=223)){
+  if(District.IsRide(chair)&&(!city.RideDocked||city.phase>=253)){
    player=District.RampExit(chair);chair=0;walking=Vector3.zero;
   }
-  if((city.phase>=584&&city.phase<596||city.phase>=224&&city.phase<236)&&player.x>7.12f)returning=true;
+  if((city.phase>=584&&city.phase<596||city.phase>=254&&city.phase<266)&&player.x>7.12f)returning=true;
   if(returning){
    var target=new Vector3(Abs(player.z+15)>.21f?player.x:6.68f,4.4f,-15);
    if(city.RideDocked&&player.x>16.49f){
@@ -34,7 +34,7 @@ public partial class Genoryn{
    if(player.x<=6.75f)returning=false;
   }
   if(!city.Docked&&!city.RideDocked&&player.x>7.12f){returning=false;player=new(6.68f,4.4f,-15);}
-  city.sign.text=city.phase<240?"GRAVITY RUN    /    "+Countdown():city.Docked?"SKY TERRACE    /    OPEN":"SKY TERRACE    /    "+Countdown();
+  city.sign.text=city.phase<270?"GRAVITY RUN    /    "+Countdown():city.Docked?"SKY TERRACE    /    OPEN":"SKY TERRACE    /    "+Countdown();
   storm.sheltered=player.x<7.7f;storm.train=city.velocity;storm.pace=city.pace;
   storm.talking=recording;
   foreach(var g in guests.Values)if(g.heard>0&&Time.time-g.heard<.31f)storm.talking=true;
@@ -108,7 +108,7 @@ public partial class Genoryn{
  }}
  string Countdown(){
   float u=city.phase;
-  int seconds=CeilToInt(u<160?(160-u)/city.pace:u<192?192-u:u<223?223-u:u<240?240-u:u<510?(510-u)/city.pace:600-u);
+  int seconds=CeilToInt(u<160?(160-u)/city.pace:u<192?192-u:u<253?253-u:u<270?270-u:u<510?(510-u)/city.pace:600-u);
   return (seconds/60).ToString("00")+":"+(seconds%60).ToString("00");
  }
  string Hint(){
@@ -134,7 +134,7 @@ public partial class Genoryn{
   Plate(new(w-282,91,231,1),new Color(.24f,.27f,.28f));
   Label(city.current.live?city.Hashrate:"ARCHIVE",new(w-282,95,136,25),14,false,false,city.current.live?green:silver);
   Label(city.Speed.ToString("0.0")+" km/h",new(w-167,95,119,25),14,true,true);
-  Label(city.phase<160?"Gravity Run":city.phase<192?"Boarding ends":city.phase<223?"Run ends":city.phase<240?"Departing in":city.phase<510?"Sky terrace":"Departing in",new(w-282,34,170,27),18,true);
+  Label(city.phase<160?"Gravity Run":city.phase<192?"Boarding ends":city.phase<253?"Run ends":city.phase<270?"Departing in":city.phase<510?"Sky terrace":"Departing in",new(w-282,34,170,27),18,true);
   Label(Countdown(),new(w-135,34,86,27),18,true,true,green);
   var suite=District.Meeting(Physical);
   Label(suite!=null?"02    /    "+suite.title:city.RideDocked&&player.x>7.65f?"02    /    GRAVITY RUN":player.x>7.65f?"OUTSIDE    /    TERRACE":player.y>4.3f?"02    /    SKY LOUNGE":player.y>.1f?"STAIRWAY":"01    /    ASSEMBLY",new(w-282,63,244,20),12,false,false,silver);

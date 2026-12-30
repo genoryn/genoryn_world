@@ -44,13 +44,17 @@ class Attractions(unittest.TestCase):
         for n,g in riders.items():
             self.room.handle(g,dict(kind="leave"))
             self.assertEqual(g.hall,n)
-        self.room.release_terrace(222.99)
+        self.room.departure = time.monotonic() - 246
+        for n,g in riders.items():
+            self.room.handle(g,dict(kind="leave"))
+            self.assertEqual(g.hall,n)
+        self.room.release_terrace(252.99)
         self.assertTrue(all(g.hall for g in riders.values()))
-        self.room.release_terrace(223.)
+        self.room.release_terrace(253.)
         for n,g in riders.items():
             self.assertEqual(g.hall,0)
-            self.assertTrue(clear(g.x,g.z,True,223,WALK_CELLS))
-        self.room.release_terrace(236.)
+            self.assertTrue(clear(g.x,g.z,True,253,WALK_CELLS))
+        self.room.release_terrace(266.)
         self.assertTrue(all(g.x <= 7.12 for g in riders.values()))
 
     def test_aisle_and_time_window(self):
@@ -69,7 +73,7 @@ class Attractions(unittest.TestCase):
             room = Room("",None)
             room.target = room.traction = rate
             room.progress, room.last_tick = 160.,100.
-            for delta in (2,32,33,63,80):
+            for delta in (2,32,33,63,80,93,110):
                 self.assertAlmostEqual(room.clock(100.+delta),160.+delta)
 
     def test_row_clearance(self):

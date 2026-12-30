@@ -65,7 +65,7 @@ def clear(x,z,upper,phase,cells):
     if x< -7.16:
         return False
     if x>7.13:
-        if upper and 162<phase<236:
+        if upper and 162<phase<266:
             if x<8.78:return abs(z+15)<=1.3
             if x>22.8 or abs(z+15)>7.26:return False
             return abs(x-18.3)>1.59 or abs(z+15)>4.12

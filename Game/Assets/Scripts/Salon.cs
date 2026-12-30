@@ -17,7 +17,7 @@ public sealed partial class District {
  }
  public static bool RowSeat(int n)=>n>=1&&n<=100||IsCinema(n);
  public static Vector3 Landing(int n)=>Chair(n)+Vector3.forward*(IsCinema(n)?.89f:.704f);
- public static float SeatDuration(int n)=>IsRound(n)?1.32f:RowSeat(n)?.99f:.74f;
+ public static float SeatDuration(int n)=>IsRide(n)?1.12f:IsRound(n)?1.32f:RowSeat(n)?.99f:.74f;
  public static float Lowering(int n,float progress)=>InverseLerp(IsRound(n)?.48f:RowSeat(n)?.31f:.08f,1,progress);
  public static Vector3 SeatPath(int n,Vector3 approach,float progress){
   Vector3 seat=Chair(n);

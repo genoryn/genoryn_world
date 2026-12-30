@@ -7,7 +7,7 @@ using static UnityEngine.Mathf;
 // Smooth closed sections. Each surface shares the vertices around its seam.
 // Profiles are in metres. Slot numbers match Coachwork.shader.
 internal sealed class AeroMesh {
- internal const int Alloy=0,Carbon=1,Hide=2,Line=3,White=4,Glass=5,Steel=6,Brass=7,Rubber=8,Red=9;
+ internal const int Alloy=0,Carbon=1,Hide=2,Line=3,White=4,Glass=5,Steel=6,Brass=7,Rubber=8,Red=9,Stitch=10;
  readonly List<Vector3> p=new(),data=new();
  readonly List<int> ix=new();
  static float RoundPower(float v,float shape)=>Mathf.Sign(v)*Pow(Abs(v),shape);

@@ -8,7 +8,7 @@ public sealed partial class District {
  const float Riser=.158f;
  public static float LiftOf(int n)=>IsRide(n)?((n-200)/2)*Riser:0;
  public Quaternion CarAttitude(int n)=>cars[(n-200)/2].rotation;
- public Vector3 PassengerPoint(int n)=>cars[(n-200)/2].TransformPoint(new Vector3(n%2==0?-.62f:.62f,LiftOf(n),0));
+ public Vector3 PassengerPoint(int n)=>cars[(n-200)/2].TransformPoint(new Vector3(n%2==0?-.62f:.62f,LiftOf(n)-CushionDrop(n),0));
  // A single continuous fairing with a rounded plan view, rolled shoulders,
  // inset lamp ribbon and a lower splitter following the same perimeter.
  static void Fairing(AeroMesh b,float h,bool rear){
@@ -78,33 +78,67 @@ public sealed partial class District {
   });
   b.Rod(White,new(-side*.012f,h+.336f,side*1.17f),new(-side*.068f,h+.336f,side*1.17f),.009f);
  }
- static void Bucket(AeroMesh b,AeroMesh yoke,float x,float h){
+ // The two buckets on each bogie share the shell mesh, never the suspension.
+ readonly Transform[] cushions=new Transform[10];
+ readonly float[] depression=new float[10],springVelocity=new float[10],heave=new float[5];
+ public float CushionDrop(int n)=>depression[n-200];
+ public void SetRideLoad(System.Collections.Generic.HashSet<int> occupied,int own,float seated){
+  if(!cushions[0]||phase<160||phase>270)return;
+  float dt=Min(.05f,Time.deltaTime);
+  if(dt<=0)return;
+  for(int j=0;j<5;j++){
+   // Sample the vertical load in each car's banked frame. Limit suspension
+   // travel and filter changes of curvature between adjacent spline segments.
+   float t=TrackTime(TickDistance(Clamp(phase-193,0,60))+3-1.5f*j);
+   float load=0;
+   if(InRun&&t>.14f&&t<59.86f){
+    var a=(RunPoint(t+.12f,out _)+RunPoint(t-.12f,out _)-2*RunPoint(t,out _))/.0144f;
+    load=Clamp(Vector3.Dot(a,RunOrientation(t)*Vector3.up)/48,-1,1);
+   }
+   heave[j]=Lerp(heave[j],load,1-Exp(-12*dt));
+   for(int k=2*j;k<2*j+2;k++){
+    int n=k+200;
+    float weight=n==own?SmoothStep(0,1,InverseLerp(.48f,.85f,seated)):occupied.Contains(n)?1:0;
+    float target=weight*(.036f+.018f*heave[j]);
+    depression[k]=SmoothDamp(depression[k],target,ref springVelocity[k],.115f,.56f,dt);
+    var pad=cushions[k];
+    // The foam compresses against a fixed seat pan and widens slightly under load.
+    float squeeze=depression[k]/.153f;
+    pad.localScale=new(1+.028f*squeeze,1-squeeze,1+.016f*squeeze);
+   }
+  }
+ }
+ static void Bucket(AeroMesh b,AeroMesh yoke,AeroMesh pad,float x,float h){
   Vector3 P(float a,float y,float z)=>new(x+a,y+h,z);
-  b.Pod(Carbon,P(0,.323f,-.066f),new(.476f,.216f,.49f),.55f);
-  b.Pod(Hide,P(0,.507f,.036f),new(.393f,.089f,.378f),.64f);
-  b.Pod(Alloy,P(0,.789f,-.359f),new(.437f,.341f,.106f),.63f,-.28f);
-  b.Pod(Carbon,P(0,.81f,-.387f),new(.36f,.288f,.112f),.75f,-.28f);
-  b.Pod(Hide,P(0,.824f,-.251f),new(.326f,.283f,.091f),.76f,-.28f);
-  for(int k=0;k<5;k++){
-   b.Pod(Hide,P(0,.625f+k*.09f,-.104f-.025f*k),new(.273f,.046f,.035f),.77f,-.22f,9,16);
+  b.Pod(Carbon,P(0,.305f,-.043f),new(.352f,.153f,.369f),.55f);
+  b.Pod(Steel,P(0,.419f,-.033f),new(.348f,.035f,.351f),.62f);
+  // Tailored graphite upholstery, a narrow titanium spine and scalloped shoulder wings.
+  b.Pod(Alloy,P(0,.736f,-.341f),new(.325f,.292f,.069f),.64f,-.32f,24,36);
+  b.Pod(Carbon,P(0,.742f,-.363f),new(.282f,.261f,.073f),.74f,-.32f,24,32);
+  b.Pod(Hide,P(0,.754f,-.266f),new(.253f,.237f,.079f),.79f,-.32f,24,32);
+  pad.Pod(Hide,new(0,.077f,.033f),new(.287f,.076f,.298f),.71f,0,24,36);
+  for(int k=-1;k<=1;k++){
+   b.Pod(Hide,P(k*.098f,.763f,-.192f),new(.052f,.202f,.026f),.78f,-.32f,18,20);
+   pad.Pod(Hide,new(.098f*k,.137f,.047f),new(.052f,.018f,.207f),.78f,0,20,24);
   }
-  foreach(int j in new[]{-1,1}){
-   b.Pod(Hide,P(.324f*j,.771f,-.14f),new(.114f,.29f,.16f),.86f,-.52f);
-   b.Pod(Hide,P(.361f*j,.574f,.121f),new(.085f,.101f,.301f));
-   b.Tube(Steel,24,.028f,u=>P(j*(.361f+.064f*Sin(u*PI)),.61f+u*.413f,-.34f-.092f*u),12);
-   b.Tube(Line,20,.011f,u=>P(j*(.361f+.064f*Sin(u*PI)),.61f+u*.413f,-.37f-.092f*u));
-   b.Rod(Steel,P(.345f*j,.476f,.178f),P(.432f*j,.476f,.178f),.077f,20);
-   b.Rod(Brass,P(.435f*j,.476f,.178f),P(.459f*j,.476f,.178f),.038f);
-   // Hinge at the hip. The bar folds forward onto the leg apron when open.
+  for(int j=-1;j<=1;j+=2){
+   pad.Pod(Hide,new(.256f*j,.097f,.008f),new(.063f,.088f,.293f),.8f);
+   pad.Tube(Stitch,28,.0027f,u=>new(.244f*j,.118f+.064f*Sin(u*PI),-.235f+.47f*u),6);
+   b.Pod(Hide,P(.241f*j,.754f,-.177f),new(.074f,.233f,.11f),.82f,-.46f,22,28);
+   b.Tube(Stitch,30,.0032f,u=>P(j*(.228f+.011f*Sin(u*PI)),.576f+u*.35f,-.025f-.164f*u-.026f*Pow(2*u-1,2)),7);
+   b.Tube(Steel,27,.017f,u=>P(j*(.272f+.043f*Sin(u*PI)),.562f+u*.375f,-.26f-.123f*u),12);
+   b.Tube(Line,24,.005f,u=>P(j*(.272f+.043f*Sin(u*PI)),.562f+u*.375f,-.28f-.123f*u));
+   b.Rod(Steel,P(.291f*j,.476f,.178f),P(.352f*j,.476f,.178f),.063f,20);
+   b.Rod(Brass,P(.352f*j,.476f,.178f),P(.363f*j,.476f,.178f),.032f);
    Vector3 H(float w,float y,float z)=>new(x+j*w,y,z);
-   yoke.Tube(Steel,16,.024f,t=>H(.383f-.076f*t,.292f*t,.245f*t*t));
-   yoke.Tube(Rubber,16,.031f,t=>H(.245f+.019f*Sin(PI*t),.278f+.117f*Sin(PI*t),.24f-.164f*t));
-   yoke.Rod(Alloy,H(.205f,.281f,.212f),H(.278f,.281f,.212f),.041f);
+   yoke.Tube(Steel,18,.021f,t=>H(.331f-.078f*t,.264f*t,.201f*t*t));
+   yoke.Tube(Rubber,18,.024f,t=>H(.2f+.018f*Sin(PI*t),.259f+.099f*Sin(PI*t),.2f-.138f*t));
+   yoke.Rod(Alloy,H(.168f,.261f,.196f),H(.236f,.261f,.196f),.032f);
   }
-  yoke.Pod(Hide,new(x,.284f,.231f),new(.359f,.052f,.081f),.61f);
-  yoke.Pod(Steel,new(x,.32f,.239f),new(.098f,.025f,.056f),.54f);
-  yoke.Rod(Line,new(x-.047f,.343f,.218f),new(x+.047f,.343f,.218f),.007f);
-  b.Tube(Line,28,.009f,u=>P((u-.5f)*.58f,1.003f-.085f*Pow(2*u-1,2),-.536f+.054f*Pow(2*u-1,2)));
+  yoke.Pod(Hide,new(x,.259f,.202f),new(.299f,.048f,.065f),.66f);
+  yoke.Pod(Steel,new(x,.299f,.211f),new(.073f,.016f,.043f),.62f);
+  yoke.Rod(Line,new(x-.034f,.315f,.199f),new(x+.034f,.315f,.199f),.005f);
+  b.Tube(Line,28,.005f,u=>P((u-.5f)*.413f,.915f-.079f*Pow(2*u-1,2),-.484f+.057f*Pow(2*u-1,2)));
  }
  void BuildCars(){
   sled=Workshop.Node("Gravity Run • articulated train",platform).transform;
@@ -117,11 +151,15 @@ public sealed partial class District {
    b.Pod(Rubber,new(0,.134f+h,0),new(1.159f,.032f,.64f),.51f);
    for(int side=-1;side<=1;side+=2){
     float x=1.144f*side;
-    Bucket(b,yoke,.62f*side,h);
-    b.Pod(Alloy,new(x,h+.382f,-.047f),new(.184f,.335f,.642f),.78f,-.31f,22,32);
+    var pad=new AeroMesh();
+    Bucket(b,yoke,pad,.62f*side,h);
+    int slot=row*2+(side>0?1:0);
+    cushions[slot]=pad.Finish("Pressure pad "+(slot+1),car,metal).transform;
+    cushions[slot].localPosition=new(.62f*side,h+.438f,0);
+    b.Pod(Alloy,new(x,h+.382f,-.047f),new(.151f,.295f,.622f),.78f,-.31f,22,32);
     b.Pod(Glass,new(x+side*.125f,h+.382f,-.04f),new(.068f,.153f,.472f),.77f,-.29f);
-    b.Tube(Line,32,.013f,u=>new(side*(1.293f+.052f*Sin(PI*u)),h+.455f-.168f*u,.464f-u*.994f));
-    b.Tube(Steel,32,.027f,u=>new(side*(1.184f+.061f*Sin(PI*u)),h+.674f-.39f*u*u,-.378f+u*.92f));
+    b.Tube(Line,32,.013f,u=>new(side*(1.268f+.052f*Sin(PI*u)),h+.455f-.168f*u,.464f-u*.994f));
+    b.Tube(Steel,32,.027f,u=>new(side*(1.184f+.061f*Sin(PI*u)),h+.636f-.358f*u*u,-.378f+u*.92f));
     b.Rod(White,new(side*1.27f,h+.155f,-.356f),new(side*1.27f,h+.155f,.356f),.012f);
     for(int k=-1;k<=1;k+=2){
      float z=.39f*k;

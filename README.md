@@ -4,7 +4,7 @@
 <p align="center"><strong>MERIDIAN &nbsp; / &nbsp; 01</strong> &nbsp; · &nbsp; A night train through the Genoryn network</p>
 <p align="center"><a href="https://github.com/genoryn/genoryn_world/releases/latest"><strong>Windows download</strong></a> &nbsp; · &nbsp; <a href="docs/FIELD-GUIDE.md">First journey</a> &nbsp; · &nbsp; <a href="docs/GALLERY.md">Gallery</a> &nbsp; · &nbsp; <a href="docs/DEVELOPER.md">Build</a> &nbsp; · &nbsp; <a href="SECURITY.md">Security</a></p>
 
-![Gravity Run waiting at the upper platform](docs/gallery/0410-Nose.jpg)
+![Gravity Run waiting at the upper platform](docs/gallery/0411-Nose.jpg)
 
 You board a two-level train above the clouds. At the center of the lower deck is a model of the landscape outside. Step up to the table, choose a block, and watch the miners who contributed to it light up. A tower in the model corresponds to a tower you can see through the glass.
 
@@ -12,25 +12,29 @@ The scenery follows public data from [Genoryn](https://genoryn.io/). A separate 
 
 | Build | Platform | Network view | Social features |
 | :--- | :--- | :--- | :--- |
-| **0.4.10** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
+| **0.4.11** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
 
 ## Gravity Run
 
-The new open cars follow the track on five separate axles. Each pair of seats sits higher than the pair in front. The restraints fold down below the sightline during boarding.
+A 60-second run carries you through two mining structures and down a double spiral into the clouds. The new track covers 3.08 km. Each open car follows the rails on its own axle. Each pair of seats sits higher than the pair in front. The restraints fold down below the sightline during boarding.
 
-| ![View from car one](docs/gallery/0410-Board200.jpg) | ![View from car five](docs/gallery/0410-FullDescent.jpg) |
+| ![View from car one](docs/gallery/0411-Board200.jpg) | ![View from car five](docs/gallery/0411-FullDescent.jpg) |
 | --- | --- |
 | Front left at the stop | Rear right during the first dive, with nine offline passengers |
 
 On the upper deck, follow **R** to the platform door above the network model. Watch the countdown for Gravity Run. Once the doors open you have 30 seconds to board. Walk alongside the open car and press **E** beside an empty seat. There are five rows of two. Walk around the end of the car for the far side.
 
-| ![The platform and boarding arrows](docs/gallery/0410-Platform.jpg) | ![The second miner opening](docs/gallery/0410-Run2010.jpg) |
+| ![Graphite upholstery](docs/gallery/0411-Shells.jpg) | ![Double spiral](docs/gallery/0411-Run3950.jpg) |
+| --- | --- |
+| A thin metal shell surrounds each independently sprung cushion. | A second crest leads into two full turns through the cloud layer. |
+
+| ![The platform and boarding arrows](docs/gallery/0411-Platform.jpg) | ![The second miner opening](docs/gallery/0411-Run2010.jpg) |
 | --- | --- |
 | **Launch** · An illuminated path leads out to the car. | **Descent** · Two passages take you through the mining structures. |
 | ![Round table upstairs](docs/gallery/049-SkyCouncil.jpg) | ![Cinema on the upper deck](docs/gallery/049-Cinema145.jpg) |
 | **Sky Council** · Ten chairs in the rear observation lounge upstairs. | **Screening room** · Eight seats at the front. Press **V** while seated for local sound. |
 
-If you prefer to avoid fast motion, stay on the platform and watch. Press **E** to step off before the bars lock. The ride runs for 30 seconds and returns to the same station. The server admits **100 players total**, including those riding. See the [field guide](docs/FIELD-GUIDE.md) for timings and film controls.
+If you prefer to avoid fast motion, stay on the platform and watch. Press **E** to step off before the bars lock. The ride runs for 60 seconds and returns to the same station. The server admits **100 players total**, including those riding. See the [field guide](docs/FIELD-GUIDE.md) for timings and film controls.
 
 ## Sound check
 

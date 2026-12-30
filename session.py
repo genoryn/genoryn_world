@@ -21,7 +21,7 @@ import carriage
 from identity import Accounts
 
 ROOT = Path(__file__).resolve().parent
-EXE = ROOT / 'Build/0.4.10/GenorynWorld.exe'
+EXE = ROOT / 'Build/0.4.11/GenorynWorld.exe'
 PORT = 47318
 RADIUS = 12.0
 CAPACITY = 100
@@ -233,8 +233,8 @@ class Room:
             self.traction+=(self.target-self.traction)*(-math.expm1(-step/3.5))
             left=step
             while left>1e-9:
-                boundary=160. if self.progress<160 else 240. if self.progress<240 else TRAVEL if self.progress<TRAVEL else PERIOD
-                rate=1. if boundary in (240.,PERIOD) else self.traction
+                boundary=160. if self.progress<160 else 270. if self.progress<270 else TRAVEL if self.progress<TRAVEL else PERIOD
+                rate=1. if boundary in (270.,PERIOD) else self.traction
                 remaining=(boundary-self.progress)/rate
                 if remaining>left:
                     self.progress+=left*rate
@@ -259,10 +259,10 @@ class Room:
                 g.stand()
                 g.send(encode(dict(kind='result',hall=0,detail='Return to the carriage')))
 
-            if g.hall in carriage.COASTER and not 162<phase<223:
+            if g.hall in carriage.COASTER and not 162<phase<253:
                 g.stand()
                 g.send(encode(dict(kind='result',hall=0,detail='Gravity Run  /  Return to the train')))
-            if g.x>7.13 and not (512<phase<596 or 162<phase<236):
+            if g.x>7.13 and not (512<phase<596 or 162<phase<266):
                 g.stand()
                 g.x,g.y,g.z=6.68,4.4,-15.
                 g.correct(time.monotonic(),True)
@@ -280,7 +280,7 @@ class Room:
         cost=math.hypot(g.x-point[0],g.z-point[2])
         if cost>g.credit:return g.correct(now)
         phase=self.clock(now) if max(g.x,point[0])>7.12 else 0.
-        if (phase>=584 or 224<=phase<236) and g.x<=7.12<point[0]:return g.correct(now)
+        if (phase>=584 or 254<=phase<266) and g.x<=7.12<point[0]:return g.correct(now)
         at=carriage.move((g.x,g.y,g.z),point,phase,WALK_CELLS)
         if at is None:return g.correct(now)
         g.x,g.y,g.z=at
@@ -353,7 +353,7 @@ class Room:
                 g.gestured=now
             return
         if msg['kind']=='leave':
-            if g.hall in carriage.COASTER and 192<=self.clock(now)<223:return reply('Restraints locked until arrival')
+            if g.hall in carriage.COASTER and 192<=self.clock(now)<253:return reply('Restraints locked until arrival')
             g.stand()
             return reply('Released')
         if g.hall:return reply('Stand first')
@@ -462,7 +462,7 @@ class Room:
             if not isinstance(hello,dict) or hello['kind'] != 'join' or not secrets.compare_digest(self.code, hello['code']):
                 return
             if hello.get("revision")!=34:
-                writer.write(encode(dict(kind='removed',detail='Update to Meridian 0.4.10')))
+                writer.write(encode(dict(kind='removed',detail='Update to Meridian 0.4.11')))
                 return
             if len(self.clients) >= CAPACITY:
                 writer.write(encode(dict(kind='full')))

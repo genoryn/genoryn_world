@@ -8,7 +8,7 @@ public sealed partial class District {
  const int Sections=1024;
  static readonly float[] distanceTable=Measure();
  public static float Lap=>distanceTable[Sections];
- public static float Cruise=>Lap*4/390;
+ public static float Cruise=>Lap*4/360;
  static float GravityStop=>Lap+distanceTable[Sections/2];
  static Vector3 Course(float t){
   float Turn(float n)=>.5f-.5f*Cos(t*n);

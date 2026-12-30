@@ -4,10 +4,10 @@ using static Workshop;
 
 public sealed partial class District {
  const float SummitX=332;
- public bool RideDocked=>phase>162&&phase<236;
+ public bool RideDocked=>phase>162&&phase<266;
  public bool BoardingRide=>RideDocked&&phase<192;
- public bool InRun=>phase>=193&&phase<223;
- public bool Stopped=>phase>=160&&phase<240||phase>=510;
+ public bool InRun=>phase>=193&&phase<253;
+ public bool Stopped=>phase>=160&&phase<270||phase>=510;
  public static bool IsRide(int n)=>n>=200&&n<=209;
  public static Vector3 RideSeat(int n)=>new(18.3f+(n%2==0?-.62f:.62f),Deck,-12-1.5f*((n-200)/2));
  public static Vector3 RampExit(int n)=>new(18.3f+(n%2==0?-1.94f:1.94f),Deck,RideSeat(n).z);
@@ -32,13 +32,46 @@ public sealed partial class District {
   (18.5f,new(303,82,-60),new(-16,0,47),56),
   (20.65f,new(219,-4,30),new(-52,-46,25),24),
   (22.25f,new(139,-39,31),new(-31,7,-33),-57),
-  (24.5f,new(99,9,-65),new(-31,18,-26),43),
-  (26.45f,new(38,24,-78),new(-24,-7,18),36),
-  (28.35f,new(18.3f,4.4f,-34),new(0,0,19),0),
-  (30,dock,Vector3.zero,0)
+  (24.1f,new(80,-61,-7),new(-25,-13,22),-62),
+  (25.7f,new(79,-68,54),new(27,14,44),-55),
+  (27.6f,new(143,14,111),new(32,57,20),37),
+  (29.3f,new(187,106,122),new(15,46,18),53),
+  (31,new(192,145,160),new(0,0,64.627f),-49),
+  (31.583f,new(201.646f,143.896f,196),new(32.314f,-3.731f,55.969f),-49.239f),
+  (32.167f,new(228,140.711f,222.354f),new(55.969f,-7.137f,32.314f),-49.938f),
+  (32.75f,new(264,135.633f,232),new(64.627f,-10.219f,0),-51.05f),
+  (33.333f,new(300,128.852f,222.354f),new(55.969f,-12.976f,-32.314f),-52.5f),
+  (33.917f,new(326.354f,120.557f,196),new(32.314f,-15.409f,-55.969f),-54.188f),
+  (34.5f,new(336,110.938f,160),new(0,-17.518f,-64.627f),-56),
+  (35.083f,new(326.354f,100.183f,124),new(-32.314f,-19.302f,-55.969f),-57.812f),
+  (35.667f,new(300,88.481f,97.646f),new(-55.969f,-20.762f,-32.314f),-59.5f),
+  (36.25f,new(264,76.023f,88),new(-64.627f,-21.897f,0),-60.95f),
+  (36.833f,new(228,62.998f,97.646f),new(-55.969f,-22.708f,32.314f),-62.062f),
+  (37.417f,new(201.646f,49.593f,124),new(-32.314f,-23.195f,55.969f),-62.761f),
+  (38,new(192,36,160),new(0,-23.357f,64.627f),-63),
+  (38.583f,new(201.646f,22.407f,196),new(32.314f,-23.195f,55.969f),-62.761f),
+  (39.167f,new(228,9.002f,222.354f),new(55.969f,-22.708f,32.314f),-62.062f),
+  (39.75f,new(264,-4.023f,232),new(64.627f,-21.897f,0),-60.95f),
+  (40.333f,new(300,-16.481f,222.354f),new(55.969f,-20.762f,-32.314f),-59.5f),
+  (40.917f,new(326.354f,-28.183f,196),new(32.314f,-19.302f,-55.969f),-57.812f),
+  (41.5f,new(336,-38.938f,160),new(0,-17.518f,-64.627f),-56),
+  (42.083f,new(326.354f,-48.557f,124),new(-32.314f,-15.409f,-55.969f),-54.188f),
+  (42.667f,new(300,-56.852f,97.646f),new(-55.969f,-12.976f,-32.314f),-52.5f),
+  (43.25f,new(264,-63.633f,88),new(-64.627f,-10.219f,0),-51.05f),
+  (43.833f,new(228,-68.711f,97.646f),new(-55.969f,-7.137f,32.314f),-36),
+  (44.417f,new(201.646f,-71.896f,124),new(-32.314f,-3.731f,55.969f),9),
+  (45,new(192,-73,160),new(0,0,64.627f),49),
+  (47,new(134,-58,218),new(-47,12,-13),61),
+  (49,new(81,-38,144),new(6,17,-46),31),
+  (51.5f,new(128,48,37),new(15,11,-39),2),
+  (53,new(133,11,-23),new(-10,-36,-32),48),
+  (54.5f,new(99,9,-65),new(-31,18,-26),43),
+  (56.45f,new(38,24,-78),new(-24,-7,18),36),
+  (58.35f,new(18.3f,4.4f,-34),new(0,0,19),0),
+  (60,dock,Vector3.zero,0)
  };
  public static Vector3 RunPoint(float t,out float bank){
-  t=Clamp(t,0,30);int k=0;
+  t=Clamp(t,0,60);int k=0;
   while(k<keys.Length-2&&t>keys[k+1].s)k++;
   var a=keys[k];var b=keys[k+1];float dt=b.s-a.s,u=(t-a.s)/dt;
   bank=SmoothStep(a.bank,b.bank,u);
@@ -49,9 +82,9 @@ public sealed partial class District {
   return Quaternion.LookRotation(RunPoint(t+.035f,out _)-RunPoint(t-.035f,out _),up)*Quaternion.Euler(0,0,bank);
  }
  public static bool NearGravity(Vector3 at){
-  if(at.x<23||Abs(at.z)>169)return false;
+  if(at.x< -30||Abs(at.z)>259)return false;
   Vector3 p=new(SummitX-at.x,0,-at.z);
-  for(int k=0;k<=150;k++){
+  for(int k=0;k<=300;k++){
    var d=RunPoint(.2f*k,out _)-p;
    if(d.x*d.x+d.z*d.z<22*22)return true;
   }
@@ -158,7 +191,7 @@ public sealed partial class District {
   if(first)identifier=Sign("MINER LINK",new(0,limit+1.36f,-6.2f),.87f,0,gate);
  }
  void RollerMotion(){
-  float t=Clamp(phase-193,0,30);
+  float t=Clamp(phase-193,0,60);
   AlignCars(t);
   RideSpeed=(RunPoint(t+.01f,out _)-RunPoint(t-.01f,out _)).magnitude*50;
   InductionMotion(t);

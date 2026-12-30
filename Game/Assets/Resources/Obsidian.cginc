@@ -17,7 +17,7 @@ sampler3D _Stratus;
 sampler2D _CloudLights;
 sampler2D _StormSky,_SteelNormal,_Basalt,_Steel,_BasaltGloss,_SteelGloss,_BasaltNormal;
 float4x4 _ToCity;
-float _Downpour,_Altitude;
+float _Downpour,_Altitude,_RideSpray;
 int _FogSteps;
 float3 moonTint(){return float3(.021,.034,.053);}
 float4 _Air; // horizontal advection x/z, crosswind, squall
@@ -71,6 +71,12 @@ float3 gulf(float3 light,float3 origin,float3 ray,float limit){
    depth=max(.0001,depth*(.63+.69*filament)-.022*(1.-filament)*openness);
   }
   float optical=(.239+.049*_Downpour)*depth+.0027*smoothstep(53.,32.,o.y+d.y*t);
+  // Speed shears fine streamers across the low bank, leaving the near handrails legible.
+  if(_RideSpray>.01&&t<96.){
+   float3 streak=(o+t*d+wind)*float3(.026,.061,.026);
+   float n=tex3Dlod(_Stratus,float4(streak,0)).g;
+   optical+=_RideSpray*smoothstep(3.,24.,t)*smoothstep(58.,29.,o.y+t*d)*(.006+.045*smoothstep(.24,.73,n));
+  }
   float absorb=1.-exp(-stepL*optical);
   float diffuse=mass.g*.79+detail.g*.21;
   float3 pos=o+t*d;

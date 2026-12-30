@@ -49,8 +49,8 @@ public partial class Genoryn{
   if(coachPhoto)GUI.DrawTexture(new(0,0,675,247),coachPhoto,ScaleMode.ScaleAndCrop);
   GUI.DrawTexture(new(0,0,675,247),Shade());
   Words("MERIDIAN  /  "+(Physical.y>=4.3f?"DECK  02":"DECK  01"),24,16,300,13,false,signal);
-  Words(city.phase<240?"Gravity Run":city.Docked?"At the terrace":"Sky Terrace",23,48,365,36,true);
-  Words((city.phase>=160&&city.phase<192?"Boarding ends  ":city.phase>=192&&city.phase<223?"Ride ends  ":city.Stopped?"Departure  ":"Arrival    ")+Countdown(),25,97,334,17);
+  Words(city.phase<270?"Gravity Run":city.Docked?"At the terrace":"Sky Terrace",23,48,365,36,true);
+  Words((city.phase>=160&&city.phase<192?"Boarding ends  ":city.phase>=192&&city.phase<253?"Ride ends  ":city.Stopped?"Departure  ":"Arrival    ")+Countdown(),25,97,334,17);
   Words(city.Speed.ToString("0.0")+" km/h",24,188,250,26,true);
   GUI.EndGroup();
   Plate(new(32,358,675,121),card);

@@ -84,11 +84,11 @@ public sealed partial class Weather {
   bool passed(float at)=>previous>=0 && elapsed>0 && elapsed<12 && Repeat(at-previous,600)>0 && Repeat(at-previous,600)<=elapsed+.00001f;
   brakes.volume=.39f*duck;departure.volume=.44f*duck;
   if((passed(504.65f)||passed(154.65f))&&t-lastBraking>22){
-   lastBraking=t;BrakeCount++;brakes.time=Clamp(servicePhase-(servicePhase<240?154.65f:504.65f),0,5.35f);brakes.Play();
+   lastBraking=t;BrakeCount++;brakes.time=Clamp(servicePhase-(servicePhase<270?154.65f:504.65f),0,5.35f);brakes.Play();
    Debug.Log("Service brake • final approach");
   }
-  if(brakes.isPlaying)brakes.pitch=servicePhase<160||servicePhase>=240&&servicePhase<510?Clamp(pace,.72f,1.28f):1;
-  if((passed(0)||passed(240))&&t-lastPull>22){
+  if(brakes.isPlaying)brakes.pitch=servicePhase<160||servicePhase>=270&&servicePhase<510?Clamp(pace,.72f,1.28f):1;
+  if((passed(0)||passed(270))&&t-lastPull>22){
    lastPull=t;Departures++;departure.time=0;departure.Play();
    Debug.Log("Train departure • relay and traction");
   }
