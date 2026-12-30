@@ -2,6 +2,14 @@
 
 [Overview](../README.md) · [Gallery](GALLERY.md) · [Testing and troubleshooting](TESTING.md)
 
+## Set up your headset
+
+Press **Tab → Audio devices**. Pick the microphone and playback device using the arrows. **Test output** plays left then right. **Test microphone** records and plays back three seconds privately. Adjust mic gain if needed. **Reset** brings it back to 100%. Use **Refresh** after plugging in a new headset.
+
+Press **Y** to write, then **Enter**, **Numpad Enter** or **Send**. The room echoes accepted messages. If confirmation times out, press Y to review your draft before resending. **Esc** cancels.
+
+![Chat input and send controls](gallery/048-writing.png)
+
 ## Light and weather aboard Meridian
 
 Press **Space → Graphics** or **Tab → Graphics**. Meridian stays in perpetual night. The train turns beneath a fixed moon while cloud banks, gusts, rain and lightning continue to change. **Rain on glass** adjusts the visible water on the windows. Choose **Subtle**, **Natural** or **Heavy**. On High and Ultra, drops bend the view of the landscape. Your choice stays on this PC and leaves the shared train schedule untouched.

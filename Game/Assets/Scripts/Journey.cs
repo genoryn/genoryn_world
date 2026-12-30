@@ -97,7 +97,7 @@ public partial class Genoryn{
  }
  string Hint(){
   if(returning)return "Returning to the train";
-  if(OnAir)return assemblyControl?"F  All decks    G  All rise    E  Stand":"F   Address all passengers     E   Stand up";
+  if(OnAir)return ""; // Persistent microphone controls already appear above the hall.
   if(chair>0)return AtLaptop?"E  Stand   Shift+E  Website":"E   Stand up";
   if(AtTable)return "E   Browse blocks";
   if(AtLaptop)return Nearby()>0?"E  Sit    Shift+E  Website":"E   Open genoryn.io";

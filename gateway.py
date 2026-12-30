@@ -31,6 +31,22 @@ class Gateway:
         self.build=(settings/'approved.sha256').read_text().strip()
         if len(self.build)!=64 or any(c not in '0123456789abcdef' for c in self.build):
             raise ValueError('Invalid approved build')
+        # During a compatible rollout allow one previous digest for a short,
+        # absolute window. Reboots cannot renew it. Never inherit it on upgrade.
+        self.previous_build=None
+        self.previous_until=0
+        transition=settings/'rollout.json'
+        if transition.is_file():
+            rule=json.loads(transition.read_text('ascii'))
+            if rule.get('current')==self.build:
+                old=rule['previous']
+                until=rule['until']
+                if (not isinstance(old,str) or len(old)!=64 or
+                    any(c not in '0123456789abcdef' for c in old) or
+                    type(until) is not int or until>time.time()+3600):
+                    raise ValueError('Invalid rollout rule')
+                self.previous_build=old
+                self.previous_until=until
         self.ip=ipaddress.ip_address((settings/'operator.ip').read_text().strip())
         self.accounts=Accounts(root)
         with self.accounts.connect() as db:
@@ -49,7 +65,11 @@ class Gateway:
         history.append(now)
         return True
     def login(self,ip,msg):
-        if not isinstance(msg,dict) or msg.get('build')!=self.build:raise ValueError()
+        if not isinstance(msg,dict):raise ValueError()
+        if msg.get('build')!=self.build:
+            if (not self.previous_build or msg.get('build')!=self.previous_build or
+                time.time()>=self.previous_until or msg.get('mode') not in ('login','register')):
+                raise ValueError()
         action=msg.get('mode')
         key=msg.get('password')
         name=msg.get('name')

@@ -9,8 +9,9 @@ public partial class Genoryn{
   void Require(bool condition,string detail){if(!condition)Debug.LogError("FAIL "+detail);}
   float speed1=WalkTarget(Vector3.forward,0,false,false).magnitude;
   float speed2=WalkTarget(new Vector3(-1,0,1),73,false,true).magnitude;
-  Require(Abs(speed1-2.15f)<.001f&&Abs(speed2-2.52f)<.001f,"walking pace or diagonal boost");
+  Require(Abs(speed1-2.15f)<.001f&&Abs(speed2-2.84f)<.001f,"walking pace or diagonal boost");
   Require(WalkTarget(Vector3.back,0,false,true).magnitude<speed1&&WalkTarget(Vector3.forward,0,true,true).magnitude<speed1,"cautious pace");
+  Require(speed2/StepLength(speed2)>1.14f*speed1/StepLength(speed1),"brisk step cadence");
   var pos=new Vector3(0,0,12);
   eye.transform.position=pos+Vector3.up*1.64f;
   var signal=new byte[640];var samples=new float[320];var channel=new AddressVoice();

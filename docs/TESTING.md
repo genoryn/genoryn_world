@@ -2,27 +2,21 @@
 
 [Field guide](FIELD-GUIDE.md) · [Source setup](DEVELOPER.md) · [Network policy](OPERATIONS.md)
 
-## Reproducing the graphics tests
+## Audio and chat in 0.4.8
 
-Run from the repository root in a separate PowerShell session after building the Windows player. Use a test PC with a graphics device. The stress camera explicitly renders into a target even if the desktop is minimized. A normal interactive player window is required for the menu captures.
+On Windows, run `pwsh -NoProfile -File Tests/talk.ps1` to check input gain, PCM clipping, slow input startup, cancellation and repeated presses without a microphone. To test the Unity menu with a local room, use a dedicated player.
 
 ```powershell
-$env:GNRWORLD_HOST = $null
-$env:GNRWORLD_PERF = '3'
-$env:GNRWORLD_FULLHALL = '1'
-$env:GNRWORLD_TIER = '3'
-$log = Join-Path $PWD 'work/graphics.log'
-Start-Process -FilePath '.\Build\0.4.7\GenorynWorld.exe' -ArgumentList @('-force-d3d11','-screen-fullscreen','0','-screen-width','1920','-screen-height','1080','-logFile',$log) -WindowStyle Hidden -Wait
-Select-String -Path $log -Pattern 'STUDIO route|FAIL|Exception|Rendering stopped'
+$env:GNR_DEV_AUDIO_CHECK='1'
+try { ./Build.ps1 } finally { $env:GNR_DEV_AUDIO_CHECK=$null }
+python -B Tests/sound_review.py
 ```
 
-Set the tier to 0 for Low, 1 for Medium, 2 for High and 3 for Ultra. A run contains four camera passes with 52 warm-up frames and 300 measured frames each. The log reports mean FPS, frame times in milliseconds and the count over 16.67 ms. Normal play caps the frame rate at 90. The benchmark caps it at 180. It moves the camera through synthetic riders. This test does not connect to a room.
+The review player lives under `work/sound048/bin`. Never distribute it. The fixture binds to loopback, uses a simulated input and silences the output after checking its signal. It checks the meter, replay, test isolation, both Enter keys, a refused message and the host seat. The hidden QA player ignores window focus events. The regular build stops a preview on focus loss.
 
-For the material checks, unset GNRWORLD_PERF and set GNRWORLD_CAPTURE to an empty output directory and GNRWORLD_STUDIO to 1. The player captures the four presets and three window rain levels under the permanent night sky, checks contact sound buffers, then exercises the asynchronous map transition path. Clear these environment variables before launching a normal game.
+For a physical test, open **Tab → Audio devices**. Select devices and check the left and right cues with headphones. Speak during the three-second test. A second client should hear silence. Switch away mid-recording to verify cancellation. Reopen the game to check saved devices. Hold **F** in the host chair and have a second rider on a different deck verify the announcement. Repeat after standing up to check normal distance limits. Check both Shift keys while walking straight, diagonally and on the stairs.
 
-The distance meshes ship in Resources. To regenerate them after changing the original garments, install NumPy, SciPy and fast-simplification 0.2.0 in an isolated environment and run `python Tools/DistanceMeshes.py` from the repository root. This optional offline step preserves material boundaries.
-
-## Voice checks introduced in 0.4.4
+## Voice checks in 0.4.4
 
 Run `python -B Tests/voice.py`, `python -B Tests/dispatch.py` and `python -B Tests/room.py` separately. Synthetic speech-band frames exercise the per-speaker envelope, sudden loud peaks, silence, hum and hiss. The room tests cover the 12 m cutoff, nearby questions, the host return feed, mutes, room boundaries and standing up. The server sets both routing flags.
 
@@ -72,7 +66,7 @@ To replay the timing test on a built development player, use PowerShell from the
 ```powershell
 $env:GNRWORLD_PERF = "1"
 try {
-    Start-Process -FilePath ".\Build\0.4.7\GenorynWorld.exe" -ArgumentList "-screen-fullscreen 0 -screen-width 1600 -screen-height 900" -Wait
+    Start-Process -FilePath ".\Build\0.4.8\GenorynWorld.exe" -ArgumentList "-screen-fullscreen 0 -screen-width 1600 -screen-height 900" -Wait
 } finally {
     Remove-Item Env:GNRWORLD_PERF
 }
@@ -106,6 +100,26 @@ python Tests/feed_test.py
 | Calendar | Check empty state, a fourth event, long titles and several audience types |
 
 A synthetic voice packet checks delivery. Use two consenting participants and headphones to assess actual microphone quality. Never include live credentials, enrollment material or private messages in a public report.
+
+## Reproducing the graphics tests
+
+Run from the repository root in a separate PowerShell session after building the Windows player. Use a test PC with a graphics device. The stress camera explicitly renders into a target even if the desktop is minimized. A normal interactive player window is required for the menu captures.
+
+```powershell
+$env:GNRWORLD_HOST = $null
+$env:GNRWORLD_PERF = '3'
+$env:GNRWORLD_FULLHALL = '1'
+$env:GNRWORLD_TIER = '3'
+$log = Join-Path $PWD 'work/graphics.log'
+Start-Process -FilePath '.\Build\0.4.8\GenorynWorld.exe' -ArgumentList @('-force-d3d11','-screen-fullscreen','0','-screen-width','1920','-screen-height','1080','-logFile',$log) -WindowStyle Hidden -Wait
+Select-String -Path $log -Pattern 'STUDIO route|FAIL|Exception|Rendering stopped'
+```
+
+Set the tier to 0 for Low, 1 for Medium, 2 for High and 3 for Ultra. A run contains four camera passes with 52 warm-up frames and 300 measured frames each. The log reports mean FPS, frame times in milliseconds and the count over 16.67 ms. Normal play caps the frame rate at 90. The benchmark caps it at 180. It moves the camera through synthetic riders. This test does not connect to a room.
+
+For the material checks, unset GNRWORLD_PERF and set GNRWORLD_CAPTURE to an empty output directory and GNRWORLD_STUDIO to 1. The player captures the four presets and three window rain levels under the permanent night sky, checks contact sound buffers, then exercises the asynchronous map transition path. Clear these environment variables before launching a normal game.
+
+The distance meshes ship in Resources. To regenerate them after changing the original garments, install NumPy, SciPy and fast-simplification 0.2.0 in an isolated environment and run `python Tools/DistanceMeshes.py` from the repository root. This optional offline step preserves material boundaries.
 
 
 ## Assembly call

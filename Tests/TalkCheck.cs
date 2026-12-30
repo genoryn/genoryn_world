@@ -1,5 +1,20 @@
 public static class TestPTT {
  public static void Test(){
+  using(var mic=new TalkInput((held,emit)=>{
+   byte[] pcm=new byte[640];
+   pcm[1]=100;pcm[3]=156;pcm[5]=20;
+   emit(pcm); emit(pcm);
+   while(held())Thread.Sleep(1);
+  })){
+   mic.SetGain(200);mic.Press();
+   for(int i=0;i<2;i++){
+    string b64=null;
+    if(!SpinWait.SpinUntil(()=>mic.Read(out b64),1000))throw new Exception("gain input");
+    byte[] buf=Convert.FromBase64String(b64);
+    if(BitConverter.ToInt16(buf,0)!=32767||BitConverter.ToInt16(buf,2)!=-32768||buf[5]!=40)throw new Exception("gain or clipping");
+   }
+   Console.WriteLine("PASS input gain, saturation and unchanged source");
+  }
   var opening=new ManualResetEventSlim();var finish=new ManualResetEventSlim();int count=0;
   using(var talk=new TalkInput((held,emit)=>{
    int call=Interlocked.Increment(ref count);

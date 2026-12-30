@@ -95,7 +95,7 @@ class AssemblyCall(unittest.TestCase):
         g.stand()
         g.x,g.y,g.z=0.,0.,10.
         now=g.moved
-        for speed in [2.15,2.52,2.15]:
+        for speed in [2.15,2.52,2.84,2.15]:
             for j in range(35):
                 dt=(.041,.059,.05)[j%3]
                 now+=dt

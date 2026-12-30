@@ -108,9 +108,9 @@ public sealed class Rider {
   if(delta.sqrMagnitude>.000001f&&stride>.01f)
    direction=Vector3.Slerp(direction,delta.normalized,1-Exp(-dt*14)).normalized;
   bool stairs=Abs(transform.position.x)<1.85f&&Abs(transform.position.z)<4.8f;
-  float stepLength=stairs?.40f:Genoryn.StepLength(speed);
+  float stepLength=stairs?.44f:Genoryn.StepLength(speed);
   float brisk=stairs?0:SmoothStep(0,1,InverseLerp(Genoryn.WalkingSpeed,Genoryn.BriskSpeed,speed));
-  if(stride>.01f)step=Repeat(step+Min(delta.magnitude,dt*2.55f)/(2*stepLength),1);
+  if(stride>.01f)step=Repeat(step+Min(delta.magnitude,dt*(Genoryn.BriskSpeed+.06f))/(2*stepLength),1);
   if(gesture!=lastSign){
    lastSign=gesture;int token=gesture%4;
    if(started&&token>0){sign=1+token;signTime=0;}

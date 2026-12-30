@@ -71,6 +71,25 @@ class RoomTests(unittest.IsolatedAsyncioTestCase):
         w.write(encode(dict(kind='pose',x=ans['x'],y=ans['y'],z=ans['z'],yaw=0)))
         await asyncio.sleep(.03)
         return r,w,ans
+    async def test_passenger_upgrade_window(self):
+        import time
+        root=Path(self.tmp.name)
+        rule=dict(current='a'*64,previous='b'*64,until=int(time.time())+300)
+        (root/'rollout.json').write_text(json.dumps(rule))
+        staged=Gateway(root/'db',root)
+        self.g.previous_build=staged.previous_build
+        self.g.previous_until=staged.previous_until
+        with self.assertRaises(ValueError):await self.join(build='b'*64)
+        with self.assertRaises(ValueError):await self.join(name='VisitorD',mode='register',build='c'*64)
+        _,_,p=await self.join(name='VisitorD',mode='register',build='b'*64)
+        self.assertFalse(p['keeper'])
+        self.g.previous_until=time.time()-1
+        with self.assertRaises(ValueError):await self.join(name='VisitorD',mode='login',build='b'*64)
+        await self.join(name='VisitorE',mode='register')
+        rule['current']='d'*64
+        (root/'rollout.json').write_text(json.dumps(rule))
+        self.assertIsNone(Gateway(root/'db',root).previous_build)
+
     async def test_role_ip_replay_and_voice(self):
         with self.assertRaises(ValueError):await self.join(build='b'*64)
         with self.assertRaises(ValueError):await self.join(otp='unused')

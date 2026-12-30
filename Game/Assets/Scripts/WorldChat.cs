@@ -16,41 +16,80 @@ public partial class Genoryn{
  GUIStyle typeStyle,messageStyle,nameStyle;
  Font conversation;
  void ForgetMessages(int id)=>chat.RemoveAll(m=>m.who==id);
- void ClearChat(){CloseChat();agenda=System.Array.Empty<string>();agendaOpen=false;chat.Clear();rosterReady=false;}
+ void ClearChat(){pendingLine=null;retryLine="";chatNotice="";CloseChat();agenda=System.Array.Empty<string>();agendaOpen=false;chat.Clear();rosterReady=false;}
  void ReadChat(Envelope e){
   if(self==0||string.IsNullOrWhiteSpace(e.detail)||e.detail.Length>140)return;
   if(guests.TryGetValue(e.id,out var sender)&&sender.muted)return;
+  if(e.id==self&&pendingLine==e.detail){pendingLine=null;retryLine="";chatNotice="";}
   string from=e.keeper?"ZARAZI SOKANI":e.alias+"  #"+e.id;
   chat.Add(new Message{who=e.id,host=e.keeper,author=from,line=e.detail,time=Time.unscaledTime});
   if(chat.Count>32)chat.RemoveAt(0);
  }
  void OpenChat(){
   if(self==0||room==null||!room.connected){Tell("Connect to a room to chat");return;}
-  activated=Time.frameCount;writing=true;draft="";PauseMic();Lock(false);walking=Vector3.zero;
+  activated=Time.frameCount;writing=true;draft=retryLine;retryLine="";PauseMic();Lock(false);walking=Vector3.zero;
  }
  void CloseChat(){
   if(!writing)return;
-  writing=false;draft="";if(!menu&&Application.isFocused)Lock(true);
+  writing=false;draft="";submitChat=false;releaseField=true;if(!menu&&Application.isFocused)Lock(true);
+ }
+ string pendingLine,retryLine="",chatNotice="";
+ float sentAt,noticeUntil;
+ bool submitChat,releaseField;
+ int submitFrame;
+ void RequestChat(){
+  if(submitChat||!writing||!string.IsNullOrEmpty(Input.compositionString))return;
+  submitChat=true;submitFrame=Time.frameCount;
+ }
+ void ChatRejected(string reason){
+  if(pendingLine!=null){retryLine=pendingLine;pendingLine=null;}
+  chatNotice=reason??"Message not confirmed";noticeUntil=Time.unscaledTime+5;
+ }
+ void ChatUpdate(){
+  // Allow the focused field to process the final character before submitting.
+  // Input and IMGUI can both see Return. Neither path depends on a Repaint.
+  if(submitChat&&writing&&Time.frameCount!=submitFrame)SendChat();
+  if(pendingLine!=null&&Time.unscaledTime-sentAt>4)ChatRejected("No confirmation. Press Y to retry.");
  }
  void SendChat(){
-  string text=draft.Trim();
-  if(text.Length>0&&room!=null&&room.connected&&self!=0)
-   room.Send(new Envelope("chat"){detail=text});
-  CloseChat();
+  if(!writing)return;
+  submitChat=false;
+  string text;
+  try{text=draft.Trim().Normalize();}
+  catch(System.ArgumentException){ChatRejected("Invalid text. Remove the last character.");return;}
+  if(text.Length==0){CloseChat();return;}
+  if(pendingLine!=null){chatNotice="Waiting for the previous message";noticeUntil=Time.unscaledTime+2;return;}
+  foreach(char c in text){
+   var cat=char.GetUnicodeCategory(c);
+   if(char.IsControl(c)||cat==System.Globalization.UnicodeCategory.Format||cat==System.Globalization.UnicodeCategory.LineSeparator||cat==System.Globalization.UnicodeCategory.ParagraphSeparator){
+    ChatRejected("Remove hidden formatting and try again.");return;
+   }
+  }
+  if(room==null||self==0||!room.Send(new Envelope("chat"){detail=text})){
+   ChatRejected("Not sent. Check the connection and press Enter.");return;
+  }
+  pendingLine=text;sentAt=Time.unscaledTime;chatNotice="";CloseChat();
  }
  bool ChatKeys(){
   if(!Application.isFocused||menu)return false;
   if(writing){
    if(Input.GetKeyDown(KeyCode.Escape))CloseChat();
-   else if(Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter))SendChat();
+   else if(Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter))RequestChat();
    return true;
   }
   if(!Input.GetKeyDown(KeyCode.Y))return false;
   OpenChat();return true;
  }
+ void ChatEvent(Event ev){
+    if(ev.type==EventType.KeyDown&&(ev.keyCode==KeyCode.Return||ev.keyCode==KeyCode.KeypadEnter||ev.character=='\r'||ev.character=='\n')){
+     RequestChat();
+     ev.Use();
+    }
+ }
  void ChatHUD(float w,float h){
+  if(releaseField){GUI.FocusControl(null);releaseField=false;}
   if(menu||self==0)return;
-  if(!writing&&(chat.Count==0||Time.unscaledTime-chat[chat.Count-1].time>10))return;
+  if(!writing&&pendingLine==null&&(chatNotice==""||Time.unscaledTime>=noticeUntil)&&(chat.Count==0||Time.unscaledTime-chat[chat.Count-1].time>10))return;
   if(typeStyle==null){
    conversation=Font.CreateDynamicFontFromOSFont(new string[]{"Segoe UI","Noto Sans Georgian","Sylfaen","Arial"},16);
    typeStyle=new GUIStyle(GUI.skin.textField){font=conversation,fontSize=16,richText=false,alignment=TextAnchor.MiddleLeft,padding=new RectOffset(4,4,0,0)};
@@ -61,12 +100,22 @@ public partial class Genoryn{
    messageStyle=new GUIStyle(GUI.skin.label){font=conversation,fontSize=16,wordWrap=true,richText=false,alignment=TextAnchor.MiddleLeft,clipping=TextClipping.Clip};
   }
   const float x=23;
-  float width=Min(492,w*.34f),bottom=h-28;
+  float width=Min(532,w*.36f),bottom=h-28;
+  string notice=Time.unscaledTime<noticeUntil?chatNotice:"";
+  if(notice==""&&pendingLine!=null)notice="Sending…";
+  if(writing&&notice=="")notice="ENTER   Send     ESC   Cancel     "+draft.Length+" / 140";
+  if(notice!=""){
+   Plate(new Rect(x,bottom-26,width,26),dark);
+   Label(notice,new(x+11,bottom-24,width-15,21),13,false,false,silver);
+   bottom-=26;
+  }
   if(writing){
    Plate(new(x,bottom-43,width,43),dark);Plate(new(x,bottom-2,width,2),keeper?green:silver);
    Label("ALL",new(x+11,bottom-35,38,25),13,true,false,green);
-   Label(draft.Length+"/140",new(x+width-72,bottom-34,60,25),12,false,true,silver);
+   if(DeckButton(new(x+width-73,bottom-38,66,32),"Send",true))RequestChat();
    if(Time.frameCount>activated){
+    var ev=Event.current;
+    ChatEvent(ev);
     GUI.SetNextControlName("world-line");
     string edited=GUI.TextField(new Rect(x+54,bottom-38,width-130,33),draft,140,typeStyle);
     if(edited!=draft){

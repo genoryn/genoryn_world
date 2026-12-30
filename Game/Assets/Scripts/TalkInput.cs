@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Collections.Concurrent;
 
-// Windows push-to-talk. Only the worker touches the default input device.
+// Windows push-to-talk. Only the worker touches the selected input device.
 // Every press is a separate generation so a slow driver cannot reopen a released mic.
 internal sealed class TalkInput:IDisposable {
  const int Bytes=640; // 20 ms of mono 16 kHz PCM
@@ -12,6 +12,17 @@ internal sealed class TalkInput:IDisposable {
  readonly Action<Func<bool>,Action<byte[]>> capture;
  volatile bool done;
  int generation,started,failed;
+ int gainPercent=100;
+ public void SetGain(int percent)=>Volatile.Write(ref gainPercent,Math.Max(25,Math.Min(200,percent)));
+ static string Encode(byte[] data,int percent,byte[] dest){
+  if(percent==100)return Convert.ToBase64String(data);
+  for(int i=0;i<data.Length;i+=2){
+   int sample=(short)(data[i]|data[i+1]<<8);
+   int adjusted=Math.Max(short.MinValue,Math.Min(short.MaxValue,sample*percent/100));
+   dest[i]=(byte)(adjusted&255);dest[i+1]=(byte)((adjusted>>8)&255);
+  }
+  return Convert.ToBase64String(dest);
+ }
  public bool Pressed=>(Volatile.Read(ref generation)&1)!=0;
  public bool Ready=>Pressed&&Volatile.Read(ref started)==Volatile.Read(ref generation);
  public bool Failed=>Pressed&&Volatile.Read(ref failed)==Volatile.Read(ref generation);
@@ -38,6 +49,7 @@ internal sealed class TalkInput:IDisposable {
   Release();done=true;try{wake.Set();}catch(ObjectDisposedException){}
  }
  void Run(){
+  byte[] scaled=new byte[Bytes];
   for(;;){
    wake.WaitOne();
    if(done){wake.Dispose();return;}
@@ -49,7 +61,7 @@ internal sealed class TalkInput:IDisposable {
      if(!Held()||data.Length!=Bytes)return;
      Volatile.Write(ref started,key);
      while(frames.Count>=6)frames.TryDequeue(out _);
-     frames.Enqueue((key,Convert.ToBase64String(data)));
+     frames.Enqueue((key,Encode(data,Volatile.Read(ref gainPercent),scaled)));
     });
    }catch(Exception){if(Held())Volatile.Write(ref failed,key);}
   }
@@ -71,13 +83,15 @@ internal sealed class TalkInput:IDisposable {
  [DllImport("winmm.dll")]static extern uint waveInReset(IntPtr input);
  [DllImport("winmm.dll")]static extern uint waveInClose(IntPtr input);
  static void Check(uint code){if(code!=0)throw new InvalidOperationException("Audio input error "+code);}
- static void Capture(Func<bool> held,Action<byte[]> emit){
+ volatile string endpoint="";
+ public void Select(string key){Release();endpoint=key??"";}
+ void Capture(Func<bool> held,Action<byte[]> emit){
   if(!held())return;
   var fmt=new Format{tag=1,channels=1,rate=16000,perSecond=32000,align=2,bits=16};
   var packets=new IntPtr[6];
   uint size=(uint)Marshal.SizeOf<Header>();
   int prepared=0;
-  Check(waveInOpen(out var device,uint.MaxValue,ref fmt,UIntPtr.Zero,UIntPtr.Zero,0));
+  Check(waveInOpen(out var device,SoundDevices.Resolve(true,endpoint),ref fmt,UIntPtr.Zero,UIntPtr.Zero,0));
   try{
    for(int i=0;i<packets.Length;i++){
     if(!held())return;

@@ -11,10 +11,10 @@ public partial class Genoryn:MonoBehaviour {
  readonly District city=new();
  Camera eye;Weather storm;
  Vector3 player=District.spawn;
- public const float WalkingSpeed=2.15f,BriskSpeed=2.52f;
+ public const float WalkingSpeed=2.15f,BriskSpeed=2.84f;
  static bool ShiftHeld=>Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift);
  static Vector3 WalkTarget(Vector3 axis,float heading,bool stair,bool brisk){
-  float speed=stair?(brisk?1.46f:1.28f):(brisk?BriskSpeed:WalkingSpeed);
+  float speed=stair?(brisk?1.58f:1.28f):(brisk?BriskSpeed:WalkingSpeed);
   speed*=axis.z<0?.73f:axis.z==0?.82f:1f;
   return Quaternion.Euler(0,heading,0)*axis.normalized*speed;
  }
@@ -35,7 +35,9 @@ public partial class Genoryn:MonoBehaviour {
   Application.targetFrameRate=90;QualitySettings.vSyncCount=0;QualitySettings.antiAliasing=4;
   reviewDir=Env("CAPTURE");review=reviewDir.Length>0;
   eye=Object<Camera>("First person");eye.tag="MainCamera";eye.fieldOfView=65;
-  eye.gameObject.AddComponent<AudioListener>();storm=eye.gameObject.AddComponent<Weather>();
+  var listener=new GameObject("Meridian listener");
+  listener.transform.SetParent(eye.transform,false);listener.AddComponent<AudioListener>();
+  storm=eye.gameObject.AddComponent<Weather>();
   title=Resources.Load<Font>("Grotesk");mono=Resources.Load<Font>("Plex");
   coachPhoto=Resources.Load<Texture2D>("Meridian");
   yield return Opening();
@@ -50,7 +52,11 @@ public partial class Genoryn:MonoBehaviour {
   else if(review&&Env("STUDIO")=="1")StartCoroutine(StudioTest());
   else if(review)StartCoroutine(Env("SALON")=="1"?SalonReview():Env("OUTLOOK")=="2"?WindowReview():Env("OUTLOOK")=="1"?Outlook():Env("CAST")=="1"?Portraits():Env("LOAD")=="1"?LoadTrial():Env("FILM").Length!=0?Film():Survey());
   else{
-   NetworkStart();Lock(true);
+   NetworkStart();
+#if GNR_SOUND_REVIEW
+   if(Env("HOST")=="127.0.0.1"){StartCoroutine(CheckSoundDeck());yield break;}
+#endif
+   Lock(true);
    if(Env("WALKTEST")=="1")StartCoroutine(Walktest());
    if(Env("TRANSITTEST")=="1")StartCoroutine(TrainTest());
    if(Env("TRANSITTEST")=="3")StartCoroutine(WindowTest());
@@ -60,9 +66,18 @@ public partial class Genoryn:MonoBehaviour {
  }
  void Lock(bool active){
   if(review)return;
+#if GNR_SOUND_REVIEW
+  if(Env("HOST")=="127.0.0.1")return;
+#endif
   Cursor.lockState=active?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!active;
  }
- void OnApplicationFocus(bool focused){if(!focused){PauseMic();CloseChat();}else if(eye&&!menu&&!writing)Lock(true);}
+ void OnApplicationFocus(bool focused){
+#if GNR_SOUND_REVIEW
+  if(!focused&&ready&&Env("HOST")=="127.0.0.1"){Debug.Log("Hidden test window lost focus");return;}
+#endif
+  if(!focused){CancelPreview();PauseMic();CloseChat();}
+  else if(eye&&!menu&&!writing)Lock(true);
+ }
  void OnDestroy(){CloseMirrors();NetworkStop();Lock(false);}
  float Near(Vector3 q)=>Vector3.Distance(q,player);
  bool AtTable=>player.y<1&&Near(District.console)<5.77f;
@@ -72,7 +87,7 @@ public partial class Genoryn:MonoBehaviour {
   bool composing=benchmark||ChatKeys();
   if(!composing&&(Input.GetKeyDown(KeyCode.Space)||Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.Tab))){
    if(exploring){exploring=false;city.selected=0;city.Map();}
-   else{menu=!menu;PauseMic();Lock(!menu);if(menu){displayOpen=false;deckOpened=Time.unscaledTime;voicePage=0;agendaPage=0;agendaOpen=Input.GetKeyDown(KeyCode.Space);}}
+   else{CloseSound();menu=!menu;PauseMic();Lock(!menu);if(menu){displayOpen=false;deckOpened=Time.unscaledTime;voicePage=0;agendaPage=0;agendaOpen=Input.GetKeyDown(KeyCode.Space);}}
    PauseMic();
   }
   if(!intro&&!composing&&!menu&&Application.isFocused&&!returning){
@@ -181,7 +196,7 @@ public partial class Genoryn:MonoBehaviour {
     Label("Arrow keys  Browse     End  Latest     E  Exit",new(w*.5f-211,h-58,439,20),13,false,false,silver);
    }else if(prompt!=""){
     Plate(new(w*.5f-203,h-84,406,46),dark);Label(prompt,new(w*.5f-183,h-77,368,30),16);
-   }else if(Time.time-startup<9){
+   }else if(!OnAir&&!writing&&Time.time-startup<9){
     Plate(new(w*.5f-276,h-84,552,46),dark);Label("WASD Walk   SHIFT Faster   Y Chat   F Talk   SPACE Menu",new(w*.5f-263,h-76,536,30),14);
    }
   }else{

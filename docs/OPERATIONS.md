@@ -17,7 +17,7 @@ The official operator workstation, dashboard, authentication materials and opera
 ## Independent deployments
 
 - Use your own room identity, signing keys and credentials. Use a dedicated service account and a database directory inaccessible to other accounts.
-- Keep the local developer transport bound to loopback. The public service is [the TLS gateway](../gateway.py). Its internal listener is TCP 47319. The 0.4.7 distribution uses external TCP 443 with the original source address preserved. The game protocol is separate from HTTP.
+- Keep the local developer transport bound to loopback. The public service is [the TLS gateway](../gateway.py). Its internal listener is TCP 47319. The 0.4.8 distribution uses external TCP 443 with the original source address preserved. The game protocol is separate from HTTP.
 - For an independent build, supply a reviewed, single public service certificate when invoking the packaging script. Check its subject alternative address, validity interval and public fingerprint through a second trusted channel. Keep the private key on the service host.
 - An independent room without a separate operator enrollment cannot accept privileged roles. Do not disable the device check or embed credentials in a Unity scene, shortcut or release.
 - Keep the data reader local. Opening a public room does not require public access to a node wallet or RPC endpoint.
@@ -32,3 +32,7 @@ The official operator workstation, dashboard, authentication materials and opera
 5. Keep a rollback copy of the application and its approved build. Keep operator identity material out of archives intended for passengers.
 
 A website outage should not affect boarding, voice or moderation. Disabling the website reader and export should leave the train usable. If a private credential is exposed, revoke it at its issuer and review active sessions.
+
+## Compatible rollouts
+
+The gateway reads one required build digest from `approved.sha256`. A private, operator-managed `rollout.json` in the same settings folder may bind one previous passenger build to that exact current digest. The fields are `current`, `previous` (lowercase SHA-256 hex), and `until` (integer Unix time, at most one hour ahead). The optional window is for compatible register and login requests only. It expires during operation and never grants an operator role. Keep the settings read-only to the service. Check the public signed channel from a prior launcher before retiring the old version.

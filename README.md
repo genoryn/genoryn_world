@@ -12,7 +12,13 @@ The scenery follows public data from [Genoryn](https://genoryn.io/). A separate 
 
 | Build | Platform | Network view | Social features |
 | :--- | :--- | :--- | :--- |
-| **0.4.7** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
+| **0.4.8** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
+
+## Sound check
+
+**Tab → Audio devices** lets you choose headphones, test a microphone privately and adjust its level. **Y** opens chat. Press either Enter key or click **Send**. When Zarazi sits at the hall microphone, the on-screen cue shows how to address the train.
+
+![Input and output controls on the passenger deck](docs/gallery/048-devices.png)
 
 ## Assembly service
 
@@ -41,7 +47,9 @@ Adjust exposure by a quarter stop at a time. Motion blur can be disabled on High
 
 Hold **F** to talk. **Tab → Voice volume** adjusts what you hear on this PC. Speech stays at full level for the first four metres, then fades to silence at twelve. Private meeting rooms still isolate conversations.
 
-When Zarazi takes the host chair, his voice reaches the whole train. If you speak in the assembly hall, Zarazi can hear your question from the last row. People near you also hear you. Other passengers hear his reply. Leaving the host chair ends both special routes. [See the controls](docs/GALLERY.md#windows-044).
+Open **Tab → Audio devices**. Use the arrows to choose a microphone and headphones or speakers. **Test output** plays a tone on the left, then the right. **Test microphone** records three seconds to memory, shows the signal level and plays the sample back locally. Adjust **Mic gain** from 25% to 200% and test again. **Reset** restores 100%. Use **Refresh** after connecting a new device. Your choices apply to the game only.
+
+When Zarazi takes the host chair, **hold F** to address the whole train. The on-screen prompt changes to **ON AIR** once capture starts. If you speak in the assembly hall, Zarazi can hear your question from the last row. People near you also hear you. Other passengers hear his reply. Leaving the host chair ends both special routes. [See the controls](docs/GALLERY.md#windows-044).
 
 ## A seat at the back
 
@@ -121,7 +129,7 @@ Press **Tab** for passengers and voice controls. Hold **F** to talk and release 
 | **Space** | Schedule or resume | **Tab** | Voice and passengers |
 | **E** | Inspect, sit, stand or finish | **Shift + E** | Open genoryn.io at a laptop |
 | **F** | Hold to talk | **Y** | Open chat |
-| **Enter** | Send message | **Esc** | Cancel chat or toggle menu |
+| **Enter**, **Numpad Enter** or **Send** | Submit chat | **Esc** | Cancel chat or toggle menu |
 | **1 · 2 · 3** | Wave, thank or agree | **M** | Toggle music |
 | **Wheel · ← · →** | Browse history or schedule | **Home · End** | Oldest or latest block |
 | **R** | Show terrace guidance | **Mouse click** | Select a menu action |

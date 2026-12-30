@@ -21,7 +21,7 @@ import carriage
 from identity import Accounts
 
 ROOT = Path(__file__).resolve().parent
-EXE = ROOT / 'Build/0.4.7/GenorynWorld.exe'
+EXE = ROOT / 'Build/0.4.8/GenorynWorld.exe'
 PORT = 47318
 RADIUS = 12.0
 CAPACITY = 100
@@ -391,7 +391,9 @@ class Room:
             return self.moderate(g,msg)
         if kind in ('sign','leave','sit','rise'):
             return self.action(g,msg,now)
-        if self.console and kind in ('voice','chat') and not self.console.flags[kind]:return
+        if self.console and kind in ('voice','chat') and not self.console.flags[kind]:
+            if kind=='chat':g.send(encode(dict(kind='slow',detail='World chat is disabled by the host.')))
+            return
         if kind=='chat':return self.chat(g,msg.get('detail'),now)
         if kind == 'pose':
             return self.motion(g,msg,now)
@@ -434,7 +436,7 @@ class Room:
             if not isinstance(hello,dict) or hello['kind'] != 'join' or not secrets.compare_digest(self.code, hello['code']):
                 return
             if hello.get("revision")!=34:
-                writer.write(encode(dict(kind='removed',detail='Update to Meridian 0.4.7')))
+                writer.write(encode(dict(kind='removed',detail='Update to Meridian 0.4.8')))
                 return
             if len(self.clients) >= CAPACITY:
                 writer.write(encode(dict(kind='full')))

@@ -27,8 +27,9 @@ public sealed class RoomConnection:IDisposable{
   this.host=host;this.port=port;hello=JsonUtility.ToJson(greeting);
   new Thread(Connect){IsBackground=true,Name="World room"}.Start();
  }
- public void Send(Envelope msg){
-  if(connected&&outbox.Count<20)outbox.Enqueue(JsonUtility.ToJson(msg));
+ public bool Send(Envelope msg){
+  if(!connected||done||outbox.Count>=20)return false;
+  outbox.Enqueue(JsonUtility.ToJson(msg));return true;
  }
  void Connect(){
   while(!done){
@@ -201,10 +202,11 @@ public partial class Genoryn {
  bool recording=>input!=null&&input.Ready;
  float lastPose,deviceFail;
  partial void NetworkStart(){
+  StartSound();
   string host=Env("HOST");
   if(host.Length==0)return;
   Visitor.ListeningLevel=Clamp(PlayerPrefs.GetInt("ListeningPercent",100),25,150)*.01f;
-  input=new TalkInput();
+
   room=new RoomConnection(host,int.Parse(Env("PORT")),new Envelope("join"){revision=34,code=Env("CODE"),ticket=Env("TICKET")});
  }
  void Crowd(Person[] list){
@@ -224,13 +226,14 @@ public partial class Genoryn {
   rosterReady=self!=0;
  }
  partial void NetworkStop(){
-  PauseMic();input?.Dispose();room?.Dispose();foreach(var g in guests.Values)g.Destroy();guests.Clear();
+  StopSound();PauseMic();input?.Dispose();room?.Dispose();foreach(var g in guests.Values)g.Destroy();guests.Clear();
  }
  partial void PauseMic(){
   btnTalk=false;
   input?.Release();
  }
  void MicrophoneTick(){
+  if(soundOpen||!micAvailable){PauseMic();return;}
   bool pressed=!writing&&Application.isFocused&&self!=0&&room.connected&&
    ((!menu&&Input.GetKey(KeyCode.F))||(menu&&btnTalk&&Input.GetMouseButton(0)));
   if(!pressed){PauseMic();return;}
@@ -239,16 +242,17 @@ public partial class Genoryn {
   while(input.Read(out string data))room.Send(new Envelope("voice"){pcm=data});
  }
  partial void NetworkUpdate(){
+  SoundUpdate();ChatUpdate();
   if(room==null)return;
   while(room.inbox.TryDequeue(out var line)){
    Envelope e;
    try{e=JsonUtility.FromJson<Envelope>(line);}catch(Exception){continue;}
    if(e==null)continue;
    switch(e.kind){
-    case "offline":assemblyControl=false;District.MicLight(false,false);sync=false;ClearChat();self=chair=0;keeper=false;Crowd(Array.Empty<Person>());city.current.live=false;PauseMic();break;
+    case "offline":CancelPreview();assemblyControl=false;District.MicLight(false,false);sync=false;ClearChat();self=chair=0;keeper=false;Crowd(Array.Empty<Person>());city.current.live=false;PauseMic();break;
     case "agenda":ReceiveAgenda(e);break;
     case "chat":ReadChat(e);break;
-    case "slow":Tell(e.detail);break;
+    case "slow":ChatRejected(e.detail);Tell(e.detail);break;
     case "assembly":storm.Welcome();break;
     case "correct":
      player=new(e.x,e.y,e.z);walking=Vector3.zero;chair=e.hall;returning=false;
@@ -259,7 +263,7 @@ public partial class Genoryn {
      player=new(e.x,e.y,e.z);walking=Vector3.zero;
      Debug.Log("Room connected as "+(keeper?"Zarazi":"visitor"));break;
     case "removed":case "full":
-     ClearChat();removal=e.detail??"Room full";PauseMic();room.Dispose();Lock(false);menu=true;
+     CancelPreview();ClearChat();removal=e.detail??"Room full";PauseMic();room.Dispose();Lock(false);menu=true;
      self=chair=0;keeper=false;Crowd(Array.Empty<Person>());return;
     case "blocked":blockedNames=e.names??Array.Empty<string>();blockedPage=e.id;blockCount=e.seat;break;
     case "moderation":
@@ -309,7 +313,16 @@ public partial class Genoryn {
  }
  partial void SocialHUD(float w,float h){
   if(!menu){
-   if(input?.Pressed==true||deviceFail>Time.time){
+   if(OnAir&&!writing){
+    bool live=recording&&Time.time>=deviceFail;
+    float x=w*.5f-197;
+    Plate(new(x,19,394,55),dark);
+    Plate(new(x,19,3,55),live?activeMint:silver);
+    Label(live?"ON AIR    /    ALL DECKS":!micAvailable||Time.time<deviceFail?"MIC UNAVAILABLE    /    TAB   AUDIO":"HOLD  F    /    SPEAK TO ALL DECKS",new(x+17,23,370,24),16,true,false,live?activeMint:green);
+    Label(assemblyControl?"G   Stand hall audience     E   Leave chair":"E   Leave chair",new(x+17,47,364,22),13,false,false,silver);
+   }else if(!micAvailable&&self!=0&&!writing){
+    Label("TAB   /   Select a microphone",new(w-285,147,275,26),14);
+   }else if(input?.Pressed==true||deviceFail>Time.time){
     Plate(new(w-228,137,200,48),dark);
     Label(recording?(OnAir?"LIVE   /   ALL DECKS":HallQuestion?"MIC   HOST + NEARBY":"MIC   TRANSMITTING"):deviceFail>Time.time?"MIC UNAVAILABLE":"CONNECTING MIC",new(w-208,147,180,26),14,false,false,recording?activeMint:silver);
    }

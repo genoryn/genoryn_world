@@ -41,7 +41,7 @@ public partial class Genoryn{
   GUI.DrawTexture(new Rect(31,18,37,37),brand);
   Words("Genoryn",79,16,150,31,true);
   Words("World",215,16,118,31,true,mutedText);
-  Words("MERIDIAN   /   ORBITAL LINE   01",342,26,365,13,false,mutedText);
+  Words("MERIDIAN    /    v"+Application.version,342,26,365,13,false,mutedText);
   Words((self==0?"OFFLINE":(guests.Count+1)+" ONLINE")+"    /    "+status,952,25,311,14,false,signal,true);
   Plate(new(32,75,1228,1),stroke);
   if(self!=0)Plate(new(969,34,6,6),activeMint);
@@ -75,24 +75,27 @@ public partial class Genoryn{
    Words(key,x,y+1,65,13,false,signal,true);Words(action,x+75,y,148,15,true);
   }
   Key(32,0,"WASD","Walk");Key(32,1,"MOUSE","Look around");Key(32,2,"E","Use or sit");Key(32,3,"R","Terrace route");
-  Key(253,0,"F","Hold to talk");Key(253,1,"Y","World chat");Key(253,2,"M",storm.muted?"Enable music":"Mute music");Key(253,3,"1 2 3","Gestures");
+  Key(253,0,"F",OnAir?"All decks":"Hold to talk");Key(253,1,"Y","World chat");Key(253,2,"M",storm.muted?"Enable music":"Mute music");Key(253,3,"1 2 3","Gestures");
   if(OnAir&&assemblyControl)Key(485,0,"G","Hall · All rise");else if(AtLaptop)Key(485,0,"SHIFT E","Laptop website");else Key(485,0,"SHIFT","Walk faster");Key(485,1,"SPACE","Schedule");Key(485,2,"TAB","Voice & crew");Key(485,3,"ESC","Back");
   Plate(new(728,97,532,557),card);
-  if(displayOpen)DisplayControls();else if(agendaOpen)Calendar();else VoiceDeck();
+  if(soundOpen)SoundPanel();else if(displayOpen)DisplayControls();else if(agendaOpen)Calendar();else VoiceDeck();
   Plate(new(32,670,1228,1),stroke);
-  if(DeckButton(new(32,682,204,45),displayOpen?"Back to deck":"Graphics   /   "+Weather.Grades[storm.Tier],displayOpen)){PauseMic();btnTalk=false;displayOpen=!displayOpen;}
-  Words("v"+Application.version,252,689,93,13,false,mutedText);
-  Words(storm.muted?"RADIO OFF":"RADIO ON",346,689,121,13,false,mutedText);
-  if(DeckButton(new(490,682,217,45),agendaOpen?"Voice & passengers":"Schedule   /   "+agenda.Length/4)){PauseMic();btnTalk=false;displayOpen=false;agendaOpen=!agendaOpen;}
+  if(DeckButton(new(32,682,204,45),displayOpen?"Back to deck":"Graphics   /   "+Weather.Grades[storm.Tier],displayOpen)){CloseSound();PauseMic();btnTalk=false;displayOpen=!displayOpen;}
+  if(DeckButton(new(250,682,222,45),soundOpen?"Back to deck":"Audio devices",soundOpen)){
+   PauseMic();displayOpen=false;agendaOpen=false;
+   if(soundOpen)CloseSound();else{soundOpen=true;RefreshSound();}
+  }
+  if(DeckButton(new(490,682,217,45),agendaOpen?"Voice & passengers":"Schedule   /   "+agenda.Length/4)){CloseSound();PauseMic();btnTalk=false;displayOpen=false;agendaOpen=!agendaOpen;}
   if(DeckButton(new(748,682,199,45),"Leave world"))Application.Quit();
-  if(DeckButton(new(961,682,299,45),"Resume     /     Space",true)){PauseMic();menu=false;Lock(true);}
+  if(DeckButton(new(961,682,299,45),"Resume     /     Space",true)){CloseSound();PauseMic();menu=false;Lock(true);}
   GUI.EndGroup();
  }
  void VoiceDeck(){
   const float x=749;
   Words(OnAir?"Public address":HallQuestion?"Assembly question":"Nearby voice",x,115,400,28,true);
+  Words(storm.muted?"RADIO OFF":"RADIO ON",x+360,124,136,13,false,mutedText,true);
   Words(self==0?"Offline":(keeper?"Zarazi Sokani    /    HOST":alias+"   /   #"+self),x,158,477,15,false,signal);
-  Words(OnAir?"Everyone hears you. You can hear questions from the hall.":HallQuestion?"Zarazi and people nearby can hear your question.":District.Meeting(Physical)!=null?"Voice stays inside this room.":"Full volume to 4 m. Fades to silence at 12 m.",x,198,496,15,true,mutedText);
+  Words(OnAir?"Hold F in the world to speak to the entire train.":HallQuestion?"Zarazi and people nearby can hear your question.":District.Meeting(Physical)!=null?"Voice stays inside this room.":"Full volume to 4 m. Fades to silence at 12 m.",x,198,496,15,true,mutedText);
   int percent=RoundToInt(Visitor.ListeningLevel*100);
   Words("Voice volume",x,225,200,14,true,mutedText);
   if(DeckButton(new(x+296,222,44,28),"-"))SetVoiceLevel(percent-25);
@@ -102,7 +105,7 @@ public partial class Genoryn{
   if(Event.current.type==EventType.MouseDown&&Event.current.button==0&&hold.Contains(Event.current.mousePosition)&&self!=0)btnTalk=true;
   if(Event.current.rawType==EventType.MouseUp||!hold.Contains(Event.current.mousePosition))btnTalk=false;
   Plate(hold,recording?activeMint:new(.176f,.176f,.176f));
-  Words(self==0?"Voice offline":recording?"Speaking":Time.time<deviceFail?"Microphone unavailable":"Hold to speak",x,279,hold.width,16,true,recording?ink:signal,true);
+  Words(self==0?"Voice offline":!micAvailable?"Select microphone":recording?(OnAir?"Live on all decks":"Speaking"):Time.time<deviceFail?"Microphone unavailable":OnAir?"Hold to address all":"Hold to speak",x,279,hold.width,16,true,recording?ink:signal,true);
   if(keeper&&Moderation(x-34))return;
   Words("PASSENGERS    /    "+guests.Count,x,336,336,13,false,mutedText);
   if(guests.Count==0){
