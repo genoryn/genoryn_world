@@ -5,7 +5,8 @@ if exist "%link%" (
     start "" "%link%"
     exit /b 0
 )
-set "player=%LOCALAPPDATA%\Programs\Genoryn World\0.4.11\Genoryn World.exe"
+set "player=%LOCALAPPDATA%\Programs\Genoryn World\0.4.12\Genoryn World.exe"
+if not exist "%player%" set "player=%LOCALAPPDATA%\Programs\Genoryn World\0.4.11\Genoryn World.exe"
 if not exist "%player%" set "player=%LOCALAPPDATA%\Programs\Genoryn World\0.4.9\Genoryn World.exe"
 if not exist "%player%" set "player=%LOCALAPPDATA%\Programs\Genoryn World\0.4.8\Genoryn World.exe"
 if not exist "%player%" set "player=%LOCALAPPDATA%\Programs\Genoryn World\0.4.7\Genoryn World.exe"

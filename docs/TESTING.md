@@ -2,6 +2,12 @@
 
 [Field guide](FIELD-GUIDE.md) · [Source setup](DEVELOPER.md) · [Network policy](OPERATIONS.md)
 
+## Passenger motion in 0.4.12
+
+Run an offline capture with `GNRWORLD_CAPTURE` pointing to an existing output directory and `GNRWORLD_ACTING=1`. Leave `GNRWORLD_HOST` unset. Use the Windows build with graphics enabled. Set `GNRWORLD_ACTING=2` to save motion frames as well. Clear both variables after testing.
+
+The review boards ten visitors including the taller host. It checks passenger anchors, hips, boots, knees and wrists at 100 ms intervals for one complete circuit, then checks unloading and a second sequence with contact, speech, sitting and standing. Look for `Acting review` with `errors=0` in the player log. The smoke test samples joint positions. Inspect the clothing, handle clearances and seat transitions in the captures as well.
+
 ## Gravity Run in 0.4.11
 
 Run `python Tests/attractions.py` to check both boarding aisles, occupied seats, lock timing, server exit positions, hash-rate independence and film control. Run `python Tests/crowd.py` separately for the room limit. The room test uses loopback clients.
@@ -74,7 +80,7 @@ To replay the timing test on a built development player, use PowerShell from the
 ```powershell
 $env:GNRWORLD_PERF = "1"
 try {
-    Start-Process -FilePath ".\Build\0.4.11\GenorynWorld.exe" -ArgumentList "-screen-fullscreen 0 -screen-width 1600 -screen-height 900" -Wait
+    Start-Process -FilePath ".\Build\0.4.12\GenorynWorld.exe" -ArgumentList "-screen-fullscreen 0 -screen-width 1600 -screen-height 900" -Wait
 } finally {
     Remove-Item Env:GNRWORLD_PERF
 }
@@ -119,7 +125,7 @@ $env:GNRWORLD_PERF = '3'
 $env:GNRWORLD_FULLHALL = '1'
 $env:GNRWORLD_TIER = '3'
 $log = Join-Path $PWD 'work/graphics.log'
-Start-Process -FilePath '.\Build\0.4.11\GenorynWorld.exe' -ArgumentList @('-force-d3d11','-screen-fullscreen','0','-screen-width','1920','-screen-height','1080','-logFile',$log) -WindowStyle Hidden -Wait
+Start-Process -FilePath '.\Build\0.4.12\GenorynWorld.exe' -ArgumentList @('-force-d3d11','-screen-fullscreen','0','-screen-width','1920','-screen-height','1080','-logFile',$log) -WindowStyle Hidden -Wait
 Select-String -Path $log -Pattern 'STUDIO route|FAIL|Exception|Rendering stopped'
 ```
 

@@ -69,7 +69,7 @@ public partial class Genoryn {
     foreach(var part in localRider.transform.GetComponentsInChildren<Transform>(true))part.gameObject.layer=SelfLayer;
    }
    localRider.transform.SetPositionAndRotation(Physical,Quaternion.Euler(0,yaw,0));
-   localRider.Animate(storm.speed,chair,ownSign,recording?.72f:0);
+   localRider.Animate(storm.speed,chair,ownSign,recording?.72f:0,blend>0?District.Lowering(seatFocus,blend):-1);
    var origin=pos-2*d*normal;
    portrait.CopyFrom(eye);portrait.enabled=false;portrait.allowMSAA=false;
    portrait.cullingMask=(eye.cullingMask|1<<SelfLayer)&~((1<<MirrorLayer)|(1<<9));

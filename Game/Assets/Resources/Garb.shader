@@ -10,12 +10,28 @@ Shader "Meridian/Wayfarer" {
    #include "UnityCG.cginc"
    #include "Interior.cginc"
    float _DressingLight;
-   float4 _FabricMotion;
-   struct V{float4 pos:POSITION;float3 n:NORMAL;float3 dye:TEXCOORD0;float3 rest:TEXCOORD1;};
+   float4 _FabricMotion, _Lap;
+   struct V{float4 pos:POSITION;float3 n:NORMAL;float3 dye:TEXCOORD0;float3 rest:TEXCOORD1;float2 panel:TEXCOORD2;};
    struct F{float4 pos:SV_POSITION;float3 w:TEXCOORD0;float3 n:TEXCOORD1;float3 dye:TEXCOORD2;float3 rest:TEXCOORD3;};
    F vert(V v){
-    F f;f.w=mul(unity_ObjectToWorld,v.pos).xyz;
     float h=v.rest.y;
+    // The host's long garment folds over the thighs below the bar. Work in
+    // skinned model space so the crease stays attached during rolls and drops.
+    float tuck=v.panel.x*_Lap.x*(1-smoothstep(.875,1.08,h));
+    float3 fold=v.pos.xyz;
+    float front=smoothstep(.10,.27,fold.z);
+    float crease=.008*sin(fold.x*68.+fold.z*14.);
+    float clearance=(.778+_Lap.y)/1.08+crease;
+    fold.y-=front*max(0.,fold.y-clearance);
+    fold.y=max(fold.y,lerp(.546,.172,smoothstep(.21,.39,fold.z))+crease);
+    // Round the fold over the kneecap instead of cutting a square hem.
+    float knee=smoothstep(.425,.54,fold.z)*smoothstep(.58,.725,fold.y);
+    fold.y-=knee*(.039+.014*cos(fold.x*28.));
+    fold.z=clamp(fold.z,-.184,.543+crease-.039*knee-.043*abs(fold.x));
+    fold.x=clamp(fold.x,-.284,.284);
+    fold.y-=front*.019*cos(fold.x*19.5)*smoothstep(.61,.72,fold.y);
+    v.pos.xyz=lerp(v.pos.xyz,fold,tuck);
+    F f;f.w=mul(unity_ObjectToWorld,v.pos).xyz;
     float loose=smoothstep(.08,.31,h)*(1-smoothstep(.37,.94,h));
     float sleeve=smoothstep(.175,.29,abs(v.rest.x))*smoothstep(.89,1.17,h)*(1-smoothstep(1.24,1.41,h));
     float tail=v.dye.y>6.5?.52*(1-smoothstep(1.405,1.585,h)):v.dye.y<2.5?loose+.42*sleeve:0;

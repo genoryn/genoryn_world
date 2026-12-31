@@ -2,6 +2,18 @@
 
 [Getting started](../README.md) · [Running a room](OPERATIONS.md) · [Meeting API](MEETINGS-API.md)
 
+## In Motion · Windows 0.4.12
+
+![Passengers brace in the front row as the cars roll into a turn](gallery/0412-Spiral.jpg)
+
+| ![Boarding the open train](gallery/0412-Boarded.jpg) | ![Hands on the two grips](gallery/0412-Locked.jpg) |
+| --- | --- |
+| At the platform | Restraints closed |
+| ![Zarazi on the ride](gallery/0412-Host.jpg) | ![Speaking in the assembly hall](gallery/0412-Talk.jpg) |
+| Zarazi on the descent | A passenger speaking in the hall |
+
+These frames are from the Windows player’s offline animation test with staged passengers and voice activity.
+
 ## Cloud Spiral · Windows 0.4.11
 
 [![Play Cloud Spiral, the official Genoryn World trailer](gallery/cloud-trailer.jpg)](https://genoryn.io/world#movie)

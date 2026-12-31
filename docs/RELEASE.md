@@ -1,18 +1,15 @@
-# Genoryn World 0.4.11 · Cloud Spiral
+# Genoryn World 0.4.12 · In Motion
 
-Gravity Run now lasts **one minute**. After the second mining tower, the train drops into the cloud bank, climbs to a second crest and circles twice on the way down. The return bends take you back to the same platform.
+Take the front row at Gravity Run. The nose now leaves room for both legs, and the sliding restraint runs on a pair of guides. Each rider steps into the footwell before sitting down and stands up before stepping out.
 
-- **3.08 km of track** with 244 m between the high and low points. The upper platform still has five rows of two.
-- **Lower, slimmer seats.** A graphite insert, vertical stitching and a thin metal shell frame each seat. The cushion compresses independently under the rider and responds to changes in track curvature.
-- **Cloud effects and sound.** The running lights fade into the mist as you descend. Rail and wind audio continue through both turns.
-- **Multiplayer timing.** The server holds all ten places through the full minute. Hash rate affects the trip between stations, leaving the ride duration fixed.
+- **Five rows, ten seats.** The body follows the car through climbs, banks and drops. Boots stay on the deck as the cushion compresses. Hands move from the thighs to the grips when the bar closes. Zarazi’s long coat folds across the lap.
+- **Conversation.** Seven gesture patterns respond to voice activity. The speaker changes hands, nods, sweeps a palm outward or brings it to the chest. Hold **F** to talk. No new microphone controls are needed.
+- **Contact.** A bump produces a brief body reaction and a soft sound. A seated rider stays put. Passing another player cannot push them out of position.
 
-Press **R** to find the upper platform. During the 30-second boarding window, approach a seat from the aisle and press **E**. Press **E** again to leave before lock. The optional ride includes rapid acceleration, steep drops, banking and lightning.
+Close the game and reopen the installed Windows launcher to check for the signed update. The ride still takes one minute. Press **R** for directions and **E** at an open seat. The ride includes steep drops, rapid turns and flashes of lightning.
 
-To update, close the game and reopen the installed Windows launcher. It checks the signed channel at startup.
-
-[Windows screenshots](https://github.com/genoryn/genoryn_world/blob/v0.4.11/docs/GALLERY.md) · [Field guide](https://github.com/genoryn/genoryn_world/blob/v0.4.11/docs/FIELD-GUIDE.md)
+[New screenshots](https://github.com/genoryn/genoryn_world/blob/v0.4.12/docs/GALLERY.md) · [Windows installation](https://github.com/genoryn/genoryn_world/blob/v0.4.12/README.md)
 
 Installer SHA-256
 
-`25691ec414834c220e7474dbc52b8bf846c7af062ba579c47e625c78cd50322d`
+`9c4a91b1a02f48389a95a65006121c2788dd15416daab17fb858b76c7cac392f`

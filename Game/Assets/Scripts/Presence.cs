@@ -136,21 +136,43 @@ public sealed class Visitor {
   float t=(metres-4f)/8f;
   return (1-t)*(1-t)*(1+2*t);
  }
+ bool touched;
+ public bool Brush(Vector3 local,Vector3 approach,out Vector3 direction,out float speed){
+  direction=body.position-local;
+  float dy=Abs(direction.y);
+  direction.y=0;
+  float sq=direction.sqrMagnitude;
+  speed=0;
+  if(dy>.48f||sq>.49f||hall>0||muted||settle>0){touched=false;return false;}
+  if(touched||sq>.246f||sq<.00001f)return false;
+  direction.Normalize();
+  speed=Vector3.Dot(approach-damping,direction);
+  if(speed<.57f)return false;
+  touched=true;
+  actor?.Contact(-direction,Clamp01(speed*.33f));
+  return true;
+ }
+ bool loaded;
  public void Tick(Vector3 me,bool onAir=false,float mix=1,District city=null){
   float factor=1-Exp(-Time.deltaTime*15);
   if(hall>0){dest=District.Chair(hall);yaw=District.Facing(hall);}
   Vector3 prior=body.position;
   if(hall!=lastSeat){
+   bool reversing=settle>0&&transitionSeat==(hall>0?hall:lastSeat);
    transitionSeat=hall>0?hall:lastSeat;
-   damping=Vector3.zero;seatFrom=hall>0?prior:District.RowSeat(transitionSeat)?District.Landing(transitionSeat):dest;seatYaw=body.eulerAngles.y;settle=Ready?1:0;lastSeat=hall;
+   float remaining=Ready?(reversing?1-settle:1):0;
+   damping=Vector3.zero;if(!reversing)seatFrom=hall>0?prior:District.RowSeat(transitionSeat)?District.Landing(transitionSeat):District.IsRide(transitionSeat)?District.RampExit(transitionSeat):dest;
+   seatYaw=body.eulerAngles.y;settle=remaining;lastSeat=hall;
   }
   float lowered=-1;
+  if(city!=null&&District.IsRide(hall)&&city.InRun)settle=0;
   if(settle>0){
    settle=Max(0,settle-Time.deltaTime/District.SeatDuration(transitionSeat));
    float weight=SmoothStep(0,1,1-settle);
    float progress=hall>0?1-settle:settle;
    lowered=District.Lowering(transitionSeat,progress);
    body.position=District.SeatPath(transitionSeat,seatFrom,progress);
+   if(District.IsRide(transitionSeat))weight=hall>0?SmoothStep(0,1,(1-settle)/.55f):SmoothStep(0,1,InverseLerp(.52f,1,1-settle));
    body.rotation=Quaternion.Euler(0,LerpAngle(seatYaw,yaw,weight),0);
   }else{
    body.position=hall>0?dest:Vector3.SmoothDamp(prior,dest,ref damping,.103f,3.7f,Min(.08f,Time.deltaTime));
@@ -168,20 +190,26 @@ public sealed class Visitor {
    }
   }else if(hall>0||settle>0||muted)travelled=0;
   if(city!=null&&District.IsRide(hall)){
-   if(city.InRun||settle<=0)body.SetPositionAndRotation(city.PassengerPoint(hall),city.CarAttitude(hall));
-   else body.position+=Vector3.up*(District.LiftOf(hall)*SmoothStep(0,1,1-settle));
-  }else if(District.IsRide(transitionSeat)&&settle>0)body.position+=Vector3.up*(District.LiftOf(transitionSeat)*SmoothStep(0,1,settle));
+   city.Mount(hall,1-settle);
+   if(settle<=0)body.SetPositionAndRotation(city.PassengerPoint(hall),city.CarAttitude(hall));
+   else body.position-=Vector3.up*(city.CushionDrop(hall)*District.OnPad(1-settle));
+  }else if(city!=null&&District.IsRide(transitionSeat)&&settle>0)
+   body.position-=Vector3.up*(city.CushionDrop(transitionSeat)*District.OnPad(settle));
+  bool resting=hall>0&&(settle<=0||lowered>.76f);
+  if(!loaded&&resting&&settle>0&&Ready&&!muted&&Weather.Listener&&!(District.IsRide(hall)&&city!=null&&city.InRun))
+   Weather.Listener.Touch(body.position,true,true,.85f);
+  loaded=resting;
   Appear();
   float spoken=!muted&&heard>0&&Time.time-heard<.18f?voicePower:0;
   float range=Vector3.Distance(me,body.position);
   if(Ready){
    // Only cull across an unbroken portion of the opaque mezzanine. Keep voices live.
    Vector3 p=body.position;
-   bool blocked=Abs(me.y-p.y)>4.21f&&Max(Abs(me.x),Abs(p.x))<7.1f
+   bool blocked=!District.IsRide(hall)&&Abs(me.y-p.y)>4.21f&&Max(Abs(me.x),Abs(p.x))<7.1f
       &&Max(Abs(me.z),Abs(p.z))<40&&((me.z>6&&p.z>6)||(me.z< -6&&p.z< -6));
    actor.Sight(blocked);
    int stride=range<13||settle>0?1:range<28?2:5;
-   if(!blocked&&(Time.frameCount%stride==id%stride))actor.Animate(velocity,hall,gesture,spoken,lowered);
+   if(!blocked&&(Time.frameCount%stride==id%stride))actor.Animate(velocity,hall,gesture,spoken,lowered,city,settle>0?transitionSeat:0,settle>0?(hall>0?1-settle:settle):1);
   }
   bool feed=broadcast||question;
   audio.volume=VoiceGain(range,feed)*(broadcast?1:mix);
@@ -316,7 +344,8 @@ public partial class Genoryn {
   voiceMixLevel=Lerp(voiceMixLevel,mix,1-Exp(-Time.deltaTime*(mix<voiceMixLevel?35:5)));
   foreach(var g in guests.Values){
    g.Tick(city.InRun&&District.IsRide(chair)?city.PassengerPoint(chair):Physical,OnAir,voiceMixLevel,city);var p=g.body.position;
-   Vector3 aim=p+Vector3.up*1.59f-eye.transform.position;
+   if(chair==0&&blend==0&&!returning&&g.Brush(player,walking,out Vector3 touch,out float strength))Bump(touch,strength,true);
+   Vector3 aim=p+g.body.up*1.59f-eye.transform.position;
    if(Vector3.Dot(eye.transform.forward,aim.normalized)>.915f)focal=Max(focal,1-InverseLerp(1.7f,3f,aim.magnitude));
    if(idx<8)contact[idx++]=new Vector4(p.x,0,p.z,1);
   }
@@ -340,7 +369,7 @@ public partial class Genoryn {
    foreach(var g in guests.Values){
     float distance=Vector3.Distance(Physical,g.dest);
     if(distance<9&&distance>.5f&&Abs(Physical.y-g.dest.y)<3){
-     var anchor=eye.WorldToViewportPoint(g.body.position+Vector3.up*(g.keeper?2.105f:1.94f));
+     var anchor=eye.WorldToViewportPoint(g.body.position+g.body.up*((g.keeper?2.105f:1.94f)-(District.IsRide(g.hall)?.19f:0)));
      if(anchor.z>0&&anchor.x>0&&anchor.x<1&&anchor.y>.07f&&anchor.y<.99f){
       float ax=anchor.x*w,ay=(1-anchor.y)*h;
       Plate(new(ax-81,ay-10,162,21),dark);

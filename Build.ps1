@@ -7,5 +7,5 @@ if($unity.ExitCode -ne 0 -or (Select-String -LiteralPath $log -Pattern 'Shader e
  Select-String -LiteralPath $log -Pattern 'Shader error|error CS[0-9]+|BuildFailed|Exception' | Select-Object -First 15
  throw "See $log"
 }
-$player=if($env:GNR_DEV_AUDIO_CHECK -eq '1'){'work/sound048/bin/GenorynWorld.exe'}else{'Build/0.4.11/GenorynWorld.exe'}
+$player=if($env:GNR_DEV_AUDIO_CHECK -eq '1'){'work/sound048/bin/GenorynWorld.exe'}else{'Build/0.4.12/GenorynWorld.exe'}
 Get-Item -LiteralPath (Join-Path $PSScriptRoot $player)

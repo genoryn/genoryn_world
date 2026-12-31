@@ -45,10 +45,11 @@ public sealed class Garment {
   return renderer;
  }
  readonly MaterialPropertyBlock motion=new();
+ static readonly int Lap=Shader.PropertyToID("_Lap");
  static readonly int Cloth=Shader.PropertyToID("_FabricMotion");
  Vector3 drift,driftRate;
  public void Hidden(bool blocked){if(skin.forceRenderingOff!=blocked)skin.forceRenderingOff=blocked;}
- public void Tick(bool seated,Vector3 pace,Vector3 lean,float phase,float dt){
+ public void Tick(bool seated,Vector3 pace,Vector3 lean,float phase,float dt,float lap,float drop){
   var listener=Weather.Listener;
   float dist=listener?Vector3.Distance(listener.transform.position,root.position):1000;
   int tier=listener?listener.Tier:1;
@@ -77,6 +78,7 @@ public sealed class Garment {
   drift=Vector3.SmoothDamp(drift,target,ref driftRate,.154f,1,dt);
   float amplitude=.00082f+gust*.005f+pace.magnitude*.0014f;
   motion.SetVector(Cloth,new Vector4(drift.x,drift.z,amplitude*Sin(t*5.16f+phase),amplitude*Cos(t*6.24f+phase)));
+  if(owner)motion.SetVector(Lap,new Vector4(lap,drop,0,0));
   skin.SetPropertyBlock(motion);
  }
  static float Ease(float a,float b,float t)=>SmoothStep(0,1,InverseLerp(a,b,t));
@@ -127,6 +129,7 @@ public sealed class Garment {
    r.ReadString();int v=r.ReadInt32(),i=r.ReadInt32();n+=v;f+=i;r.BaseStream.Position+=36L*v+4L*i;
   }
   var pts=new Vector3[n];var nor=new Vector3[n];var tex=new Vector3[n];
+  var panels=new Vector2[n];
   var bones=new BoneWeight[n];var tri=new int[f];
   r.BaseStream.Position=4;
   Vector3 Read()=>new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
@@ -134,13 +137,14 @@ public sealed class Garment {
   for(int a=0;a<count;a++){
    string part=r.ReadString();int v=r.ReadInt32(),i=r.ReadInt32();
    for(int j=first;j<first+v;j++){
+    if(part=="Robe"||part=="Cape")panels[j]=Vector2.right;
     pts[j]=Read();nor[j]=Read();tex[j]=Read();bones[j]=Weights(part,pts[j]);
    }
    for(int j=0;j<i;j++)tri[cur++]=first+r.ReadInt32();
    first+=v;
   }
   var mesh=new Mesh{name=name,indexFormat=IndexFormat.UInt32,vertices=pts,normals=nor};
-  mesh.SetUVs(0,tex);mesh.SetUVs(1,pts);mesh.triangles=tri;
+  mesh.SetUVs(0,tex);mesh.SetUVs(1,pts);mesh.SetUVs(2,panels);mesh.triangles=tri;
   mesh.bindposes=poses;mesh.boneWeights=bones;
   mesh.bounds=new Bounds(Vector3.up,new Vector3(2.8f,2.8f,2.8f));
   mesh.UploadMeshData(false);

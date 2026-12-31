@@ -49,6 +49,7 @@ public partial class Genoryn:MonoBehaviour {
   startup=Time.time;city.Animate();ready=true;
   if(intro)StartCoroutine(RevealTrain());
   if(Env("PERF")!=""&&Env("HOST")==""){benchmark=true;Application.runInBackground=true;StartCoroutine(RideBench());}
+  else if(review&&Env("ACTING")!=""&&Env("HOST")=="")StartCoroutine(ActingReview());
   else if(review&&Env("ORBIT")=="1"&&Env("HOST")=="")StartCoroutine(OrbitReview());
   else if(review&&Env("STUDIO")=="1")StartCoroutine(StudioTest());
   else if(review)StartCoroutine(Env("SALON")=="1"?SalonReview():Env("OUTLOOK")=="2"?WindowReview():Env("OUTLOOK")=="1"?Outlook():Env("CAST")=="1"?Portraits():Env("LOAD")=="1"?LoadTrial():Env("FILM").Length!=0?Film():Survey());
@@ -117,6 +118,10 @@ public partial class Genoryn:MonoBehaviour {
    if(exploring||chair>0||returning||blend>.01f)walking=Vector3.zero;
    Vector3 v=walking*dt;
    Vector3 prior=player;Move(v);
+   if(dt>.001f&&v.sqrMagnitude>.000001f){
+    Vector3 blocked=v-(player-prior);blocked.y=0;
+    if(blocked.sqrMagnitude>.56f*dt*dt)Bump(blocked.normalized,blocked.magnitude/dt,false);
+   }
    if(Abs(v.x)>.00001f&&prior.x==player.x)walking.x=0;
    if(Abs(v.z)>.00001f&&prior.z==player.z)walking.z=0;
    float step=Vector3.Distance(prior,player);
@@ -133,6 +138,7 @@ public partial class Genoryn:MonoBehaviour {
   blend=MoveTowards(blend,chair>0?1:0,Time.deltaTime/District.SeatDuration(seatFocus));
   eye.fieldOfView=MoveTowards(eye.fieldOfView,District.IsPanorama(chair)?74:65,Time.deltaTime*34);
   float seatAmount=District.Lowering(seatFocus,blend);
+  Respond(seatAmount);
   Vector3 position=blend>0?District.SeatPath(seatFocus,player,blend):player;
   float headHeight=1.646f-.014f*stride*Cos(walk*2)+.004f*Sin(Time.time*1.47f);
   position.y+=Lerp(headHeight,seatFocus==101?1.79f:seatFocus>101?1.33f:1.23f,SmoothStep(0,1,seatAmount));
@@ -141,7 +147,8 @@ public partial class Genoryn:MonoBehaviour {
   position+=Vector3.up*(.004f*city.velocity*Sin(Time.time*4))+Vector3.forward*(.024f*settling);
   position+=Quaternion.Euler(0,yaw,0)*Vector3.right*(.015f*stride*Sin(walk));
   position=Suspension(position,seatAmount,Min(.05f,Time.deltaTime));
-  eye.transform.SetPositionAndRotation(position,Quaternion.Euler(pitch+foreTilt,yaw,inertialRoll+.16f*city.velocity*Sin(Time.time*1.17f)));
+  position-=impulseAxis*(bounce*.038f)+Vector3.up*(contactSink*.015f);
+  eye.transform.SetPositionAndRotation(position,Quaternion.Euler(pitch+foreTilt+bounce*.61f+contactSink*.51f,yaw,inertialRoll+impulseRoll*bounce*.82f+.16f*city.velocity*Sin(Time.time*1.17f)));
   RideView();storm.Inspecting=exploring;
   NetworkUpdate();city.UpdateFilm(Physical,storm.Announcing||storm.talking);
  }

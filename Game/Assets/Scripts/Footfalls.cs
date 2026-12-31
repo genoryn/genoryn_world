@@ -45,6 +45,7 @@ public sealed partial class Weather {
  }
  void BuildFootfalls(){
   Listener=this;
+  touches[0]=ContactSound(false);touches[1]=ContactSound(true);
   for(int i=0;i<4;i++)for(int j=0;j<2;j++)contact[i,j]=Strike(i,j);
   for(int i=0;i<PoolCount;i++){
    var a=soleBus[i]=Workshop.Object<AudioSource>("Footfall");
@@ -71,6 +72,7 @@ public sealed partial class Weather {
   if(Listener==this)Listener=null;
   foreach(var a in soleBus)if(a)Destroy(a.gameObject);
   foreach(var c in contact)if(c)Destroy(c);
+  foreach(var c in touches)if(c)Destroy(c);
  }
  public void Step(int index,bool wet,bool stair){
   Shoe(index,transform.position-Vector3.up*1.59f,transform.right,wet,stair,false);

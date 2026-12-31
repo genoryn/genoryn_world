@@ -12,6 +12,10 @@ internal sealed class AeroMesh {
  readonly List<int> ix=new();
  static float RoundPower(float v,float shape)=>Mathf.Sign(v)*Pow(Abs(v),shape);
  void Quad(int a,int b,int c,int d){ix.Add(a);ix.Add(b);ix.Add(c);ix.Add(c);ix.Add(d);ix.Add(a);}
+ public int Count=>p.Count;
+ public void Form(int start,Func<Vector3,Vector3> warp){
+  for(int i=start;i<p.Count;i++)p[i]=warp(p[i]);
+ }
  public void Sweep(int slot,int steps,int sides,Func<float,float,Vector3> point){
   int start=p.Count;
   for(int i=0;i<=steps;i++){

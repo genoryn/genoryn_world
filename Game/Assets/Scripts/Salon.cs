@@ -17,10 +17,25 @@ public sealed partial class District {
  }
  public static bool RowSeat(int n)=>n>=1&&n<=100||IsCinema(n);
  public static Vector3 Landing(int n)=>Chair(n)+Vector3.forward*(IsCinema(n)?.89f:.704f);
- public static float SeatDuration(int n)=>IsRide(n)?1.12f:IsRound(n)?1.32f:RowSeat(n)?.99f:.74f;
- public static float Lowering(int n,float progress)=>InverseLerp(IsRound(n)?.48f:RowSeat(n)?.31f:.08f,1,progress);
+ public static float SeatDuration(int n)=>IsRide(n)?1.46f:IsRound(n)?1.32f:RowSeat(n)?.99f:.74f;
+ public static float Lowering(int n,float progress)=>InverseLerp(IsRide(n)?.52f:IsRound(n)?.48f:RowSeat(n)?.31f:.08f,1,progress);
+ public const float StepIn=.416f;
  public static Vector3 SeatPath(int n,Vector3 approach,float progress){
   Vector3 seat=Chair(n);
+  if(IsRide(n)){
+   // Match the row, step over the retracted sill, then lower vertically.
+   // The reverse uses exactly the same route, including on automatic unload.
+   float align=SmoothStep(0,1,progress/.28f);
+   Vector3 exit=RampExit(n);
+   Vector3 start=Vector3.Lerp(approach,exit,align);
+   float cross=SmoothStep(0,1,InverseLerp(.21f,.625f,progress));
+   float rise=SmoothStep(0,1,InverseLerp(.19f,.515f,progress));
+   float weight=SmoothStep(0,1,Lowering(n,progress));
+   // Enter the footwell in front of the cushion. Move the hips back on
+   // contact, leaving both ankles planted instead of pulling them backwards.
+   return Vector3.Lerp(start,seat,cross)+Vector3.up*(rise*(LiftOf(n)+Footwell*(1-weight)))
+       +Vector3.forward*(StepIn*SmoothStep(0,1,InverseLerp(.03f,.33f,progress))*(1-weight));
+  }
   if(RowSeat(n)){
    // Knees extend over the front cushion before the feet step clear.
    float k=SmoothStep(0,1,InverseLerp(.24f,.89f,progress));

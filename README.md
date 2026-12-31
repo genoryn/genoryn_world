@@ -20,9 +20,11 @@ The scenery follows public data from [Genoryn](https://genoryn.io/). A separate 
 
 | Build | Platform | Network view | Social features |
 | :--- | :--- | :--- | :--- |
-| **0.4.11** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
+| **0.4.12** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
 
 ## Gravity Run
+
+**New in 0.4.12** · The front row has a deeper footwell. Step in from the side, settle into the cushion, then watch the restraint move into reach. All five rows follow the track through the banks and drops. Off the ride, voice activity now drives seven kinds of conversational gesture.
 
 ![Cloud Spiral above the city](docs/gallery/cloud-spiral.jpg)
 

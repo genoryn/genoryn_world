@@ -69,14 +69,22 @@ public sealed partial class District {
  }
  void AlignCars(float t){
   float travel=TickDistance(t);
-  float locked=SmoothStep(0,1,InverseLerp(191.96f,192.85f,phase))*SmoothStep(0,1,InverseLerp(252.96f,252.3f,phase));
+  Locked=SmoothStep(0,1,InverseLerp(191.96f,192.85f,phase))*SmoothStep(0,1,InverseLerp(252.96f,252.3f,phase));
   for(int j=0;j<cars.Length;j++){
    // Every axle uses its own distance, including the two portions of the track
    // on opposite sides of the launch seam. No time-delay approximation.
    float at=travel+3-j*1.5f;
    float u=TrackTime(at);
    cars[j].SetLocalPositionAndRotation(RunPoint(u,out _),RunOrientation(u));
-   lapBars[j].localRotation=Quaternion.Euler(Lerp(42,0,locked),0,0);
+   // The bar slides forward for boarding. Its old downward arc went through the knee.
+   float open=1-Locked;
+   lapBars[j].localPosition=new(0,j*Riser+.476f,.178f+.393f*open);
+   lapBars[j].localRotation=Quaternion.Euler(-3*open,0,0);
+   skirts[j].localPosition=Vector3.down*(.51f*open);
+   treads[j].localScale=new(1-.34f*Locked,Max(.035f,open),1);
+   treads[j].localPosition=Vector3.down*(Locked*.062f);
+   bool boarding=Locked<.97f;
+   if(treads[j].gameObject.activeSelf!=boarding)treads[j].gameObject.SetActive(boarding);
   }
   if(phase>154&&phase<272)CaptureSteel();
   else metal.SetFloat("_CaptureWeight",0);
