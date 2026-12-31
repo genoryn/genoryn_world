@@ -4,7 +4,15 @@
 <p align="center"><strong>MERIDIAN &nbsp; / &nbsp; 01</strong> &nbsp; · &nbsp; A night train through the Genoryn network</p>
 <p align="center"><a href="https://github.com/genoryn/genoryn_world/releases/latest"><strong>Windows download</strong></a> &nbsp; · &nbsp; <a href="docs/FIELD-GUIDE.md">First journey</a> &nbsp; · &nbsp; <a href="docs/GALLERY.md">Gallery</a> &nbsp; · &nbsp; <a href="docs/DEVELOPER.md">Build</a> &nbsp; · &nbsp; <a href="SECURITY.md">Security</a></p>
 
-![Gravity Run waiting at the upper platform](docs/gallery/0411-Nose.jpg)
+[![Play Cloud Spiral, the official Genoryn World trailer](docs/gallery/cloud-trailer.jpg)](https://genoryn.io/world#movie)
+
+**[▶ Watch Cloud Spiral](https://genoryn.io/world#movie)** &nbsp; · &nbsp; [Direct MP4](https://genoryn.io/assets/world/cloud-spiral-en-411.mp4) &nbsp; · &nbsp; 01:36 &nbsp; · &nbsp; English titles
+
+| 00:00 &nbsp; The skyline | 00:26 &nbsp; On board | 00:40 &nbsp; Gravity Run |
+| :--- | :--- | :--- |
+| Follow the light from a miner's tower to the model on the lower deck. | Sit in on a meeting, visit the cinema and meet Zarazi in the hall. | Ten riders, a double spiral and a minute above the clouds. |
+
+Captured in the Windows 0.4.11 environment with offline passengers and cinematic cameras. The trailer includes fast cuts, steep drops and lightning.
 
 You board a two-level train above the clouds. At the center of the lower deck is a model of the landscape outside. Step up to the table, choose a block, and watch the miners who contributed to it light up. A tower in the model corresponds to a tower you can see through the glass.
 
@@ -15,6 +23,8 @@ The scenery follows public data from [Genoryn](https://genoryn.io/). A separate 
 | **0.4.11** · Meridian | Windows x64 | Up to 96 recent blocks | Text · proximity voice · meetings |
 
 ## Gravity Run
+
+![Cloud Spiral above the city](docs/gallery/cloud-spiral.jpg)
 
 A 60-second run carries you through two mining structures and down a double spiral into the clouds. The new track covers 3.08 km. Each open car follows the rails on its own axle. Each pair of seats sits higher than the pair in front. The restraints fold down below the sightline during boarding.
 
@@ -31,7 +41,7 @@ On the upper deck, follow **R** to the platform door above the network model. Wa
 | ![The platform and boarding arrows](docs/gallery/0411-Platform.jpg) | ![The second miner opening](docs/gallery/0411-Run2010.jpg) |
 | --- | --- |
 | **Launch** · An illuminated path leads out to the car. | **Descent** · Two passages take you through the mining structures. |
-| ![Round table upstairs](docs/gallery/049-SkyCouncil.jpg) | ![Cinema on the upper deck](docs/gallery/049-Cinema145.jpg) |
+| ![A meeting at the upper table](docs/gallery/cloud-council.jpg) | ![Cinema on the upper deck](docs/gallery/cloud-screen.jpg) |
 | **Sky Council** · Ten chairs in the rear observation lounge upstairs. | **Screening room** · Eight seats at the front. Press **V** while seated for local sound. |
 
 If you prefer to avoid fast motion, stay on the platform and watch. Press **E** to step off before the bars lock. The ride runs for 60 seconds and returns to the same station. The server admits **100 players total**, including those riding. See the [field guide](docs/FIELD-GUIDE.md) for timings and film controls.
@@ -40,11 +50,11 @@ If you prefer to avoid fast motion, stay on the platform and watch. Press **E** 
 
 **Tab → Audio devices** lets you choose headphones, test a microphone privately and adjust its level. **Y** opens chat. Press either Enter key or click **Send**. When Zarazi sits at the hall microphone, the on-screen cue shows how to address the train.
 
-![Input and output controls on the passenger deck](docs/gallery/048-devices.png)
+![Audio controls on the passenger deck](docs/gallery/cloud-devices.jpg)
 
 ## Assembly service
 
-![Zarazi and a passenger](docs/gallery/047-Encounter.png)
+![Zarazi and a passenger](docs/gallery/cloud-encounter.jpg)
 
 Hold **F** in the host chair to address the whole train. Only the authenticated host can use **G** from that chair. Everyone in seats 1–100 stands up. Passengers in other rooms remain seated.
 
@@ -52,7 +62,7 @@ Hold **F** in the host chair to address the whole train. Only the authenticated 
 
 Press **Space → Graphics** or **Tab → Graphics**. Meridian stays in perpetual night. The train turns beneath a fixed moon while cloud banks, gusts, rain and lightning continue to change. **Rain on glass** adjusts the visible water on the windows. Choose **Subtle**, **Natural** or **Heavy**. On High and Ultra, drops bend the view of the landscape. Your choice stays on this PC and leaves the shared train schedule untouched.
 
-![Assembly hall in the updated passenger car](docs/gallery/046-Assembly.png)
+![An offline audience in the hall](docs/gallery/cloud-assembly.jpg)
 
 | Preset | Stone and metal | Edge smoothing | Lighting |
 | --- | --- | --- | --- |
@@ -75,7 +85,7 @@ When Zarazi takes the host chair, **hold F** to address the whole train. The on-
 
 ## A seat at the back
 
-![Ten armchairs around the new aft table](docs/gallery/Aft-043.png)
+![The aft table and its ten seats](docs/gallery/cloud-aft.jpg)
 
 Turn around when you board. Follow the lower deck toward the rear window and pick an empty chair with **E**. Hold **F** to talk at the table. As you walk away, the nearest ceiling speakers take over the music. The playlist follows a shared clock and falls quieter during conversation.
 
@@ -88,15 +98,15 @@ Turn around when you board. Follow the lower deck toward the rear window and pic
 3. Look for **Official room** and select **New passenger? Register**. Use a unique 15–128 character passphrase. Save it before selecting **Create and board**. Register separately even if you played the local preview.
 4. Walk toward the model. Press **E** to inspect a block, then use the arrow keys to move through the history. Press **E** again to walk away.
 
-![The network model during an online session](docs/gallery/Live-042.png)
+![The model as seen from the entrance](docs/gallery/cloud-aisle.jpg)
 
 ## Explore Meridian
 
 | Lower deck &nbsp; / &nbsp; 01 | Upper deck &nbsp; / &nbsp; 02 |
 | :--- | :--- |
-| ![The illuminated model at the center of the carriage](docs/gallery/Tour-02-Model.jpg) | ![A small meeting room with a view](docs/gallery/MARKETING-043.png) |
+| ![The illuminated model](docs/gallery/cloud-model.jpg) | ![The Marketing room](docs/gallery/cloud-marketing.jpg) |
 | **Network gallery.** The model, two full-length mirrors, server racks and assembly seating share the lower deck. | **Meeting rooms.** Find Marketing, Engineering, Operations, Community and two studios around the upper lounge. |
-| ![The front observation window](docs/gallery/Tour-44-Panorama.jpg) | ![Visitors on the sky terrace](docs/gallery/Tour-09-Terrace.jpg) |
+| ![Front observation seats](docs/gallery/cloud-observatory.jpg) | ![Zarazi and a visitor on the terrace](docs/gallery/cloud-visitors.jpg) |
 | **Observation seats.** Look along the line as it turns and descends into the cloud layer. | **Sky Terrace.** Press **R** for directions. The upper door opens at the station. Check the countdown before stepping outside. |
 
 [Follow the walking route](docs/FIELD-GUIDE.md) · [See the full gallery](docs/GALLERY.md) · [Read the controls](#controls)
@@ -105,9 +115,9 @@ Turn around when you board. Follow the lower deck toward the rear window and pic
 
 Stand between the illuminated side panels just before the model. Turn left or right and step back far enough to see your whole outfit. The glass follows your viewpoint and reflects your current character and gestures.
 
-| Passenger | Zarazi Sokani |
+| Passenger portrait | Zarazi Sokani |
 | :---: | :---: |
-| ![Passenger in the left mirror](docs/gallery/Passenger-042.png) | ![Zarazi character in the right mirror](docs/gallery/Zarazi-042.png) |
+| ![Passenger portrait](docs/gallery/cloud-passenger.jpg) | ![Zarazi portrait](docs/gallery/cloud-keeper.jpg) |
 
 These comparison shots use an isolated rendering test. Character appearance carries no administrative authority. The official service checks the role before it grants a host action.
 
@@ -129,7 +139,7 @@ Press **Tab** for passengers and voice controls. Hold **F** to talk and release 
 
 ## Read the city
 
-![Towers, links and the Genesis landmark](docs/gallery/Tour-51-CityLights.jpg)
+![Towers and the Genesis landmark](docs/gallery/cloud-sky.jpg)
 
 | Landmark | How to read it |
 | :--- | :--- |

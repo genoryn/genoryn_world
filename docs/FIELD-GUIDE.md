@@ -14,7 +14,7 @@ Press **Y** to write, then **Enter**, **Numpad Enter** or **Send**. The room ech
 
 Press **Space → Graphics** or **Tab → Graphics**. Meridian stays in perpetual night. The train turns beneath a fixed moon while cloud banks, gusts, rain and lightning continue to change. **Rain on glass** adjusts the visible water on the windows. Choose **Subtle**, **Natural** or **Heavy**. On High and Ultra, drops bend the view of the landscape. Your choice stays on this PC and leaves the shared train schedule untouched.
 
-![Assembly hall in the updated passenger car](gallery/046-Assembly.png)
+![Assembly Hall](gallery/cloud-assembly.jpg)
 
 | Preset | Stone and metal | Edge smoothing | Lighting |
 | --- | --- | --- | --- |
@@ -34,13 +34,13 @@ Hold either **Shift** while walking for a quicker pace. Release to slow down. **
 
 ### 01 · The network gallery
 
-![Lower deck, looking toward the gallery](gallery/Live-042.png)
+![Lower deck and network gallery](gallery/cloud-aisle.jpg)
 
 Walk straight toward the circular table. Before reaching the first bank of server racks, turn toward either window. The tall white frames are mirrors. Stand two or three steps back to see the entire character. Turn slightly to see the model in the background. Try **1** for a greeting.
 
 ### 02 · The last 96 blocks
 
-![Network table in the lower saloon](gallery/Tour-20-Miniature.jpg)
+![Interactive model](gallery/cloud-model.jpg)
 
 Stop when the **E · Browse blocks** prompt appears. Use the wheel or the left and right arrows to change blocks. Compare the producer ID, shares and number of contributors. Press **Home** to visit the oldest block available. Press **End** for the latest. Exit using **E** before walking.
 
@@ -48,13 +48,13 @@ The model uses a moving window. A tower leaving that window does not mean the mi
 
 ### 03 · The assembly hall
 
-![Seating in the assembly hall](gallery/Tour-03-Assembly.jpg)
+![The aisles between the rows in the hall](gallery/cloud-seats.jpg)
 
 Walk around the table on either side. Continue down a side aisle past the stairway to reach the hall on the same deck. Aim toward a seat and use **E** to sit or stand. Each seat has a single occupant. Only the authenticated host can occupy the central chair. The host’s voice reaches the whole train only while seated there.
 
 #### Calling the hall
 
-![Host microphone](gallery/047-Mic.png)
+![View from the microphone](gallery/cloud-mic.jpg)
 
 Once seated as Zarazi, hold **F** to use the green-lit microphone. Press **G** to call the audience to its feet. This affects seats 1–100 only. Everyone else keeps their seat. The action has an eight-second cooldown. If G is absent, check that both the server and player are updated.
 
@@ -80,6 +80,10 @@ Open **Space**. Read the local date and UTC offset first. The clock in each card
 
 ### Gravity Run · Upper platform
 
+![Gravity Run waiting at the station](gallery/cloud-car.jpg)
+
+[Watch Cloud Spiral](https://genoryn.io/world#movie) and select **Gravity Run** to jump to 00:40.
+
 The train visits two different stops. Press **R** for the door on the right above the network model. The timetable follows network speed between stations. The one-minute ride follows a 3.08 km course. After the second miner opening, the train banks twice around the cloud spiral and climbs out on the return leg.
 
 | Time after train stops | What to do |
@@ -98,7 +102,7 @@ On the upper deck walk toward the rear for the second ten-seat table. At the opp
 
 ### 05 · The sky terrace
 
-![Sheltered viewing platform](gallery/Tour-22-Canopy.jpg)
+![Sheltered terrace](gallery/cloud-canopy.jpg)
 
 Watch the arrival countdown in the upper right corner. The train slows before the platform aligns. Only step out when the door opens. Toward departure, the return sequence guides passengers back inside. The interval between stops varies with the smoothed hash rate.
 
@@ -106,7 +110,7 @@ Watch the arrival countdown in the upper right corner. The train slows before th
 
 Return to the lower deck. Walk away from the assembly hall, past the model and toward the rear glass. The ten chairs surround one table. Stand behind an empty chair, face its back and press **E**. Your passenger steps around the backrest and turns inward. Let the animation finish before you stand with **E**. Hold **F** to talk to the people nearby. Anyone in earshot can hear you here.
 
-![Looking across the table](gallery/Discussion-043.png)
+![Passengers in the aft salon](gallery/cloud-salon.jpg)
 
 The music comes from speakers overhead. It is quieter behind partitions and dips when people speak. **M** controls music on your machine. It leaves other passengers’ settings alone.
 
