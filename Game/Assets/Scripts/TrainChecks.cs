@@ -120,7 +120,14 @@ public partial class Genoryn{
   yield return Approach(-5.26f,-22);
   yield return Approach(-5.26f,-7);
   yield return Approach(keeper?0:-3,-7);
-  if(keeper)yield return Approach(0,7);
+  if(keeper){
+   // The projection screen blocks the centre aisle on the upper deck.
+   yield return Approach(0,7);
+   yield return Approach(0,37.37f);
+   yield return Approach(3.52f,37.37f);
+   yield return Approach(3.52f,40.1f);
+   yield return Approach(0,40.1f);
+  }
   else{
    yield return Approach(-3,9.86f);
    yield return Approach(0,9.86f);

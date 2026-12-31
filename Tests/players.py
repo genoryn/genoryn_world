@@ -47,6 +47,9 @@ async def exercise():
    if len(room.clients)==2 and all(x.placed for x in room.clients.values()) and room.state:break
   assert len(room.clients)==2 and all(x.placed for x in room.clients.values())
   assert sum(x.keeper for x in room.clients.values())==1
+  # Windows may start the second process faster than the first. Only a
+  # passenger already online at the host's arrival hears that announcement.
+  guest_first=not min(room.clients.values(),key=lambda client:client.ident).keeper
   if proof:
    import ipaddress
    from management import Console
@@ -65,7 +68,12 @@ async def exercise():
    txt=f.read_text(errors='replace')
    for line in txt.splitlines():
     if any(k in line for k in ['Room connected','Genoryn World |','Exception','Error:','walk-test','WARNING:','Ride proof','transit FAIL','Service brake','Window seated','Salon seated','Terrace test','Route corrected']):print(line[:170])
-   assert txt.count('Private boarding greeting')==1
+   # The host triggers the system announcement on entry. Only the
+   # regular passenger receives the private boarding greeting.
+   host=f==paths[0]
+   assert txt.count('Private boarding greeting')==int(not host)
+   assert txt.count('Server arrival announcement')==int(host or guest_first)
+   assert ('Room connected as Zarazi' if host else 'Room connected as visitor') in txt
    assert 'live True' in txt and 'Room connected' in txt
    if stop:
     assert 'transit finished' in txt and 'transit FAIL' not in txt and 'Route corrected' not in txt
